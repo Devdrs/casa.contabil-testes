@@ -395,6 +395,88 @@
     // ==========================================
     // 02. ESTADO DO CARRINHO
     // ==========================================
+    
+function atualizarControlesCarrinho() {
+
+    $("quantidade-carrinho").textContent =
+        String(carrinho.size);
+
+    $("limpar-carrinho").disabled =
+        carrinho.size === 0;
+
+    $("salvar-carrinho").disabled =
+        carrinho.size === 0;
+}
+
+function configurarControlesComerciais() {
+
+    $("ver-mais").addEventListener("click", () => {
+
+        limiteCatalogo += SERVICOS_POR_PAGINA;
+
+        renderizarCatalogo();
+    });
+
+    $("ver-menos").addEventListener("click", () => {
+
+        limiteCatalogo = SERVICOS_POR_PAGINA;
+
+        renderizarCatalogo();
+
+        $("catalogo").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
+    $("salvar-carrinho").addEventListener("click", () => {
+
+        if (!salvarCarrinho()) {
+
+            alert(
+                "Não foi possível salvar o carrinho."
+            );
+
+            return;
+        }
+
+        window.location.href = "index.html";
+    });
+
+    $("limpar-carrinho").addEventListener("click", () => {
+
+        if (!carrinho.size) return;
+
+        const confirmado = window.confirm(
+            "Deseja remover todos os serviços " +
+            "e documentos marcados do carrinho?"
+        );
+
+        if (!confirmado) return;
+
+        carrinho.clear();
+
+        documentosMarcados.clear();
+
+        try {
+
+            localStorage.removeItem(CHAVE);
+
+            sessionStorage.removeItem(CHAVE);
+
+        } catch {
+
+            alert(
+                "Não foi possível limpar o armazenamento."
+            );
+        }
+
+        renderizarCarrinho();
+
+        $("status-carrinho").textContent =
+            "Carrinho limpo.";
+    });
+}
 
     const carrinho = new Map();
     const documentosMarcados = new Set();
