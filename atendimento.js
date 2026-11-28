@@ -850,8 +850,17 @@ function renderizarCatalogo() {
         $("continuar").disabled = carrinho.size === 0;
 
         renderizarDocumentos();
-        renderizarCatalogo();
-        salvarCarrinho();
+renderizarCatalogo();
+atualizarControlesCarrinho();
+
+const salvo = salvarCarrinho();
+
+$("status-carrinho").textContent =
+    carrinho.size === 0
+        ? "Nenhum serviço selecionado."
+        : salvo
+            ? "Seu carrinho está salvo neste navegador."
+            : "Não foi possível salvar o carrinho.";
     }
 
     // ==========================================
@@ -1126,6 +1135,8 @@ function renderizarCatalogo() {
         restaurarCarrinho();
 
         inicializarSimulador();
+
+        configurarControlesComerciais();
 
         $("continuar").addEventListener(
             "click", finalizarContratacao
