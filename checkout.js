@@ -44,7 +44,7 @@
         try {
 
             const bruto = JSON.parse(
-                sessionStorage.getItem(CHAVE) || "[]"
+                localStorage.getItem(CHAVE) || "[]"
             );
 
             if (
