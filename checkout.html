@@ -194,38 +194,118 @@
 
         <div id="valor-pagamento"></div>
 
-        <fieldset id="metodos-pagamento">
 
-            <legend>Forma de pagamento pretendida</legend>
+<fieldset id="metodos-pagamento">
 
-            <label class="cc-check">
+    <legend>Escolha sua forma de pagamento</legend>
 
-                <input type="radio" name="metodo"
-                       value="pix" checked>
+    <!-- PIX -->
 
-                Pix
+    <label class="cc-metodo">
 
-            </label>
+        <span class="cc-metodo-icone">
 
-            <label class="cc-check">
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
 
-                <input type="radio" name="metodo"
-                       value="cartao">
+                <rect x="3" y="3" width="7" height="7"/>
+                <rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/>
+                <path d="M14 14h3v3h4v4h-7z"/>
 
-                Cartão de crédito
+            </svg>
 
-            </label>
+        </span>
 
-            <label class="cc-check">
+        <span class="cc-metodo-info">
 
-                <input type="radio" name="metodo"
-                       value="boleto">
+            <strong>Pix</strong>
 
-                Boleto bancário
+            <small>
+                Pague utilizando QR Code
+                ou Pix Copia e Cola.
+            </small>
 
-            </label>
+        </span>
 
-        </fieldset>
+        <input type="radio"
+               name="metodo"
+               value="pix"
+               checked>
+
+    </label>
+
+    <!-- CARTAO -->
+
+    <label class="cc-metodo">
+
+        <span class="cc-metodo-icone">
+
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+
+                <rect x="2" y="4"
+                      width="20" height="16" rx="3"/>
+
+                <path d="M2 9h20M6 15h5"/>
+
+            </svg>
+
+        </span>
+
+        <span class="cc-metodo-info">
+
+            <strong>Cartão de crédito</strong>
+
+            <small>
+                Pagamento no ambiente seguro
+                do Mercado Pago.
+            </small>
+
+        </span>
+
+        <input type="radio"
+               name="metodo"
+               value="cartao">
+
+    </label>
+
+    <!-- BOLETO -->
+
+    <label class="cc-metodo">
+
+        <span class="cc-metodo-icone">
+
+            <svg viewBox="0 0 24 24"
+                 aria-hidden="true">
+
+                <path d="M3 4v16M6 4v16M10 4v16
+                         M12 4v16M16 4v16M19 4v16
+                         M21 4v16"/>
+
+            </svg>
+
+        </span>
+
+        <span class="cc-metodo-info">
+
+            <strong>Boleto bancário</strong>
+
+            <small>
+                Pagamento sujeito ao prazo
+                de compensação bancária.
+            </small>
+
+        </span>
+
+        <input type="radio"
+               name="metodo"
+               value="boleto">
+
+    </label>
+
+</fieldset>
+
 
         <p id="mensagem-pagamento" role="status"></p>
 
