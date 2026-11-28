@@ -568,70 +568,90 @@
     // 04. EXIBICAO DO CATALOGO
     // ==========================================
 
-    function renderizarCatalogo() {
+    
+function renderizarCatalogo() {
 
-        $("catalogo").replaceChildren();
+    $("catalogo").replaceChildren();
 
-        for (const item of CATALOGO) {
+    const servicosAvulsos = CATALOGO.filter(
+        item => item.codigo !== "mensal"
+    );
 
-            if (item.codigo === "mensal") continue;
+    const visiveis = servicosAvulsos.slice(
+        0, limiteCatalogo
+    );
 
-            const card = elemento("article");
+    for (const item of visiveis) {
 
-            const preco = elemento(
-                "p", apresentarPreco(item)
-            );
+        const card = elemento("article");
 
-            preco.style.fontWeight = "700";
-            preco.style.color = "#0A2540";
+        const preco = elemento(
+            "p", apresentarPreco(item)
+        );
 
-            const status = elemento(
-                "p", situacaoServico(item)
-            );
+        preco.style.fontWeight = "700";
+        preco.style.color = "#0A2540";
 
-            status.style.fontSize = "13px";
+        const status = elemento(
+            "p", situacaoServico(item)
+        );
 
-            status.style.color =
-                item.consultaPrevia || !item.ativo
-                    ? "#92400E"
-                    : "#475569";
+        status.style.fontSize = "13px";
+
+        status.style.color =
+            item.consultaPrevia || !item.ativo
+                ? "#92400E"
+                : "#475569";
+
+        card.append(
+            elemento("h3", item.nome),
+            preco,
+            status
+        );
+
+        if (item.motivo) {
 
             card.append(
-                elemento("h3", item.nome),
-                preco,
-                status
+                elemento("p", item.motivo)
             );
-
-            if (item.motivo) {
-                card.append(elemento("p", item.motivo));
-            }
-
-            if (item.tipo === "diagnostico") {
-
-                card.append(elemento(
-                    "p",
-                    "A execução será orçada separadamente."
-                ));
-            }
-
-            const selecionado = carrinho.has(item.codigo);
-
-            const adicionar = botao(
-                !item.ativo
-                    ? "Indisponível"
-                    : selecionado
-                        ? "Adicionado"
-                        : "Adicionar ao carrinho",
-                () => adicionarServico(item)
-            );
-
-            adicionar.disabled = !item.ativo || selecionado;
-
-            card.append(adicionar);
-
-            $("catalogo").append(card);
         }
+
+        if (item.tipo === "diagnostico") {
+
+            card.append(elemento(
+                "p",
+                "A execução será orçada separadamente."
+            ));
+        }
+
+        const selecionado = carrinho.has(item.codigo);
+
+        const adicionar = botao(
+
+            !item.ativo
+                ? "Indisponível"
+                : selecionado
+                    ? "Adicionado"
+                    : "Adicionar ao carrinho",
+
+            () => adicionarServico(item)
+        );
+
+        adicionar.disabled =
+            !item.ativo || selecionado;
+
+        card.append(adicionar);
+
+        $("catalogo").append(card);
     }
+
+    $("ver-mais").hidden =
+        limiteCatalogo >= servicosAvulsos.length;
+
+    $("ver-menos").hidden =
+        limiteCatalogo <= SERVICOS_POR_PAGINA;
+}
+
 
     // ==========================================
     // 05. TOTAIS FINANCEIROS
