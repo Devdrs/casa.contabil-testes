@@ -4,6 +4,10 @@
 (() => {
 
     const CHAVE = "cc_carrinho_v2";
+
+    const SERVICOS_POR_PAGINA = 4;
+
+    let limiteCatalogo = SERVICOS_POR_PAGINA;
     const $ = id => document.getElementById(id);
 
     const money = centavos =>
