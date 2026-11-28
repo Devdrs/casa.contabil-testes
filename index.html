@@ -9,38 +9,22 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <!-- ==========================================
-         CASA CONTÁBIL - IDENTIDADE E SEO
-         ========================================== -->
+    <title>Casa Contábil | Contabilidade Inteligente em Ji-Paraná - RO</title>
 
-    <title>
-        Casa Contábil | Contabilidade Inteligente
-        em Ji-Paraná - RO
-    </title>
-    <a href="atendimento.html#meu-carrinho">
-    Meu carrinho
-    </a>
     <meta name="description"
           content="Casa Contábil: serviços contábeis, abertura de empresas, regularização, MEI, consultoria, imposto de renda e planejamento tributário. Consulte serviços e simule honorários online.">
 
-    <meta name="author"
-          content="Casa Contábil">
+    <meta name="author" content="Casa Contábil">
 
-    <meta name="theme-color"
-          content="#0A2540">
+    <meta name="theme-color" content="#0A2540">
 
-    <!-- Ambiente de testes -->
+    <meta name="robots" content="noindex, nofollow">
 
-    <meta name="robots"
-          content="noindex, nofollow">
+    <!-- REDES SOCIAIS -->
 
-    <!-- Redes sociais -->
+    <meta property="og:type" content="website">
 
-    <meta property="og:type"
-          content="website">
-
-    <meta property="og:site_name"
-          content="Casa Contábil">
+    <meta property="og:site_name" content="Casa Contábil">
 
     <meta property="og:title"
           content="Casa Contábil | Contabilidade Inteligente">
@@ -48,10 +32,9 @@
     <meta property="og:description"
           content="Conheça nossos serviços contábeis, simule honorários e solicite atendimento personalizado.">
 
-    <meta property="og:locale"
-          content="pt_BR">
+    <meta property="og:locale" content="pt_BR">
 
-    <!-- Fontes -->
+    <!-- FONTES -->
 
     <link rel="preconnect"
           href="https://fonts.googleapis.com">
@@ -64,16 +47,101 @@
         href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600&display=swap"
         rel="stylesheet">
 
-    <!-- Estilos -->
+    <!-- ESTILOS -->
 
     <link rel="stylesheet" href="style.css">
+
+    <!-- COMPLEMENTOS DA PAGINA INSTITUCIONAL -->
+
+    <style>
+
+        .nav-cart-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-cart-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 5px;
+            border-radius: 20px;
+            background: #B8935B;
+            color: #0A2540;
+            font-size: 11px;
+            font-weight: 700;
+            box-sizing: border-box;
+        }
+
+        .nav-cart-count[hidden] {
+            display: none !important;
+        }
+
+        .cc-atendimento-flutuante {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 1000;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 48px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: #187C45;
+            color: #FFFFFF !important;
+            text-decoration: none;
+            font-family: Inter, sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(0,0,0,.18);
+            box-sizing: border-box;
+            transition: background .2s;
+        }
+
+        .cc-atendimento-flutuante:hover {
+            background: #126238;
+        }
+
+        .cc-atendimento-flutuante svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .cc-atendimento-flutuante:focus-visible,
+        .nav-cart-link:focus-visible {
+            outline: 3px solid #B8935B;
+            outline-offset: 4px;
+        }
+
+        .site-footer {
+            padding-bottom: 90px;
+        }
+
+        @media (max-width: 560px) {
+
+            .cc-atendimento-flutuante {
+                bottom: 14px;
+                right: 14px;
+                padding: 10px 16px;
+                font-size: 13px;
+            }
+
+        }
+
+    </style>
 
 </head>
 
 <body>
 
 <!-- ==============================================
-     01. CABEÇALHO E NAVEGAÇÃO
+     01. CABECALHO E NAVEGACAO
      ============================================== -->
 
 <header class="site-header" id="topo">
@@ -96,32 +164,32 @@
              id="main-nav"
              aria-label="Navegação principal">
 
-            <a href="#hero">
-                Início
-            </a>
+            <a href="#hero">Início</a>
 
-            <a href="#servicos">
-                Serviços
-            </a>
+            <a href="#servicos">Serviços</a>
 
-            <a href="#segmentos">
-                Segmentos
-            </a>
+            <a href="#segmentos">Segmentos</a>
 
-            <a href="#honorarios">
-                Honorários
-            </a>
+            <a href="#honorarios">Honorários</a>
 
-            <a href="#sobre">
-                Sobre
-            </a>
+            <a href="#sobre">Sobre</a>
 
-            <a href="#contato">
-                Contato
-            </a>
+            <a href="#contato">Contato</a>
 
             <a href="atendimento.html">
                 Autoatendimento
+            </a>
+
+            <a href="atendimento.html#meu-carrinho"
+               class="nav-cart-link">
+
+                Meu carrinho
+
+                <span class="nav-cart-count"
+                      data-cart-count
+                      aria-live="polite"
+                      hidden>0</span>
+
             </a>
 
         </nav>
@@ -153,14 +221,13 @@
 <main>
 
 <!-- ==============================================
-     02. APRESENTAÇÃO PRINCIPAL
+     02. APRESENTACAO PRINCIPAL
      ============================================== -->
 
 <section class="hero" id="hero">
 
     <div class="hero-ledger"
-         aria-hidden="true">
-    </div>
+         aria-hidden="true"></div>
 
     <div class="hero-inner">
 
@@ -212,9 +279,7 @@
 
                 <strong>24h</strong>
 
-                <span>
-                    Catálogo disponível online
-                </span>
+                <span>Catálogo disponível online</span>
 
             </li>
 
@@ -222,9 +287,7 @@
 
                 <strong>Digital</strong>
 
-                <span>
-                    Atendimento online
-                </span>
+                <span>Atendimento online</span>
 
             </li>
 
@@ -232,9 +295,7 @@
 
                 <strong>Personalizado</strong>
 
-                <span>
-                    Conforme sua necessidade
-                </span>
+                <span>Conforme sua necessidade</span>
 
             </li>
 
@@ -245,41 +306,15 @@
 </section>
 
 <!-- ==============================================
-     03. AVISO DE AMBIENTE DE TESTES
-     ============================================== -->
-
-<div style="
-    background:#FFF8EB;
-    color:#78551E;
-    padding:14px 20px;
-    text-align:center;
-    font-size:13px;
-    border-bottom:1px solid #EAD5AE;
-">
-
-    Ambiente de testes. Não informe dados reais.
-    Nenhum pagamento online será realizado.
-
-</div>
-
-<!-- ==============================================
-     04. NECESSIDADES DOS CLIENTES
+     03. NECESSIDADES DOS CLIENTES
      ============================================== -->
 
 <section class="section section-light"
          id="problemas">
 
-    <p class="eyebrow">
+    <p class="eyebrow">— Como podemos ajudar?</p>
 
-        — Como podemos ajudar?
-
-    </p>
-
-    <h2>
-
-        O que você precisa resolver hoje?
-
-    </h2>
+    <h2>O que você precisa resolver hoje?</h2>
 
     <p class="lead">
 
@@ -359,7 +394,7 @@
 </section>
 
 <!-- ==============================================
-     05. CENTRAL DE AUTOATENDIMENTO
+     04. CENTRAL DE AUTOATENDIMENTO
      ============================================== -->
 
 <section class="section section-navy"
@@ -399,9 +434,13 @@
             </a>
 
             <a class="btn btn-outline"
-               href="atendimento.html#carrinho">
+               href="atendimento.html#meu-carrinho">
 
                 Meu carrinho
+
+                <span class="nav-cart-count"
+                      data-cart-count
+                      hidden>0</span>
 
             </a>
 
@@ -414,28 +453,28 @@
 
         </p>
 
+        <p class="light">
+
+            Seu carrinho permanece salvo neste
+            navegador para que você possa continuar
+            quando desejar.
+
+        </p>
+
     </div>
 
 </section>
 
 <!-- ==============================================
-     06. CATÁLOGO DE SERVIÇOS
+     05. CATALOGO DE SERVICOS
      ============================================== -->
 
 <section class="section section-light"
          id="servicos">
 
-    <p class="eyebrow">
+    <p class="eyebrow">— Nossos serviços</p>
 
-        — Nossos serviços
-
-    </p>
-
-    <h2>
-
-        Soluções contábeis para cada necessidade
-
-    </h2>
+    <h2>Soluções contábeis para cada necessidade</h2>
 
     <p class="lead">
 
@@ -520,7 +559,7 @@
 
         </article>
 
-        <!-- 04. PLANEJAMENTO TRIBUTÁRIO -->
+        <!-- 04. PLANEJAMENTO TRIBUTARIO -->
 
         <article class="service-card fade-in">
 
@@ -570,7 +609,7 @@
 
         </article>
 
-        <!-- 06. ALTERAÇÃO E BAIXA -->
+        <!-- 06. ALTERACAO E BAIXA -->
 
         <article class="service-card fade-in">
 
@@ -670,7 +709,7 @@
 
         </article>
 
-        <!-- 10. REGULARIZAÇÃO -->
+        <!-- 10. REGULARIZACAO -->
 
         <article class="service-card fade-in">
 
@@ -681,8 +720,7 @@
             <p>
 
                 Diagnóstico de pendências fiscais,
-                cadastrais e obrigações
-                em atraso.
+                cadastrais e obrigações em atraso.
 
             </p>
 
@@ -695,7 +733,7 @@
 
         </article>
 
-        <!-- 11. CERTIDÕES -->
+        <!-- 11. CERTIDOES -->
 
         <article class="service-card fade-in">
 
@@ -745,7 +783,7 @@
 
         </article>
 
-        <!-- 13. CONSULTORIA CONTÁBIL -->
+        <!-- 13. CONSULTORIA CONTABIL -->
 
         <article class="service-card fade-in">
 
@@ -770,7 +808,7 @@
 
         </article>
 
-        <!-- 14. CONSULTORIA TRIBUTÁRIA -->
+        <!-- 14. CONSULTORIA TRIBUTARIA -->
 
         <article class="service-card fade-in">
 
@@ -795,7 +833,7 @@
 
         </article>
 
-        <!-- 15. GESTÃO FINANCEIRA -->
+        <!-- 15. GESTAO FINANCEIRA -->
 
         <article class="service-card fade-in">
 
@@ -863,7 +901,7 @@
 </section>
 
 <!-- ==============================================
-     07. SIMULADOR DE HONORÁRIOS
+     06. SIMULADOR DE HONORARIOS
      ============================================== -->
 
 <section class="section section-navy"
@@ -901,8 +939,10 @@
                 <h4>Regime tributário</h4>
 
                 <p>
+
                     Simples Nacional,
                     Lucro Presumido ou Lucro Real.
+
                 </p>
 
             </div>
@@ -914,8 +954,10 @@
                 <h4>Faturamento</h4>
 
                 <p>
+
                     Selecione a faixa de
                     faturamento anual.
+
                 </p>
 
             </div>
@@ -927,8 +969,10 @@
                 <h4>Atividade</h4>
 
                 <p>
+
                     Informe o setor
                     de atuação empresarial.
+
                 </p>
 
             </div>
@@ -940,8 +984,10 @@
                 <h4>Vínculos</h4>
 
                 <p>
+
                     Informe a quantidade
                     de vínculos considerados.
+
                 </p>
 
             </div>
@@ -968,7 +1014,7 @@
 </section>
 
 <!-- ==============================================
-     08. SEGMENTOS EMPRESARIAIS
+     07. SEGMENTOS EMPRESARIAIS
      ============================================== -->
 
 <section class="section section-gray"
@@ -980,11 +1026,7 @@
 
     </p>
 
-    <h2>
-
-        Contabilidade para diferentes negócios
-
-    </h2>
+    <h2>Contabilidade para diferentes negócios</h2>
 
     <div class="grid grid-4 fade-in-group">
 
@@ -1177,7 +1219,7 @@
 </section>
 
 <!-- ==============================================
-     09. COMO FUNCIONA A CONTRATAÇÃO
+     08. COMO FUNCIONA A CONTRATACAO
      ============================================== -->
 
 <section class="section section-navy"
@@ -1197,8 +1239,8 @@
 
     <p class="lead light">
 
-        Conheça o fluxo previsto para
-        a central de contratação online.
+        Conheça as etapas da nossa central
+        de contratação de serviços contábeis.
 
     </p>
 
@@ -1257,9 +1299,9 @@
 
             <p>
 
-                Na futura versão comercial,
-                serviços elegíveis poderão ser
-                pagos antecipadamente.
+                Confira os valores e entre em
+                contato para confirmar as condições
+                de contratação e pagamento.
 
             </p>
 
@@ -1290,17 +1332,18 @@
 
     </a>
 
-    <p style="margin-top:24px;">
+    <p class="light" style="margin-top:24px;">
 
-        O pagamento online ainda está
-        desabilitado neste ambiente.
+        A contratação é confirmada pelo nosso
+        atendimento enquanto o pagamento online
+        não estiver disponível.
 
     </p>
 
 </section>
 
 <!-- ==============================================
-     10. PAGAMENTO E SEGURANÇA
+     09. PAGAMENTO E SEGURANCA
      ============================================== -->
 
 <section class="section section-light"
@@ -1312,16 +1355,12 @@
 
     </p>
 
-    <h2>
-
-        Segurança em cada etapa do atendimento
-
-    </h2>
+    <h2>Segurança em cada etapa do atendimento</h2>
 
     <p class="lead">
 
-        Conheça as condições previstas para
-        a futura contratação online.
+        Conheça nossas condições de atendimento
+        e contratação de serviços.
 
     </p>
 
@@ -1353,6 +1392,9 @@
                 Integração prevista com
                 o Mercado Pago para serviços
                 previamente habilitados.
+
+                Consulte nosso atendimento
+                para confirmar a disponibilidade.
 
             </p>
 
@@ -1407,23 +1449,15 @@
 </section>
 
 <!-- ==============================================
-     11. SOBRE A CASA CONTÁBIL
+     10. SOBRE A CASA CONTABIL
      ============================================== -->
 
 <section class="section section-gray"
          id="sobre">
 
-    <p class="eyebrow">
+    <p class="eyebrow">— Quem somos</p>
 
-        — Quem somos
-
-    </p>
-
-    <h2>
-
-        Conheça a Casa Contábil
-
-    </h2>
+    <h2>Conheça a Casa Contábil</h2>
 
     <p class="lead">
 
@@ -1499,23 +1533,15 @@
 </section>
 
 <!-- ==============================================
-     12. DIFERENCIAIS
+     11. DIFERENCIAIS
      ============================================== -->
 
 <section class="section section-light"
          id="diferenciais">
 
-    <p class="eyebrow">
+    <p class="eyebrow">— Nosso compromisso</p>
 
-        — Nosso compromisso
-
-    </p>
-
-    <h2>
-
-        Uma contabilidade mais próxima de você
-
-    </h2>
+    <h2>Uma contabilidade mais próxima de você</h2>
 
     <div class="grid grid-4 fade-in-group">
 
@@ -1588,7 +1614,7 @@
 </section>
 
 <!-- ==============================================
-     13. SOLICITAÇÃO DE REUNIÃO
+     12. SOLICITACAO DE REUNIAO
      ============================================== -->
 
 <section class="section section-navy"
@@ -1642,25 +1668,19 @@
 </section>
 
 <!-- ==============================================
-     14. PERGUNTAS FREQUENTES
+     13. PERGUNTAS FREQUENTES
      ============================================== -->
 
 <section class="section section-gray"
          id="faq">
 
-    <p class="eyebrow">
+    <p class="eyebrow">— Central de dúvidas</p>
 
-        — Central de dúvidas
-
-    </p>
-
-    <h2>
-
-        Perguntas frequentes
-
-    </h2>
+    <h2>Perguntas frequentes</h2>
 
     <div class="faq-list">
+
+        <!-- PERGUNTA 01 -->
 
         <details class="faq-item">
 
@@ -1680,6 +1700,8 @@
             </p>
 
         </details>
+
+        <!-- PERGUNTA 02 -->
 
         <details class="faq-item">
 
@@ -1702,6 +1724,8 @@
 
         </details>
 
+        <!-- PERGUNTA 03 -->
+
         <details class="faq-item">
 
             <summary>
@@ -1719,6 +1743,8 @@
             </p>
 
         </details>
+
+        <!-- PERGUNTA 04 -->
 
         <details class="faq-item">
 
@@ -1740,6 +1766,8 @@
 
         </details>
 
+        <!-- PERGUNTA 05 -->
+
         <details class="faq-item">
 
             <summary>
@@ -1750,15 +1778,18 @@
 
             <p>
 
-                A funcionalidade está prevista
-                para a versão comercial.
+                O pagamento online será disponibilizado
+                após a integração com o Mercado Pago.
 
-                Neste ambiente de testes,
-                nenhum pagamento está habilitado.
+                Atualmente, a contratação e as condições
+                de pagamento devem ser confirmadas
+                pelo nosso atendimento.
 
             </p>
 
         </details>
+
+        <!-- PERGUNTA 06 -->
 
         <details class="faq-item">
 
@@ -1771,8 +1802,7 @@
 
             <p>
 
-                Na futura operação comercial,
-                quando a Casa Contábil recusar
+                Quando a Casa Contábil recusar
                 um serviço previamente pago,
                 o valor correspondente será
                 devolvido conforme as condições
@@ -1781,6 +1811,8 @@
             </p>
 
         </details>
+
+        <!-- PERGUNTA 07 -->
 
         <details class="faq-item">
 
@@ -1800,6 +1832,8 @@
             </p>
 
         </details>
+
+        <!-- PERGUNTA 08 -->
 
         <details class="faq-item">
 
@@ -1822,6 +1856,8 @@
 
         </details>
 
+        <!-- PERGUNTA 09 -->
+
         <details class="faq-item">
 
             <summary>
@@ -1840,6 +1876,8 @@
             </p>
 
         </details>
+
+        <!-- PERGUNTA 10 -->
 
         <details class="faq-item">
 
@@ -1860,6 +1898,8 @@
 
         </details>
 
+        <!-- PERGUNTA 11 -->
+
         <details class="faq-item">
 
             <summary>
@@ -1872,11 +1912,13 @@
 
                 Consulte nosso aviso de privacidade.
 
-                Neste ambiente de testes,
-                o formulário ainda não envia
-                informações ao banco de dados.
+                Atualmente, o formulário de contratação
+                permite preparar e revisar seus dados,
+                mas ainda não envia informações
+                automaticamente ao escritório.
 
-                Não utilize dados pessoais reais.
+                Não informe senhas, dados bancários
+                ou informações pessoais sensíveis.
 
             </p>
 
@@ -1891,6 +1933,8 @@
             </p>
 
         </details>
+
+        <!-- PERGUNTA 12 -->
 
         <details class="faq-item">
 
@@ -1913,12 +1957,111 @@
 
         </details>
 
+        <!-- PERGUNTA 13 -->
+
+        <details class="faq-item">
+
+            <summary>
+
+                Posso salvar meu carrinho e continuar depois?
+
+            </summary>
+
+            <p>
+
+                Sim. Os serviços selecionados
+                permanecem armazenados no navegador,
+                desde que o armazenamento local
+                esteja disponível.
+
+                Você pode retornar à página inicial
+                e acessar novamente o seu carrinho.
+
+            </p>
+
+            <p>
+
+                Os dados pessoais preenchidos no
+                formulário de contratação não são
+                gravados pelo sistema no carrinho.
+
+            </p>
+
+        </details>
+
+        <!-- PERGUNTA 14 -->
+
+        <details class="faq-item">
+
+            <summary>
+
+                Como faço para limpar meu carrinho?
+
+            </summary>
+
+            <p>
+
+                Acesse Meu carrinho na central de
+                serviços e utilize a opção
+                Limpar carrinho.
+
+                Você também pode remover serviços
+                individualmente.
+
+            </p>
+
+            <a href="atendimento.html#meu-carrinho">
+
+                Acessar meu carrinho
+
+            </a>
+
+        </details>
+
+        <!-- PERGUNTA 15 -->
+
+        <details class="faq-item">
+
+            <summary>
+
+                Como receberei meu comprovante
+                e minha nota fiscal?
+
+            </summary>
+
+            <p>
+
+                Após a confirmação do pagamento,
+                o comprovante poderá ser
+                disponibilizado pelo provedor
+                financeiro ou pelo atendimento.
+
+                A nota fiscal de serviços será
+                emitida pelo prestador, quando
+                aplicável, conforme as obrigações
+                fiscais pertinentes.
+
+            </p>
+
+            <p>
+
+                O comprovante de pagamento
+                não substitui a nota fiscal.
+
+                Consulte o atendimento para
+                verificar a disponibilidade
+                desses documentos.
+
+            </p>
+
+        </details>
+
     </div>
 
 </section>
 
 <!-- ==============================================
-     15. CHAMADA COMERCIAL FINAL
+     14. CHAMADA COMERCIAL FINAL
      ============================================== -->
 
 <section class="section section-cta"
@@ -1962,7 +2105,7 @@
 </main>
 
 <!-- ==============================================
-     16. RODAPÉ
+     15. RODAPE INSTITUCIONAL
      ============================================== -->
 
 <footer class="site-footer"
@@ -1993,10 +2136,18 @@
 
             </p>
 
-            <!--
-                Inserir identificação profissional
-                e registro CRC após conferência.
-            -->
+            <p>
+
+                Diogo Reis Silva — Contador
+
+            </p>
+
+            <p>
+
+                Registro profissional:
+                CRC RO-011266/O-5
+
+            </p>
 
         </div>
 
@@ -2039,38 +2190,40 @@
 
         </div>
 
-        <!-- NAVEGAÇÃO -->
+        <!-- NAVEGACAO -->
 
         <div class="footer-col">
 
             <h5>Links rápidos</h5>
 
-            <a href="#hero">
-                Início
-            </a>
+            <a href="#hero">Início</a>
 
-            <a href="#servicos">
-                Serviços
-            </a>
+            <a href="#servicos">Serviços</a>
 
-            <a href="#segmentos">
-                Segmentos
-            </a>
+            <a href="#segmentos">Segmentos</a>
 
             <a href="atendimento.html">
+
                 Autoatendimento
+
             </a>
 
             <a href="atendimento.html#regime">
+
                 Simular honorários
+
             </a>
 
-            <a href="atendimento.html#carrinho">
+            <a href="atendimento.html#meu-carrinho">
+
                 Carrinho de serviços
+
             </a>
 
             <a href="#faq">
+
                 Perguntas frequentes
+
             </a>
 
         </div>
@@ -2121,29 +2274,21 @@
 
         </p>
 
-        <p>
-
-            Ambiente de testes — Versão 1.0
-
-        </p>
-
     </div>
 
 </footer>
 
 <!-- ==============================================
-     17. WHATSAPP FLUTUANTE
+     16. WHATSAPP FLUTUANTE
      ============================================== -->
 
-<a class="whatsapp-float"
+<a class="cc-atendimento-flutuante"
    href="https://wa.me/5569993842735?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Casa%20Cont%C3%A1bil."
    target="_blank"
    rel="noopener noreferrer"
-   aria-label="Falar com a Casa Contábil pelo WhatsApp">
+   aria-label="Atendimento da Casa Contábil pelo WhatsApp">
 
     <svg xmlns="http://www.w3.org/2000/svg"
-         width="30"
-         height="30"
          viewBox="0 0 24 24"
          fill="none"
          stroke="currentColor"
@@ -2164,13 +2309,12 @@
 
     </svg>
 
+    <span>Atendimento</span>
+
 </a>
 
 <!-- ==============================================
-     18. JAVASCRIPT DA PÁGINA PRINCIPAL
-
-     Menu independente para evitar conflitos
-     com versões anteriores do script.js.
+     17. JAVASCRIPT DA PAGINA PRINCIPAL
      ============================================== -->
 
 <script>
@@ -2178,6 +2322,12 @@
 (function () {
 
     "use strict";
+
+    // ==========================================
+    // CONFIGURACOES
+    // ==========================================
+
+    const CHAVE_CARRINHO = "cc_carrinho_v2";
 
     const navToggle =
         document.getElementById("navToggle");
@@ -2188,7 +2338,9 @@
     const ano =
         document.getElementById("ano");
 
-    /* Atualizar ano automaticamente */
+    // ==========================================
+    // ANO AUTOMATICO DO RODAPE
+    // ==========================================
 
     if (ano) {
 
@@ -2197,9 +2349,17 @@
 
     }
 
-    /* Menu responsivo */
+    // ==========================================
+    // MENU RESPONSIVO
+    // ==========================================
 
     function fecharMenu() {
+
+        if (!mainNav || !navToggle) {
+
+            return;
+
+        }
 
         mainNav.classList.remove("is-open");
 
@@ -2249,15 +2409,18 @@
 
             });
 
-        /* Fechar menu com ESC */
+        // FECHAR MENU COM ESC
 
         document.addEventListener(
             "keydown",
             function (evento) {
 
                 if (
+
                     evento.key === "Escape" &&
+
                     mainNav.classList.contains("is-open")
+
                 ) {
 
                     fecharMenu();
@@ -2269,16 +2432,20 @@
             }
         );
 
-        /* Fechar ao clicar fora */
+        // FECHAR AO CLICAR FORA
 
         document.addEventListener(
             "click",
             function (evento) {
 
                 if (
+
                     mainNav.classList.contains("is-open") &&
+
                     !mainNav.contains(evento.target) &&
+
                     !navToggle.contains(evento.target)
+
                 ) {
 
                     fecharMenu();
@@ -2288,7 +2455,7 @@
             }
         );
 
-        /* Fechar ao retornar para desktop */
+        // FECHAR AO RETORNAR PARA DESKTOP
 
         window.addEventListener(
             "resize",
@@ -2305,7 +2472,227 @@
 
     }
 
-    /* Garantir conteúdo visível */
+    // ==========================================
+    // RECUPERACAO DO CARRINHO
+    // ==========================================
+
+    function lerCarrinho() {
+
+        let conteudo = null;
+
+        try {
+
+            conteudo =
+                localStorage.getItem(CHAVE_CARRINHO);
+
+        } catch (erro) {
+
+            console.warn(
+                "Armazenamento local indisponível."
+            );
+
+        }
+
+        // Compatibilidade com versões anteriores.
+
+        if (conteudo === null) {
+
+            try {
+
+                conteudo =
+                    sessionStorage.getItem(
+                        CHAVE_CARRINHO
+                    );
+
+            } catch {
+
+                conteudo = null;
+
+            }
+
+        }
+
+        try {
+
+            const itens =
+                JSON.parse(conteudo ?? "[]");
+
+            if (!Array.isArray(itens)) {
+
+                return [];
+
+            }
+
+            const codigosPermitidos = new Set([
+
+                "mei-abertura",
+                "mei-alteracao",
+                "mei-baixa",
+                "dasn",
+                "dirpf",
+                "ditr",
+                "nfse",
+                "nfe",
+                "cnd",
+                "consultoria",
+                "tributaria",
+                "planejamento",
+                "rescisao",
+                "abertura-sn",
+                "abertura-lp",
+                "abertura-lr",
+                "alteracao",
+                "baixa",
+                "mensal",
+                "regularizacao",
+                "recuperacao-creditos",
+                "balanco-retroativo",
+                "escrituracao-retroativa",
+                "revisao-fiscal",
+                "diagnostico-endividamento",
+                "reestruturacao"
+
+            ]);
+
+            const codigosEncontrados = new Set();
+
+            return itens.slice(0, 28).filter(
+                function (item) {
+
+                    if (
+
+                        !item ||
+
+                        typeof item !== "object" ||
+
+                        item.ativo !== true ||
+
+                        !codigosPermitidos.has(item.codigo) ||
+
+                        codigosEncontrados.has(item.codigo)
+
+                    ) {
+
+                        return false;
+
+                    }
+
+                    codigosEncontrados.add(
+                        item.codigo
+                    );
+
+                    return true;
+
+                }
+            );
+
+        } catch (erro) {
+
+            console.warn(
+                "Não foi possível recuperar o carrinho."
+            );
+
+            return [];
+
+        }
+
+    }
+
+    // ==========================================
+    // CONTADOR DE SERVICOS NO MENU
+    // ==========================================
+
+    function atualizarCarrinho() {
+
+        const itens = lerCarrinho();
+
+        const quantidade = itens.length;
+
+        document.querySelectorAll(
+            "[data-cart-count]"
+        ).forEach(function (contador) {
+
+            contador.textContent =
+                String(quantidade);
+
+            contador.hidden =
+                quantidade === 0;
+
+            contador.setAttribute(
+
+                "aria-label",
+
+                quantidade +
+
+                (
+
+                    quantidade === 1
+
+                        ? " serviço no carrinho"
+
+                        : " serviços no carrinho"
+
+                )
+
+            );
+
+        });
+
+    }
+
+    // ==========================================
+    // SINCRONIZACAO ENTRE ABAS
+    // ==========================================
+
+    window.addEventListener(
+        "storage",
+        function (evento) {
+
+            if (
+
+                evento.key === CHAVE_CARRINHO ||
+
+                evento.key === null
+
+            ) {
+
+                atualizarCarrinho();
+
+            }
+
+        }
+    );
+
+    // ==========================================
+    // ATUALIZAR AO RETORNAR PARA PAGINA
+    // ==========================================
+
+    window.addEventListener(
+        "pageshow",
+        atualizarCarrinho
+    );
+
+    window.addEventListener(
+        "focus",
+        atualizarCarrinho
+    );
+
+    document.addEventListener(
+        "visibilitychange",
+        function () {
+
+            if (!document.hidden) {
+
+                atualizarCarrinho();
+
+            }
+
+        }
+    );
+
+    // ==========================================
+    // GARANTIR CONTEUDO VISIVEL
+    // ==========================================
 
     document.querySelectorAll(".fade-in")
         .forEach(function (elemento) {
@@ -2314,6 +2701,16 @@
 
         });
 
+    // ==========================================
+    // INICIALIZACAO
+    // ==========================================
+
+    atualizarCarrinho();
+
+    console.info(
+        "Casa Contábil — Página institucional 1.4"
+    );
+
 })();
 
 </script>
@@ -2321,3 +2718,8 @@
 </body>
 
 </html>
+
+<!-- ==============================================
+     FIM DO ARQUIVO INDEX.HTML
+     CASA CONTABIL — VERSAO 1.4
+     ============================================== -->
