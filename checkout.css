@@ -2,2525 +2,2294 @@
 /* ==================================================
    CASA CONTABIL
    ARQUIVO: checkout.css
-   VERSAO: 1.0.0
-
-   IDENTIDADE VISUAL DO CHECKOUT COMERCIAL
-
-   Dependencias:
-   checkout.html - v2.0.0
-   checkout.js
-   style.css
-   comercial.css
-
-   Escopo exclusivo: .cc-checkout
+   VERSAO: 1.1.0
+   COMPATIBILIDADE: checkout.html v2.1.0
    ================================================== */
-
 
 /* ==================================================
    01. IDENTIDADE VISUAL
    ================================================== */
 
+:root {
+    --cc-primary: #0A2540;
+    --cc-primary-light: #153C60;
+    --cc-primary-dark: #071B30;
+
+    --cc-gold: #B8935B;
+    --cc-gold-light: #DCC7A7;
+
+    --cc-background: #F5F7FA;
+    --cc-white: #FFFFFF;
+
+    --cc-text: #1F2937;
+    --cc-muted: #64748B;
+    --cc-border: #E2E8F0;
+
+    --cc-success: #218653;
+    --cc-success-bg: #ECFDF3;
+
+    --cc-warning: #92621B;
+    --cc-warning-bg: #FFF8E7;
+
+    --cc-danger: #B91C1C;
+    --cc-danger-bg: #FEF2F2;
+
+    --cc-info: #1D4E89;
+    --cc-info-bg: #EFF6FF;
+
+    --cc-radius: 14px;
+    --cc-radius-small: 8px;
+
+    --cc-shadow:
+        0 4px 20px rgba(10, 37, 64, 0.06);
+
+    --cc-shadow-hover:
+        0 8px 28px rgba(10, 37, 64, 0.10);
+
+    --cc-font-heading:
+        Montserrat, Arial, sans-serif;
+
+    --cc-font-body:
+        Inter, Arial, sans-serif;
+}
+
+/* ==================================================
+   02. RESET E CENTRALIZACAO
+   ================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    scroll-behavior: smooth;
+}
+
 body.cc-checkout {
-
-    --co-primary: #0A2540;
-    --co-primary-hover: #153C60;
-
-    --co-gold: #B8935B;
-    --co-gold-dark: #846335;
-
-    --co-background: #F5F7FA;
-    --co-white: #FFFFFF;
-
-    --co-text: #1F2937;
-    --co-muted: #64748B;
-
-    --co-border: #E2E8F0;
-    --co-input-border: #CBD5E1;
-
-    --co-success: #166534;
-    --co-success-bg: #ECFDF3;
-
-    --co-warning: #854D0E;
-    --co-warning-bg: #FFF8E7;
-
-    --co-danger: #B91C1C;
-    --co-danger-bg: #FEF2F2;
-
-    --co-radius: 14px;
-
-    --co-shadow:
-        0 6px 24px rgba(10, 37, 64, 0.06);
+    width: 100%;
+    min-height: 100vh;
+    max-width: none;
 
     margin: 0;
-
-    min-height: 100vh;
+    padding: 0;
 
     display: flex;
     flex-direction: column;
+    align-items: stretch;
 
-    background: var(--co-background);
-    color: var(--co-text);
+    background: var(--cc-background);
+    color: var(--cc-text);
 
-    font-family: Inter, Arial, sans-serif;
-
+    font-family: var(--cc-font-body);
     font-size: 15px;
-    line-height: 1.6;
+    line-height: 1.65;
 
-    color-scheme: light;
-
-}
-
-
-/* ==================================================
-   02. NORMALIZACAO LOCAL
-   ================================================== */
-
-.cc-checkout *,
-.cc-checkout *::before,
-.cc-checkout *::after {
-
-    box-sizing: border-box;
-
-}
-
-.cc-checkout [hidden] {
-
-    display: none !important;
-
+    -webkit-font-smoothing: antialiased;
 }
 
 .cc-checkout h1,
 .cc-checkout h2,
-.cc-checkout h3 {
-
-    color: var(--co-primary);
-
-    font-family: Montserrat, Arial, sans-serif;
-
-    line-height: 1.35;
-
-    margin: 0 0 12px;
-
+.cc-checkout h3,
+.cc-checkout h4,
+.cc-checkout p {
+    margin-top: 0;
 }
 
-.cc-checkout p {
-
-    margin: 0 0 14px;
-
+.cc-checkout h1,
+.cc-checkout h2,
+.cc-checkout h3,
+.cc-checkout h4 {
+    color: var(--cc-primary);
+    font-family: var(--cc-font-heading);
+    line-height: 1.35;
 }
 
 .cc-checkout a {
-
+    color: inherit;
     text-decoration: none;
-
 }
 
 .cc-checkout button,
 .cc-checkout input,
 .cc-checkout select,
 .cc-checkout textarea {
-
     font: inherit;
-
 }
 
-.cc-checkout button:disabled,
-.cc-checkout fieldset:disabled {
+.cc-checkout button,
+.cc-checkout a,
+.cc-checkout input,
+.cc-checkout select,
+.cc-checkout textarea {
+    -webkit-tap-highlight-color: transparent;
+}
 
-    cursor: not-allowed;
-
+.cc-checkout button {
+    cursor: pointer;
 }
 
 .cc-checkout button:disabled {
-
-    opacity: 0.5;
-
+    cursor: not-allowed;
 }
 
-.cc-checkout :focus-visible {
-
-    outline: 3px solid var(--co-gold-dark);
-
-    outline-offset: 3px;
-
+.cc-checkout img,
+.cc-checkout svg {
+    max-width: 100%;
 }
 
 .cc-checkout .cc-container {
+    width: calc(100% - 48px);
+    max-width: 1240px;
 
-    width: min(1180px, calc(100% - 40px));
+    margin-left: auto;
+    margin-right: auto;
 
-    max-width: 1180px;
-
-    margin-inline: auto;
-
+    padding: 0;
 }
-
 
 /* ==================================================
    03. CABECALHO
    ================================================== */
 
 .cc-checkout .cc-header {
+    width: 100%;
+    max-width: none;
 
-    position: relative;
+    margin: 0;
 
-    background: var(--co-primary);
+    background: var(--cc-primary);
+    color: var(--cc-white);
 
-    border-bottom: 3px solid var(--co-gold);
-
-    color: var(--co-white);
-
-    padding: 0;
-
+    border-bottom: 3px solid var(--cc-gold);
 }
 
 .cc-checkout .cc-header-inner {
-
-    min-height: 90px;
+    min-height: 88px;
 
     display: flex;
-
     align-items: center;
-
     justify-content: space-between;
 
     gap: 24px;
-
 }
 
 .cc-checkout .cc-brand {
-
-    display: flex;
-
+    display: inline-flex;
     align-items: center;
 
-    gap: 13px;
+    gap: 14px;
 
-    color: var(--co-white);
-
-    min-width: 0;
-
+    color: var(--cc-white);
 }
 
 .cc-checkout .cc-brand-icon {
-
     width: 46px;
-
     height: 46px;
 
     flex-shrink: 0;
 
-    color: var(--co-gold);
-
+    color: var(--cc-gold);
 }
 
 .cc-checkout .cc-brand-name {
-
     display: block;
 
-    font-family: Montserrat, Arial, sans-serif;
-
-    font-size: 21px;
-
+    font-family: var(--cc-font-heading);
+    font-size: 22px;
     font-weight: 700;
 
     letter-spacing: 1px;
-
-    color: var(--co-white);
-
+    line-height: 1.3;
 }
 
 .cc-checkout .cc-brand-description {
-
     display: block;
 
+    color: var(--cc-gold-light);
+
     font-size: 11px;
+    font-weight: 400;
 
-    color: #DCC7A7;
-
+    margin-top: 3px;
 }
 
 .cc-checkout .cc-header nav {
-
     display: flex;
-
-    flex-wrap: wrap;
-
     align-items: center;
 
-    gap: 12px;
-
+    gap: 10px;
 }
 
 .cc-checkout .cc-header nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 
-    color: var(--co-white);
+    min-height: 40px;
 
-    font-size: 13px;
+    padding: 8px 16px;
 
-    padding: 9px 12px;
-
+    border: 1px solid transparent;
     border-radius: 7px;
 
+    color: var(--cc-white);
+
+    font-size: 13px;
+    font-weight: 500;
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
 }
 
 .cc-checkout .cc-header nav a:hover {
+    background: rgba(255, 255, 255, 0.08);
 
-    background: rgba(255, 255, 255, 0.1);
-
+    border-color:
+        rgba(255, 255, 255, 0.18);
 }
-
-.cc-checkout .cc-header :focus-visible,
-.cc-checkout .cc-footer :focus-visible {
-
-    outline-color: #E5C99C;
-
-}
-
 
 /* ==================================================
    04. AMBIENTE DE HOMOLOGACAO
    ================================================== */
 
 .cc-checkout .cc-environment {
+    width: 100%;
 
-    padding: 10px 16px;
+    padding: 10px 20px;
+
+    background: var(--cc-warning-bg);
+    color: var(--cc-warning);
+
+    border-bottom: 1px solid #E9D8AF;
 
     text-align: center;
 
-    background: var(--co-warning-bg);
+    font-size: 11px;
+    font-weight: 700;
 
-    color: var(--co-warning);
-
-    border-bottom: 1px solid #E9D6AA;
-
-    font-size: 12px;
-
-    font-weight: 600;
-
-    letter-spacing: 0.2px;
-
+    letter-spacing: 0.4px;
 }
-
 
 /* ==================================================
    05. CONTEUDO PRINCIPAL
    ================================================== */
 
 .cc-checkout .cc-checkout-main {
+    width: 100%;
+    max-width: none;
 
     flex: 1;
 
-    padding: 30px 0 60px;
+    margin: 0 auto;
 
+    padding: 32px 0 65px;
 }
 
 .cc-checkout .cc-breadcrumb {
-
     display: flex;
-
-    flex-wrap: wrap;
-
     align-items: center;
+    flex-wrap: wrap;
 
     gap: 9px;
 
-    color: var(--co-muted);
+    margin-bottom: 25px;
+
+    color: var(--cc-muted);
 
     font-size: 13px;
-
-    margin-bottom: 26px;
-
-}
-
-.cc-checkout .cc-breadcrumb a {
-
-    color: var(--co-muted);
-
 }
 
 .cc-checkout .cc-breadcrumb a:hover {
-
-    color: var(--co-primary);
-
+    color: var(--cc-primary);
     text-decoration: underline;
+}
 
+.cc-checkout .cc-breadcrumb
+[aria-current="page"] {
+    color: var(--cc-primary);
+    font-weight: 600;
 }
 
 .cc-checkout .cc-page-heading {
-
     margin-bottom: 28px;
-
 }
 
 .cc-checkout .cc-eyebrow {
-
     display: block;
-
-    color: var(--co-gold-dark);
-
-    font-size: 11px;
-
-    letter-spacing: 1.5px;
-
-    font-weight: 700;
 
     margin-bottom: 8px;
 
+    color: #806338;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
 }
 
 .cc-checkout .cc-page-heading h1 {
+    margin-bottom: 10px;
 
-    font-size: clamp(25px, 4vw, 35px);
-
+    font-size: clamp(26px, 4vw, 36px);
     font-weight: 700;
 
-    margin-bottom: 8px;
-
+    letter-spacing: -0.7px;
 }
 
 .cc-checkout .cc-page-heading p {
+    margin-bottom: 0;
 
-    color: var(--co-muted);
+    color: var(--cc-muted);
 
-    max-width: 700px;
-
+    font-size: 14px;
 }
 
-
 /* ==================================================
-   06. INDICADOR DE ETAPAS
+   06. INDICADOR DE PROGRESSO
    ================================================== */
 
 .cc-checkout .cc-checkout-progress {
+    width: 100%;
 
-    background: var(--co-white);
+    margin: 0 0 24px;
+    padding: 24px 20px;
 
-    border: 1px solid var(--co-border);
+    background: var(--cc-white);
 
-    border-radius: var(--co-radius);
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius);
 
-    padding: 23px 14px;
-
-    margin-bottom: 25px;
-
+    box-shadow: var(--cc-shadow);
 }
 
 .cc-checkout .cc-checkout-progress ol {
-
     display: grid;
 
     grid-template-columns:
         repeat(4, minmax(0, 1fr));
 
-    align-items: start;
-
     list-style: none;
 
-    padding: 0;
-
     margin: 0;
-
+    padding: 0;
 }
 
 .cc-checkout .cc-checkout-progress li {
-
-    display: flex;
-
-    align-items: center;
-
-    flex-direction: column;
-
-    justify-content: flex-start;
-
-    gap: 8px;
-
-    text-align: center;
-
     position: relative;
 
-    color: var(--co-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 0;
+
+    color: var(--cc-muted);
 
     font-size: 12px;
+    font-weight: 500;
 
-    font-weight: 600;
-
-    overflow-wrap: anywhere;
-
+    text-align: center;
 }
 
-.cc-checkout .cc-checkout-progress li::after {
-
+.cc-checkout .cc-checkout-progress
+li:not(:last-child)::after {
     content: "";
 
     position: absolute;
 
-    top: 18px;
+    top: 20px;
+    left: calc(50% + 25px);
 
-    left: calc(50% + 24px);
-
-    width: calc(100% - 48px);
-
+    width: calc(100% - 50px);
     height: 2px;
 
-    background: var(--co-border);
-
-}
-
-.cc-checkout .cc-checkout-progress li:last-child::after {
-
-    display: none;
-
+    background: var(--cc-border);
 }
 
 .cc-checkout .cc-step-number {
-
-    width: 38px;
-
-    height: 38px;
+    position: relative;
 
     display: flex;
-
+    align-items: center;
     justify-content: center;
 
-    align-items: center;
+    width: 40px;
+    height: 40px;
 
     border-radius: 50%;
 
     background: #F1F5F9;
+    color: var(--cc-muted);
 
-    color: var(--co-muted);
-
-    border: 1px solid var(--co-border);
-
-    font-size: 13px;
-
+    font-size: 14px;
     font-weight: 700;
 
+    transition:
+        background-color 0.2s,
+        color 0.2s;
 }
 
-.cc-checkout .cc-checkout-progress li[data-state="atual"] {
-
-    color: var(--co-primary);
-
+.cc-checkout .cc-checkout-progress
+li[data-state="atual"] {
+    color: var(--cc-primary);
+    font-weight: 700;
 }
 
-.cc-checkout li[data-state="atual"] .cc-step-number {
+.cc-checkout .cc-checkout-progress
+li[data-state="atual"] .cc-step-number {
+    background: var(--cc-primary);
+    color: var(--cc-white);
 
-    background: var(--co-primary);
-
-    color: var(--co-white);
-
-    border-color: var(--co-primary);
-
-    box-shadow: 0 0 0 3px #E5EAF0;
-
+    box-shadow:
+        0 0 0 5px rgba(10, 37, 64, 0.08);
 }
 
-.cc-checkout li[data-state="concluido"] .cc-step-number {
+.cc-checkout .cc-checkout-progress
+li[data-state="concluido"] {
+    color: var(--cc-success);
+    font-weight: 600;
+}
 
-    background: var(--co-success-bg);
-
-    color: var(--co-success);
-
-    border-color: #BBE7C9;
-
+.cc-checkout .cc-checkout-progress
+li[data-state="concluido"] .cc-step-number {
+    background: var(--cc-success-bg);
+    color: var(--cc-success);
 }
 
 .cc-checkout .cc-checkout-progress
 li[data-state="concluido"]::after {
-
-    background: #87BE9A;
-
+    background: var(--cc-success);
 }
 
+/* ==================================================
+   07. MENSAGENS E ALERTAS
+   ================================================== */
+
+.cc-checkout .cc-alert {
+    width: 100%;
+
+    margin-bottom: 20px;
+    padding: 14px 17px;
+
+    background: var(--cc-warning-bg);
+    color: var(--cc-warning);
+
+    border: 1px solid #E9D8AF;
+    border-radius: var(--cc-radius-small);
+
+    font-size: 13px;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-alert strong {
+    display: block;
+
+    margin-bottom: 4px;
+
+    font-weight: 700;
+}
+
+.cc-checkout .cc-alert p {
+    margin-bottom: 0;
+}
+
+.cc-checkout .cc-alert-error,
+.cc-checkout .cc-alert[data-status="erro"] {
+    background: var(--cc-danger-bg);
+    color: var(--cc-danger);
+
+    border-color: #FECACA;
+}
+
+.cc-checkout .cc-alert-success,
+.cc-checkout .cc-alert[data-status="sucesso"] {
+    background: var(--cc-success-bg);
+    color: var(--cc-success);
+
+    border-color: #BBE7CB;
+}
+
+.cc-checkout .cc-alert-info,
+.cc-checkout .cc-alert[data-status="info"] {
+    background: var(--cc-info-bg);
+    color: var(--cc-info);
+
+    border-color: #BFDBFE;
+}
+
+.cc-checkout .cc-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    margin-bottom: 20px;
+    padding: 16px;
+
+    background: var(--cc-info-bg);
+    color: var(--cc-primary);
+
+    border: 1px solid #D8E5F4;
+    border-radius: var(--cc-radius-small);
+
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.cc-checkout .cc-spinner {
+    width: 20px;
+    height: 20px;
+
+    flex-shrink: 0;
+
+    border: 2px solid #CBD5E1;
+    border-top-color: var(--cc-primary);
+
+    border-radius: 50%;
+
+    animation: cc-checkout-spin 0.8s linear infinite;
+}
+
+@keyframes cc-checkout-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
 
 /* ==================================================
-   07. ESTRUTURA DAS COLUNAS
+   08. DISTRIBUICAO DAS COLUNAS
    ================================================== */
 
 .cc-checkout .cc-checkout-layout {
-
     display: grid;
 
     grid-template-columns:
-        minmax(0, 1.8fr)
-        minmax(0, 1fr);
-
-    gap: 25px;
+        minmax(0, 1.75fr)
+        minmax(300px, 1fr);
 
     align-items: start;
 
-}
-
-.cc-checkout .cc-checkout-content,
-.cc-checkout .cc-checkout-sidebar {
-
-    min-width: 0;
-
-}
-
-.cc-checkout .cc-checkout-sidebar {
-
-    display: grid;
-
-    gap: 18px;
-
-}
-
-
-/* ==================================================
-   08. CARTOES
-   ================================================== */
-
-.cc-checkout .cc-card {
-
-    min-width: 0;
-
-    padding: 27px;
-
-    background: var(--co-white);
-
-    border: 1px solid var(--co-border);
-
-    border-radius: var(--co-radius);
-
-    box-shadow: var(--co-shadow);
-
-    overflow-wrap: anywhere;
-
-    margin: 0;
-
-}
-
-.cc-checkout .cc-card h2 {
-
-    font-size: 21px;
-
-    font-weight: 700;
-
-}
-
-.cc-checkout .cc-card h3 {
-
-    font-size: 15px;
-
-    font-weight: 600;
-
-}
-
-.cc-checkout .cc-checkout-sidebar .cc-card {
-
-    padding: 22px;
-
-}
-
-.cc-checkout .cc-checkout-sidebar h2 {
-
-    font-size: 17px;
-
-    margin-bottom: 17px;
-
-}
-
-.cc-checkout .cc-section-heading {
-
-    padding-bottom: 19px;
-
-    margin-bottom: 23px;
-
-    border-bottom: 1px solid var(--co-border);
-
-}
-
-.cc-checkout .cc-section-number {
-
-    display: block;
-
-    font-size: 11px;
-
-    font-weight: 700;
-
-    letter-spacing: 1px;
-
-    color: var(--co-gold-dark);
-
-    margin-bottom: 6px;
-
-}
-
-.cc-checkout .cc-section-heading p {
-
-    color: var(--co-muted);
-
-    font-size: 14px;
-
-    margin-bottom: 0;
-
-}
-
-
-/* ==================================================
-   09. FORMULARIOS
-   ================================================== */
-
-.cc-checkout #form-checkout {
-
-    display: block;
+    gap: 26px;
 
     width: 100%;
 
+    margin: 0 auto;
+}
+
+.cc-checkout .cc-checkout-content {
+    width: 100%;
+    min-width: 0;
+}
+
+.cc-checkout .cc-checkout-sidebar {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+
+    width: 100%;
+    min-width: 0;
+}
+
+/* ==================================================
+   09. CARTOES
+   ================================================== */
+
+.cc-checkout .cc-card {
+    width: 100%;
+    min-width: 0;
+
     margin: 0;
+    padding: 28px;
 
-    padding: 0;
+    background: var(--cc-white);
 
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius);
+
+    box-shadow: var(--cc-shadow);
+}
+
+.cc-checkout .cc-card h2 {
+    margin-bottom: 16px;
+
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.cc-checkout .cc-card h3 {
+    margin-bottom: 12px;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.cc-checkout .cc-section-heading {
+    margin-bottom: 26px;
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-checkout .cc-section-number {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #806338;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+}
+
+.cc-checkout .cc-section-heading h2 {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+
+    border-bottom: 2px solid var(--cc-gold);
+
+    font-size: 23px;
+}
+
+.cc-checkout .cc-section-heading p {
+    margin-bottom: 0;
+
+    color: var(--cc-muted);
+
+    font-size: 13px;
+}
+
+.cc-checkout .cc-checkout-sidebar .cc-card {
+    padding: 22px;
+}
+
+.cc-checkout .cc-checkout-sidebar .cc-card h2 {
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+
+    border-bottom: 1px solid var(--cc-gold);
+
+    font-size: 17px;
+}
+
+/* ==================================================
+   10. FORMULARIOS
+   ================================================== */
+
+.cc-checkout #form-checkout {
+    width: 100%;
+    margin: 0;
 }
 
 .cc-checkout .cc-form-grid {
-
     display: grid;
 
     grid-template-columns:
         repeat(2, minmax(0, 1fr));
 
     column-gap: 18px;
-
+    row-gap: 0;
 }
 
 .cc-checkout .cc-span-2 {
-
     grid-column: 1 / -1;
-
 }
 
 .cc-checkout .cc-form-group {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
 
     min-width: 0;
 
     margin-bottom: 20px;
-
 }
 
 .cc-checkout .cc-form-group label {
-
-    display: block;
-
-    color: var(--co-primary);
+    color: var(--cc-primary);
 
     font-size: 13px;
-
     font-weight: 600;
-
-    margin-bottom: 7px;
-
 }
 
-.cc-checkout .cc-form-group input,
-.cc-checkout .cc-form-group select,
-.cc-checkout .cc-form-group textarea {
-
-    display: block;
-
+.cc-checkout input:not([type="checkbox"])
+:not([type="radio"]),
+.cc-checkout select,
+.cc-checkout textarea {
     width: 100%;
-
-    max-width: 100%;
-
     min-width: 0;
 
     min-height: 46px;
 
-    padding: 12px 13px;
+    margin: 0;
+    padding: 11px 13px;
 
-    color: var(--co-text);
+    background: var(--cc-white);
+    color: var(--cc-text);
 
-    background: var(--co-white);
+    border: 1px solid #CBD5E1;
+    border-radius: var(--cc-radius-small);
 
-    border: 1px solid var(--co-input-border);
-
-    border-radius: 8px;
-
-    font-size: 15px;
-
-    line-height: 1.5;
+    font-size: 14px;
 
     transition:
-        border-color 0.15s,
-        box-shadow 0.15s;
-
+        border-color 0.2s,
+        box-shadow 0.2s,
+        background-color 0.2s;
 }
 
-.cc-checkout .cc-form-group textarea {
-
-    resize: vertical;
-
-    min-height: 110px;
-
-}
-
-.cc-checkout .cc-form-group input::placeholder,
-.cc-checkout .cc-form-group textarea::placeholder {
-
-    color: #64748B;
-
+.cc-checkout input::placeholder,
+.cc-checkout textarea::placeholder {
+    color: #94A3B8;
     opacity: 1;
-
 }
 
-.cc-checkout .cc-form-group select {
-
-    appearance: auto;
-
-    cursor: pointer;
-
+.cc-checkout input:not([type="checkbox"])
+:not([type="radio"]):hover,
+.cc-checkout select:hover,
+.cc-checkout textarea:hover {
+    border-color: #94A3B8;
 }
 
-.cc-checkout .cc-form-group input:focus,
-.cc-checkout .cc-form-group textarea:focus,
-.cc-checkout .cc-form-group select:focus {
+.cc-checkout input:not([type="checkbox"])
+:not([type="radio"]):focus,
+.cc-checkout select:focus,
+.cc-checkout textarea:focus {
+    outline: none;
 
-    border-color: var(--co-gold-dark);
+    border-color: var(--cc-primary);
 
-    box-shadow: 0 0 0 3px rgba(184, 147, 91, 0.15);
-
+    box-shadow:
+        0 0 0 3px rgba(10, 37, 64, 0.09);
 }
 
-.cc-checkout .cc-form-group input:disabled,
-.cc-checkout .cc-form-group select:disabled,
-.cc-checkout .cc-form-group textarea:disabled {
+.cc-checkout input[aria-invalid="true"],
+.cc-checkout select[aria-invalid="true"],
+.cc-checkout textarea[aria-invalid="true"] {
+    border-color: var(--cc-danger);
 
+    box-shadow:
+        0 0 0 3px rgba(185, 28, 28, 0.07);
+}
+
+.cc-checkout input:disabled,
+.cc-checkout select:disabled,
+.cc-checkout textarea:disabled {
     background: #F1F5F9;
 
-    color: var(--co-muted);
+    color: var(--cc-muted);
 
     cursor: not-allowed;
-
 }
 
-.cc-checkout .cc-form-group [aria-invalid="true"],
-.cc-checkout .cc-form-group .is-invalid {
-
-    border-color: var(--co-danger);
-
-    box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.08);
-
+.cc-checkout select {
+    cursor: pointer;
 }
 
-@supports selector(input:user-invalid) {
+.cc-checkout textarea {
+    min-height: 110px;
 
-    .cc-checkout .cc-form-group input:user-invalid,
-    .cc-checkout .cc-form-group select:user-invalid,
-    .cc-checkout .cc-form-group textarea:user-invalid {
-
-        border-color: var(--co-danger);
-
-    }
-
+    resize: vertical;
 }
 
 .cc-checkout .cc-form-group small {
+    color: var(--cc-muted);
 
-    display: block;
-
-    margin-top: 7px;
-
-    color: var(--co-muted);
-
-    font-size: 12px;
-
-    line-height: 1.5;
-
-}
-
-
-/* ==================================================
-   10. DADOS EMPRESARIAIS
-   ================================================== */
-
-.cc-checkout .cc-fieldset {
-
-    min-width: 0;
-
-    margin: 0 0 22px;
-
-    padding: 18px;
-
-    background: #F8FAFC;
-
-    border: 1px solid var(--co-border);
-
-    border-radius: 10px;
-
-}
-
-.cc-checkout .cc-fieldset legend {
-
-    color: var(--co-primary);
-
-    font-size: 13px;
-
-    font-weight: 700;
-
-    padding: 0 7px;
-
-}
-
-.cc-checkout .cc-fieldset .cc-form-group:last-child {
-
-    margin-bottom: 0;
-
-}
-
-
-/* ==================================================
-   11. PRIVACIDADE E ACEITE
-   ================================================== */
-
-.cc-checkout .cc-privacy-note {
-
-    background: #F8FAFC;
-
-    padding: 15px;
-
-    border: 1px solid var(--co-border);
-
-    border-radius: 8px;
-
-    margin-bottom: 23px;
-
-}
-
-.cc-checkout .cc-privacy-note p,
-.cc-checkout .cc-privacy-note small {
-
-    font-size: 12px;
-
-    color: var(--co-muted);
-
-    margin-bottom: 5px;
-
-}
-
-.cc-checkout .cc-privacy-note a,
-.cc-checkout .cc-terms a {
-
-    color: var(--co-primary);
-
-    font-weight: 600;
-
-    text-decoration: underline;
-
-    text-underline-offset: 3px;
-
-}
-
-.cc-checkout .cc-terms {
-
-    background: #F8FAFC;
-
-    border: 1px solid var(--co-border);
-
-    border-radius: 10px;
-
-    padding: 18px;
-
-    margin: 22px 0;
-
-}
-
-.cc-checkout .cc-checkbox-label {
-
-    display: flex;
-
-    align-items: flex-start;
-
-    gap: 12px;
-
-    cursor: pointer;
-
-    font-size: 13px;
-
-    line-height: 1.7;
-
+    font-size: 11px;
+    line-height: 1.6;
 }
 
 .cc-checkout input[type="checkbox"],
 .cc-checkout input[type="radio"] {
+    width: 18px;
+    height: 18px;
 
-    appearance: auto;
-
-    accent-color: var(--co-primary);
-
-    width: 19px;
-
-    height: 19px;
+    margin: 0;
 
     flex-shrink: 0;
 
-    margin: 3px 0 0;
-
-    padding: 0;
+    accent-color: var(--cc-primary);
 
     cursor: pointer;
-
 }
 
-
 /* ==================================================
-   12. BOTOES
+   11. DADOS EMPRESARIAIS
    ================================================== */
 
-.cc-checkout .cc-button {
+.cc-checkout .cc-fieldset {
+    width: 100%;
+    min-width: 0;
 
-    display: inline-flex;
+    margin: 4px 0 24px;
+    padding: 20px;
 
-    align-items: center;
+    background: #F8FAFC;
 
-    justify-content: center;
+    border: 1px solid var(--cc-border);
+    border-radius: 10px;
+}
 
-    gap: 8px;
+.cc-checkout .cc-fieldset legend {
+    padding: 0 8px;
 
-    min-height: 46px;
-
-    padding: 12px 17px;
-
-    border: 1px solid transparent;
-
-    border-radius: 8px;
+    color: var(--cc-primary);
 
     font-size: 13px;
+    font-weight: 700;
+}
+
+.cc-checkout .cc-fieldset
+.cc-form-group:last-child {
+    margin-bottom: 0;
+}
+
+/* ==================================================
+   12. PRIVACIDADE
+   ================================================== */
+
+.cc-checkout .cc-privacy-note {
+    margin: 10px 0 22px;
+    padding: 15px;
+
+    background: #F8FAFC;
+
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-small);
+
+    color: var(--cc-muted);
+
+    font-size: 12px;
+}
+
+.cc-checkout .cc-privacy-note p {
+    margin-bottom: 8px;
+}
+
+.cc-checkout .cc-privacy-note a,
+.cc-checkout .cc-terms a {
+    color: var(--cc-primary);
 
     font-weight: 600;
 
-    line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
 
+.cc-checkout .cc-privacy-note small {
+    font-size: 11px;
+}
+
+/* ==================================================
+   13. BOTOES
+   ================================================== */
+
+.cc-checkout .cc-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    min-height: 46px;
+
+    padding: 12px 19px;
+
+    border: 1px solid transparent;
+    border-radius: var(--cc-radius-small);
+
+    font-family: var(--cc-font-body);
+    font-size: 13px;
+    font-weight: 600;
+
+    line-height: 1.4;
     text-align: center;
-
     text-decoration: none;
-
-    white-space: normal;
 
     cursor: pointer;
 
     transition:
         background-color 0.2s,
-        border-color 0.2s;
-
+        border-color 0.2s,
+        box-shadow 0.2s,
+        transform 0.2s;
 }
 
 .cc-checkout .cc-button-primary {
+    background: var(--cc-primary);
+    color: var(--cc-white);
 
-    background: var(--co-primary);
-
-    color: var(--co-white);
-
-    border-color: var(--co-primary);
-
+    border-color: var(--cc-primary);
 }
 
 .cc-checkout .cc-button-primary:hover:not(:disabled) {
+    background: var(--cc-primary-light);
+    border-color: var(--cc-primary-light);
 
-    background: var(--co-primary-hover);
-
-    color: var(--co-white);
-
+    box-shadow: var(--cc-shadow-hover);
 }
 
 .cc-checkout .cc-button-secondary {
+    background: var(--cc-white);
+    color: var(--cc-primary);
 
-    color: var(--co-primary);
-
-    background: var(--co-white);
-
-    border-color: var(--co-gold);
-
+    border-color: var(--cc-gold);
 }
 
 .cc-checkout .cc-button-secondary:hover:not(:disabled) {
+    background: #FCF9F3;
 
-    background: #FCF8F1;
-
+    border-color: #96723E;
 }
 
 .cc-checkout .cc-button-whatsapp {
-
-    color: var(--co-white);
-
     background: #187044;
+    color: var(--cc-white);
 
     border-color: #187044;
-
 }
 
 .cc-checkout .cc-button-whatsapp:hover:not(:disabled) {
-
     background: #125A36;
 
-    color: var(--co-white);
+    border-color: #125A36;
+}
 
+.cc-checkout .cc-button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.cc-checkout .cc-button:disabled,
+.cc-checkout .cc-button[aria-disabled="true"] {
+    background: #E2E8F0;
+    color: #64748B;
+
+    border-color: #CBD5E1;
+
+    box-shadow: none;
+
+    cursor: not-allowed;
+
+    transform: none;
 }
 
 .cc-checkout .cc-form-actions {
-
     display: flex;
-
-    justify-content: space-between;
-
     align-items: center;
+    justify-content: space-between;
 
     flex-wrap: wrap;
 
     gap: 12px;
 
-    margin-top: 24px;
+    margin-top: 26px;
+    padding-top: 22px;
 
+    border-top: 1px solid var(--cc-border);
 }
 
-.cc-checkout .cc-form-actions .cc-button-primary {
-
-    margin-inline-start: auto;
-
+.cc-checkout .cc-form-actions .cc-button {
+    flex: 1 1 180px;
 }
 
 .cc-checkout .cc-checkout-sidebar .cc-button {
-
     width: 100%;
-
 }
 
+/* ==================================================
+   14. RESUMO LATERAL DO PEDIDO
+   ================================================== */
+
+.cc-checkout .cc-order-items {
+    width: 100%;
+
+    margin-bottom: 18px;
+}
+
+.cc-checkout .cc-order-items > p {
+    color: var(--cc-muted);
+
+    font-size: 12px;
+}
+
+.cc-checkout .cc-order-item {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr) auto;
+
+    align-items: start;
+
+    gap: 5px 12px;
+
+    padding: 13px 0;
+
+    border-bottom: 1px solid var(--cc-border);
+}
+
+.cc-checkout .cc-order-item:last-child {
+    border-bottom: none;
+}
+
+.cc-checkout .cc-order-item-name {
+    display: block;
+
+    color: var(--cc-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-order-item-description {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--cc-muted);
+
+    font-size: 11px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-order-item-value {
+    color: var(--cc-primary);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-order-totals {
+    margin: 0 0 18px;
+    padding-top: 12px;
+
+    border-top: 1px solid var(--cc-border);
+}
+
+.cc-checkout .cc-order-totals > div {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 9px 0;
+}
+
+.cc-checkout .cc-order-totals dt {
+    flex: 1;
+
+    color: var(--cc-muted);
+
+    font-size: 12px;
+}
+
+.cc-checkout .cc-order-totals dd {
+    margin: 0;
+
+    color: var(--cc-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    font-variant-numeric: tabular-nums;
+
+    text-align: right;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-order-totals
+.cc-order-total {
+    margin-top: 12px;
+    padding: 16px 12px;
+
+    background: #F0F5FA;
+
+    border: 1px solid #DCE5EF;
+    border-radius: 8px;
+}
+
+.cc-checkout .cc-order-total dt {
+    color: var(--cc-primary);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cc-checkout .cc-order-total dd {
+    color: var(--cc-primary);
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.cc-checkout .cc-price-note {
+    margin-bottom: 18px;
+
+    color: var(--cc-muted);
+
+    font-size: 11px;
+    line-height: 1.7;
+}
 
 /* ==================================================
-   13. REVISAO DO PEDIDO
+   15. ETAPA DE REVISAO
    ================================================== */
 
 .cc-checkout .cc-review-section {
+    min-width: 0;
 
-    margin-bottom: 21px;
+    margin-bottom: 22px;
+    padding: 19px;
 
-    padding-bottom: 20px;
+    background: #F8FAFC;
 
-    border-bottom: 1px solid var(--co-border);
-
+    border: 1px solid var(--cc-border);
+    border-radius: 10px;
 }
 
-.cc-checkout .cc-review-section:last-of-type {
+.cc-checkout .cc-review-section h3 {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
 
-    border-bottom: 0;
+    border-bottom: 1px solid var(--cc-border);
+}
 
+.cc-checkout .cc-review-section p {
+    margin-bottom: 8px;
+
+    color: var(--cc-text);
+
+    font-size: 13px;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-review-section p:last-child {
+    margin-bottom: 0;
+}
+
+.cc-checkout .cc-review-section ul,
+.cc-checkout .cc-review-section ol {
+    margin: 0;
+    padding-left: 20px;
+
+    font-size: 13px;
+}
+
+.cc-checkout .cc-review-section li {
+    margin-bottom: 7px;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-review-section dl {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 15px;
+
+    margin: 0;
+}
+
+.cc-checkout .cc-review-section dt {
+    margin-bottom: 4px;
+
+    color: var(--cc-muted);
+
+    font-size: 11px;
+}
+
+.cc-checkout .cc-review-section dd {
+    margin: 0;
+
+    color: var(--cc-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
 }
 
 .cc-checkout #resumo-cliente,
 .cc-checkout #resumo-servicos,
 .cc-checkout #resumo-financeiro,
 .cc-checkout #resumo-documentos {
-
     min-width: 0;
-
-    font-size: 14px;
 
     overflow-wrap: anywhere;
-
-}
-
-.cc-checkout .cc-review-section ul,
-.cc-checkout .cc-review-section ol {
-
-    padding-left: 20px;
-
-    margin: 10px 0;
-
-}
-
-.cc-checkout .cc-review-section li {
-
-    margin-bottom: 8px;
-
-}
-
-.cc-checkout .cc-review-section dl {
-
-    margin: 0;
-
-}
-
-.cc-checkout .cc-review-section dt {
-
-    color: var(--co-muted);
-
-    font-size: 12px;
-
-}
-
-.cc-checkout .cc-review-section dd {
-
-    margin: 0 0 12px;
-
-    font-weight: 600;
-
-    color: var(--co-primary);
-
-}
-
-
-/* ==================================================
-   14. CONDICOES COMERCIAIS
-   ================================================== */
-
-.cc-checkout .cc-commercial-notice {
-
-    background: #FCF9F3;
-
-    border: 1px solid #E8DDCB;
-
-    border-left: 3px solid var(--co-gold);
-
-    border-radius: 8px;
-
-    padding: 17px;
-
-    margin: 20px 0;
-
-    font-size: 13px;
-
-}
-
-.cc-checkout .cc-commercial-notice h3 {
-
-    margin-bottom: 10px;
-
-    font-size: 14px;
-
-}
-
-.cc-checkout .cc-commercial-notice ul,
-.cc-checkout .cc-commercial-notice ol {
-
-    margin: 0;
-
-    padding-left: 20px;
-
-}
-
-.cc-checkout .cc-commercial-notice li {
-
-    margin-bottom: 8px;
-
-}
-
-.cc-checkout .cc-commercial-notice li:last-child,
-.cc-checkout .cc-commercial-notice p:last-child {
-
-    margin-bottom: 0;
-
-}
-
-
-/* ==================================================
-   15. RESUMO FINANCEIRO LATERAL
-   ================================================== */
-
-.cc-checkout .cc-order-items {
-
-    margin-bottom: 18px;
-
-    min-width: 0;
-
-    font-size: 13px;
-
-}
-
-.cc-checkout .cc-order-items > p {
-
-    color: var(--co-muted);
-
-}
-
-.cc-checkout .cc-order-item {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: flex-start;
-
-    gap: 12px;
-
-    padding: 13px 0;
-
-    border-bottom: 1px solid var(--co-border);
-
-}
-
-.cc-checkout .cc-order-item > :first-child {
-
-    min-width: 0;
-
-}
-
-.cc-checkout .cc-order-item-name {
-
-    display: block;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    color: var(--co-primary);
-
-}
-
-.cc-checkout .cc-order-item-description {
-
-    display: block;
-
-    color: var(--co-muted);
-
-    font-size: 11px;
-
-    margin-top: 4px;
-
-}
-
-.cc-checkout .cc-order-item-value {
-
-    flex-shrink: 0;
-
-    max-width: 45%;
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    color: var(--co-primary);
-
-    text-align: right;
-
-    font-variant-numeric: tabular-nums;
-
-    overflow-wrap: anywhere;
-
-}
-
-.cc-checkout .cc-order-totals {
-
-    padding-top: 8px;
-
-    margin: 0;
-
-}
-
-.cc-checkout .cc-order-totals > div {
-
-    display: flex;
-
-    justify-content: space-between;
-
-    align-items: baseline;
-
-    gap: 13px;
-
-    padding: 9px 0;
-
-}
-
-.cc-checkout .cc-order-totals dt {
-
-    color: var(--co-muted);
-
-    font-size: 12px;
-
-    flex: 1;
-
-    min-width: 0;
-
-}
-
-.cc-checkout .cc-order-totals dd {
-
-    text-align: right;
-
-    color: var(--co-primary);
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-    font-variant-numeric: tabular-nums;
-
-    margin: 0;
-
-    max-width: 48%;
-
-    overflow-wrap: anywhere;
-
-}
-
-.cc-checkout .cc-order-totals .cc-order-total {
-
-    margin-top: 12px;
-
-    padding: 16px 0;
-
-    border-top: 1px solid var(--co-border);
-
-    border-bottom: 1px solid var(--co-border);
-
-}
-
-.cc-checkout .cc-order-total dt {
-
-    color: var(--co-primary);
-
-    font-size: 13px;
-
-    font-weight: 600;
-
-}
-
-.cc-checkout .cc-order-total dd {
-
-    color: var(--co-primary);
-
-    font-size: 20px;
-
-    font-weight: 700;
-
-}
-
-.cc-checkout .cc-price-note {
-
-    font-size: 11px;
-
-    line-height: 1.6;
-
-    color: var(--co-muted);
-
-    margin: 14px 0 18px;
-
-}
-
-
-/* ==================================================
-   16. FORMALIZACAO E PAGAMENTO
-   ================================================== */
-
-.cc-checkout .cc-payment-summary {
-
-    padding: 25px 18px;
-
-    background: #F0F5FA;
-
-    border: 1px solid #DCE5EF;
-
-    border-radius: 12px;
-
-    text-align: center;
-
-    margin-bottom: 20px;
-
-}
-
-.cc-checkout .cc-payment-summary > span {
-
-    display: block;
-
-    color: var(--co-muted);
-
-    font-size: 13px;
-
-}
-
-.cc-checkout .cc-payment-summary strong {
-
-    display: block;
-
-    color: var(--co-primary);
-
-    font-size: clamp(27px, 5vw, 37px);
-
-    font-weight: 700;
-
-    font-variant-numeric: tabular-nums;
-
-    margin: 8px 0;
-
-}
-
-.cc-checkout .cc-payment-summary small {
-
-    color: var(--co-muted);
-
-    font-size: 12px;
-
-}
-
-.cc-checkout .cc-payment-methods {
-
-    min-width: 0;
-
-    border: 0;
-
-    padding: 0;
-
-    margin: 24px 0;
-
-}
-
-.cc-checkout .cc-payment-methods legend {
-
-    color: var(--co-primary);
-
-    font-size: 14px;
-
-    font-weight: 700;
-
-    margin-bottom: 12px;
-
-}
-
-.cc-checkout .cc-payment-option {
-
-    display: flex;
-
-    align-items: flex-start;
-
-    gap: 13px;
-
-    padding: 16px;
-
-    margin-bottom: 10px;
-
-    border: 1px solid var(--co-input-border);
-
-    border-radius: 9px;
-
-    background: var(--co-white);
-
-    cursor: pointer;
-
-}
-
-.cc-checkout .cc-payment-option span {
-
-    flex: 1;
-
-    min-width: 0;
-
-}
-
-.cc-checkout .cc-payment-option strong {
-
-    display: block;
-
-    font-size: 14px;
-
-    color: var(--co-primary);
-
-}
-
-.cc-checkout .cc-payment-option small {
-
-    display: block;
-
-    font-size: 12px;
-
-    color: var(--co-muted);
-
-    margin-top: 4px;
-
-}
-
-.cc-checkout .cc-payment-option:focus-within {
-
-    border-color: var(--co-gold-dark);
-
-}
-
-@supports selector(label:has(input:checked)) {
-
-    .cc-checkout .cc-payment-option:has(input:checked) {
-
-        border-color: var(--co-gold-dark);
-
-        background: #FCF9F3;
-
-    }
-
-}
-
-.cc-checkout .cc-payment-methods:disabled {
-
-    opacity: 0.6;
-
-}
-
-.cc-checkout .cc-payment-methods:disabled label,
-.cc-checkout .cc-payment-methods:disabled input {
-
-    cursor: not-allowed;
-
-}
-
-
-/* ==================================================
-   17. SEGURANCA
-   ================================================== */
-
-.cc-checkout .cc-security-note {
-
-    background: #EDF2F7;
-
-    border-radius: 9px;
-
-    padding: 16px;
-
-    margin: 20px 0;
-
-}
-
-.cc-checkout .cc-security-note strong {
-
-    display: block;
-
-    color: var(--co-primary);
-
-    font-size: 13px;
-
-    margin-bottom: 5px;
-
-}
-
-.cc-checkout .cc-security-note p {
-
-    font-size: 12px;
-
-    color: #475569;
-
-    margin-bottom: 0;
-
-}
-
-.cc-checkout .cc-security-card ul {
-
-    list-style: none;
-
-    padding: 0;
-
-    margin: 0;
-
-}
-
-.cc-checkout .cc-security-card li {
-
-    position: relative;
-
-    padding-left: 23px;
-
-    margin-bottom: 12px;
-
-    color: #475569;
-
-    font-size: 12px;
-
-}
-
-.cc-checkout .cc-security-card li::before {
-
-    content: "";
-
-    position: absolute;
-
-    width: 7px;
-
-    height: 12px;
-
-    left: 3px;
-
-    top: 2px;
-
-    border-right: 2px solid var(--co-success);
-
-    border-bottom: 2px solid var(--co-success);
-
-    transform: rotate(45deg);
-
-}
-
-.cc-checkout .cc-security-card li:last-child {
-
-    margin-bottom: 0;
-
-}
-
-
-/* ==================================================
-   18. MENSAGENS DO SISTEMA
-   ================================================== */
-
-.cc-checkout .cc-alert {
-
-    background: var(--co-warning-bg);
-
-    border: 1px solid #E9D6AA;
-
-    color: var(--co-warning);
-
-    border-radius: 9px;
-
-    padding: 15px 17px;
-
-    margin: 0 0 20px;
-
-    font-size: 13px;
-
-    overflow-wrap: anywhere;
-
-}
-
-.cc-checkout .cc-alert strong {
-
-    display: block;
-
-    font-weight: 700;
-
-    margin-bottom: 5px;
-
-}
-
-.cc-checkout .cc-alert p {
-
-    margin: 0;
-
-}
-
-.cc-checkout .cc-alert-error,
-.cc-checkout .cc-alert[data-status="erro"] {
-
-    background: var(--co-danger-bg);
-
-    color: var(--co-danger);
-
-    border-color: #FECACA;
-
-}
-
-.cc-checkout .cc-alert-success,
-.cc-checkout .cc-alert[data-status="sucesso"] {
-
-    background: var(--co-success-bg);
-
-    color: var(--co-success);
-
-    border-color: #BBE7C9;
-
-}
-
-.cc-checkout .cc-alert-info,
-.cc-checkout .cc-alert[data-status="info"] {
-
-    background: #F0F5FA;
-
-    color: var(--co-primary);
-
-    border-color: #DCE5EF;
-
-}
-
-.cc-checkout .cc-loading {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    gap: 12px;
-
-    padding: 16px;
-
-    margin-bottom: 20px;
-
-    background: #F0F5FA;
-
-    color: var(--co-primary);
-
-    border: 1px solid #DCE5EF;
-
-    border-radius: 9px;
-
-    font-size: 13px;
-
-}
-
-.cc-checkout .cc-spinner {
-
-    width: 20px;
-
-    height: 20px;
-
-    flex-shrink: 0;
-
-    border: 2px solid #CBD5E1;
-
-    border-top-color: var(--co-primary);
-
-    border-radius: 50%;
-
-}
-
-@keyframes cc-checkout-spin {
-
-    from {
-
-        transform: rotate(0deg);
-
-    }
-
-    to {
-
-        transform: rotate(360deg);
-
-    }
-
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-    .cc-checkout .cc-spinner {
-
-        animation:
-            cc-checkout-spin 0.8s linear infinite;
-
-    }
-
-}
-
-
-/* ==================================================
-   19. CONFIRMACAO DA SOLICITACAO
-   ================================================== */
-
-.cc-checkout #etapa-confirmacao {
-
-    text-align: center;
-
-}
-
-.cc-checkout .cc-confirmation-icon {
-
-    display: flex;
-
-    align-items: center;
-
-    justify-content: center;
-
-    width: 86px;
-
-    height: 86px;
-
-    margin: 0 auto 20px;
-
-    border-radius: 50%;
-
-    background: var(--co-success-bg);
-
-    color: var(--co-success);
-
-}
-
-.cc-checkout #confirmacao-titulo {
-
-    font-size: 24px;
-
-}
-
-.cc-checkout #confirmacao-mensagem {
-
-    color: var(--co-muted);
-
-    font-size: 14px;
-
-    max-width: 470px;
-
-    margin-inline: auto;
-
-}
-
-.cc-checkout .cc-protocol-box {
-
-    padding: 19px 15px;
-
-    margin: 22px 0;
-
-    background: #F8FAFC;
-
-    border: 1px solid var(--co-border);
-
-    border-radius: 10px;
-
-}
-
-.cc-checkout .cc-protocol-box span {
-
-    display: block;
-
-    font-size: 12px;
-
-    color: var(--co-muted);
-
-    margin-bottom: 6px;
-
-}
-
-.cc-checkout .cc-protocol-box strong {
-
-    display: block;
-
-    color: var(--co-primary);
-
-    font-size: 14px;
-
-    font-weight: 700;
-
-    overflow-wrap: anywhere;
-
-    user-select: text;
-
 }
 
-.cc-checkout .cc-confirmation-details {
+/* Componentes dinamicos do JavaScript */
 
+.cc-checkout .cc-review-grid,
+.cc-checkout .cc-summary-grid {
     display: grid;
 
     grid-template-columns:
         repeat(2, minmax(0, 1fr));
 
-    text-align: left;
-
-    gap: 18px;
-
-    margin: 20px 0;
-
+    gap: 14px;
 }
 
-.cc-checkout .cc-confirmation-details dt {
+.cc-checkout .cc-review-item,
+.cc-checkout .cc-summary-item {
+    min-width: 0;
 
-    color: var(--co-muted);
+    padding: 12px 0;
 
-    font-size: 12px;
-
-    margin-bottom: 5px;
-
-}
-
-.cc-checkout .cc-confirmation-details dd {
-
-    color: var(--co-primary);
-
-    font-size: 14px;
-
-    font-weight: 600;
-
-    margin: 0;
-
-}
-
-.cc-checkout #etapa-confirmacao .cc-commercial-notice {
-
-    text-align: left;
-
-}
-
-.cc-checkout .cc-confirmation-actions {
-
-    display: grid;
-
-    gap: 11px;
-
-    margin-top: 24px;
-
-}
-
-.cc-checkout #confirmacao-feedback {
-
-    color: var(--co-muted);
-
-    font-size: 12px;
-
-    margin-top: 13px;
-
-    margin-bottom: 0;
-
-}
-
-
-/* ==================================================
-   20. CARRINHO VAZIO
-   ================================================== */
-
-.cc-checkout #etapa-carrinho-vazio {
-
-    text-align: center;
-
-    padding-block: 42px;
-
-}
-
-.cc-checkout #etapa-carrinho-vazio p {
-
-    color: var(--co-muted);
-
-    margin-bottom: 22px;
-
-}
-
-
-/* ==================================================
-   21. SUPORTE
-   ================================================== */
-
-.cc-checkout .cc-support p {
-
-    color: var(--co-muted);
+    border-bottom: 1px solid var(--cc-border);
 
     font-size: 13px;
 
+    overflow-wrap: anywhere;
 }
 
-.cc-checkout .cc-support-phone {
+.cc-checkout .cc-review-item:last-child,
+.cc-checkout .cc-summary-item:last-child {
+    border-bottom: none;
+}
+
+.cc-checkout .cc-summary-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--cc-muted);
+
+    font-size: 11px;
+}
+
+.cc-checkout .cc-summary-value {
+    display: block;
+
+    color: var(--cc-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-document-list {
+    margin: 0;
+    padding-left: 20px;
+
+    color: var(--cc-text);
+
+    font-size: 13px;
+}
+
+.cc-checkout .cc-document-list li {
+    margin-bottom: 8px;
+}
+
+.cc-checkout .cc-document-group {
+    margin-bottom: 14px;
+    padding: 12px;
+
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 8px;
+}
+
+.cc-checkout .cc-document-group:last-child {
+    margin-bottom: 0;
+}
+
+/* ==================================================
+   16. CONDICOES COMERCIAIS
+   ================================================== */
+
+.cc-checkout .cc-commercial-notice {
+    margin: 20px 0;
+    padding: 18px;
+
+    background: var(--cc-warning-bg);
+
+    border: 1px solid #E9D8AF;
+    border-left: 3px solid var(--cc-gold);
+
+    border-radius: var(--cc-radius-small);
+}
+
+.cc-checkout .cc-commercial-notice h3 {
+    margin-bottom: 10px;
+
+    color: #78541D;
+
+    font-size: 14px;
+}
+
+.cc-checkout .cc-commercial-notice p,
+.cc-checkout .cc-commercial-notice li {
+    color: #78541D;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.cc-checkout .cc-commercial-notice ul,
+.cc-checkout .cc-commercial-notice ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.cc-checkout .cc-commercial-notice li {
+    margin-bottom: 7px;
+}
+
+.cc-checkout .cc-commercial-notice li:last-child,
+.cc-checkout .cc-commercial-notice p:last-child {
+    margin-bottom: 0;
+}
+
+/* ==================================================
+   17. ACEITE DOS TERMOS
+   ================================================== */
+
+.cc-checkout .cc-terms {
+    margin-top: 22px;
+    padding: 17px;
+
+    background: #F8FAFC;
+
+    border: 1px solid var(--cc-border);
+    border-radius: var(--cc-radius-small);
+}
+
+.cc-checkout .cc-checkbox-label {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 12px;
+
+    color: var(--cc-text);
+
+    font-size: 13px;
+    line-height: 1.7;
+
+    cursor: pointer;
+}
+
+.cc-checkout .cc-checkbox-label
+input[type="checkbox"] {
+    margin-top: 3px;
+}
+
+.cc-checkout .cc-terms:focus-within {
+    border-color: var(--cc-gold);
+}
+
+/* ==================================================
+   18. FORMALIZACAO E PAGAMENTO
+   ================================================== */
+
+.cc-checkout .cc-payment-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    gap: 8px;
+
+    margin-bottom: 22px;
+    padding: 28px 20px;
+
+    background: #F0F5FA;
+
+    border: 1px solid #DCE5EF;
+    border-radius: 12px;
+
+    text-align: center;
+}
+
+.cc-checkout .cc-payment-summary > span {
+    color: var(--cc-muted);
+
+    font-size: 13px;
+}
+
+.cc-checkout .cc-payment-summary > strong {
+    color: var(--cc-primary);
+
+    font-size: clamp(30px, 5vw, 40px);
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    line-height: 1.3;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-payment-summary > small {
+    color: var(--cc-muted);
+
+    font-size: 11px;
+}
+
+.cc-checkout .cc-payment-methods {
+    width: 100%;
+    min-width: 0;
+
+    margin: 20px 0;
+    padding: 18px;
+
+    border: 1px solid var(--cc-border);
+    border-radius: 10px;
+}
+
+.cc-checkout .cc-payment-methods legend {
+    padding: 0 8px;
+
+    color: var(--cc-primary);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.cc-checkout .cc-payment-option {
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    margin-bottom: 12px;
+    padding: 16px;
+
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s,
+        background-color 0.2s;
+}
+
+.cc-checkout .cc-payment-option:last-child {
+    margin-bottom: 0;
+}
+
+.cc-checkout .cc-payment-option:hover {
+    border-color: var(--cc-gold);
+
+    background: #FCF9F3;
+}
+
+.cc-checkout .cc-payment-option:focus-within {
+    border-color: var(--cc-primary);
+}
+
+.cc-checkout .cc-payment-option:has(input:checked) {
+    background: #F0F5FA;
+
+    border-color: var(--cc-primary);
+}
+
+.cc-checkout .cc-payment-option strong {
+    display: block;
+
+    color: var(--cc-primary);
+
+    font-size: 14px;
+}
+
+.cc-checkout .cc-payment-option small {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--cc-muted);
+
+    font-size: 11px;
+}
+
+.cc-checkout .cc-payment-methods:disabled {
+    opacity: 0.6;
+}
+
+.cc-checkout .cc-payment-methods:disabled
+.cc-payment-option {
+    cursor: not-allowed;
+}
+
+/* ==================================================
+   19. SEGURANCA
+   ================================================== */
+
+.cc-checkout .cc-security-note {
+    margin: 22px 0;
+    padding: 17px;
+
+    background: #EDF2F7;
+
+    border-radius: var(--cc-radius-small);
+}
+
+.cc-checkout .cc-security-note strong {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: var(--cc-primary);
+
+    font-size: 13px;
+}
+
+.cc-checkout .cc-security-note p {
+    margin-bottom: 0;
+
+    color: #475569;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.cc-checkout .cc-security-card ul {
+    list-style: none;
+
+    margin: 0;
+    padding: 0;
+}
+
+.cc-checkout .cc-security-card li {
+    position: relative;
+
+    margin-bottom: 12px;
+    padding-left: 23px;
+
+    color: var(--cc-muted);
+
+    font-size: 12px;
+}
+
+.cc-checkout .cc-security-card li:last-child {
+    margin-bottom: 0;
+}
+
+.cc-checkout .cc-security-card li::before {
+    content: "\2713";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    color: var(--cc-success);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* ==================================================
+   20. CONFIRMACAO DA SOLICITACAO
+   ================================================== */
+
+.cc-checkout .cc-confirmation-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 86px;
+    height: 86px;
+
+    margin: 0 auto 20px;
+
+    background: var(--cc-success-bg);
+    color: var(--cc-success);
+
+    border-radius: 50%;
+}
+
+.cc-checkout .cc-confirmation-icon svg {
+    width: 52px;
+    height: 52px;
+}
+
+.cc-checkout #confirmacao-titulo {
+    margin-bottom: 12px;
 
     text-align: center;
 
-    font-size: 12px;
-
-    margin: 12px 0 0;
-
+    font-size: 25px;
 }
 
+.cc-checkout #confirmacao-mensagem {
+    margin: 0 auto 24px;
+
+    color: var(--cc-muted);
+
+    font-size: 14px;
+    text-align: center;
+}
+
+.cc-checkout .cc-protocol-box {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+
+    margin-bottom: 22px;
+    padding: 20px;
+
+    background: #F0F5FA;
+
+    border: 1px solid #DCE5EF;
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+.cc-checkout .cc-protocol-box span {
+    color: var(--cc-muted);
+
+    font-size: 12px;
+}
+
+.cc-checkout .cc-protocol-box strong {
+    color: var(--cc-primary);
+
+    font-size: 15px;
+    font-weight: 700;
+
+    letter-spacing: 0.4px;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-confirmation-details {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+
+    margin: 0 0 22px;
+}
+
+.cc-checkout .cc-confirmation-details > div {
+    min-width: 0;
+
+    padding: 15px;
+
+    background: #F8FAFC;
+
+    border: 1px solid var(--cc-border);
+    border-radius: 8px;
+}
+
+.cc-checkout .cc-confirmation-details dt {
+    margin-bottom: 6px;
+
+    color: var(--cc-muted);
+
+    font-size: 11px;
+}
+
+.cc-checkout .cc-confirmation-details dd {
+    margin: 0;
+
+    color: var(--cc-primary);
+
+    font-size: 13px;
+    font-weight: 600;
+
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-confirmation-actions {
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr);
+
+    gap: 12px;
+
+    margin-top: 24px;
+}
+
+.cc-checkout #confirmacao-feedback {
+    margin-top: 14px;
+    margin-bottom: 0;
+
+    color: var(--cc-muted);
+
+    font-size: 12px;
+    text-align: center;
+}
 
 /* ==================================================
-   22. RODAPE
+   21. CARRINHO VAZIO
+   ================================================== */
+
+.cc-checkout #etapa-carrinho-vazio {
+    padding: 50px 25px;
+
+    text-align: center;
+}
+
+.cc-checkout #etapa-carrinho-vazio h2 {
+    margin-bottom: 14px;
+
+    font-size: 23px;
+}
+
+.cc-checkout #etapa-carrinho-vazio p {
+    margin-bottom: 24px;
+
+    color: var(--cc-muted);
+
+    font-size: 14px;
+}
+
+/* ==================================================
+   22. SUPORTE
+   ================================================== */
+
+.cc-checkout .cc-support p {
+    color: var(--cc-muted);
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.cc-checkout .cc-support-phone {
+    margin: 13px 0 0;
+
+    color: var(--cc-muted);
+
+    font-size: 12px;
+    text-align: center;
+}
+
+/* ==================================================
+   23. RODAPE
    ================================================== */
 
 .cc-checkout .cc-footer {
+    width: 100%;
+    max-width: none;
 
-    background: var(--co-primary);
+    margin: 0;
+    padding: 34px 0;
 
+    background: var(--cc-primary);
     color: #CBD5E1;
 
-    border-top: 3px solid var(--co-gold);
-
-    padding: 31px 0;
-
+    border-top: 3px solid var(--cc-gold);
 }
 
 .cc-checkout .cc-footer-inner {
-
     display: flex;
-
+    align-items: flex-start;
     justify-content: space-between;
 
-    align-items: flex-start;
-
-    flex-wrap: wrap;
-
     gap: 30px;
-
 }
 
 .cc-checkout .cc-footer strong {
-
     display: block;
 
-    color: var(--co-white);
+    margin-bottom: 10px;
 
-    margin-bottom: 9px;
+    color: var(--cc-white);
 
     font-size: 16px;
-
 }
 
 .cc-checkout .cc-footer p {
-
-    font-size: 12px;
-
     margin: 4px 0;
 
+    font-size: 12px;
 }
 
 .cc-checkout .cc-footer-links {
-
     display: flex;
-
-    flex-wrap: wrap;
-
     align-items: center;
+    flex-wrap: wrap;
 
     gap: 15px;
 
     margin-bottom: 12px;
-
 }
 
-.cc-checkout .cc-footer a {
-
-    color: #CBD5E1;
-
+.cc-checkout .cc-footer-links a {
     font-size: 12px;
-
 }
 
 .cc-checkout .cc-footer a:hover {
-
-    color: var(--co-white);
+    color: var(--cc-white);
 
     text-decoration: underline;
-
 }
 
-
 /* ==================================================
-   23. RESPONSIVIDADE - TABLETS
+   24. ACESSIBILIDADE
    ================================================== */
 
-@media (max-width: 56.25em) {
-
-    .cc-checkout .cc-checkout-layout {
-
-        grid-template-columns:
-            minmax(0, 1fr);
-
-        gap: 22px;
-
-    }
-
-    .cc-checkout .cc-checkout-sidebar {
-
-        grid-template-columns:
-            repeat(2, minmax(0, 1fr));
-
-    }
-
-    .cc-checkout .cc-checkout-sidebar > :first-child {
-
-        grid-column: 1 / -1;
-
-    }
-
-    .cc-checkout .cc-header-inner {
-
-        min-height: 82px;
-
-    }
-
+.cc-checkout a:focus-visible,
+.cc-checkout button:focus-visible,
+.cc-checkout input[type="checkbox"]:focus-visible,
+.cc-checkout input[type="radio"]:focus-visible {
+    outline: 3px solid var(--cc-gold);
+    outline-offset: 4px;
 }
 
+.cc-checkout section[id] {
+    scroll-margin-top: 24px;
+}
+
+.cc-checkout .cc-sr-only {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+
+    padding: 0;
+    margin: -1px;
+
+    overflow: hidden;
+
+    clip-path: inset(50%);
+
+    white-space: nowrap;
+
+    border: 0;
+}
 
 /* ==================================================
-   24. RESPONSIVIDADE - CELULARES
+   25. RESPONSIVIDADE - TABLETS
    ================================================== */
 
-@media (max-width: 37.5em) {
+@media (max-width: 1024px) {
 
     .cc-checkout .cc-container {
-
-        width: calc(100% - 28px);
-
+        width: calc(100% - 40px);
     }
 
-    .cc-checkout .cc-header-inner {
+    .cc-checkout .cc-checkout-layout {
+        grid-template-columns:
+            minmax(0, 1.5fr)
+            minmax(270px, 1fr);
 
-        min-height: 76px;
-
-        flex-wrap: wrap;
-
-        gap: 10px;
-
-        padding-block: 13px;
-
+        gap: 20px;
     }
 
-    .cc-checkout .cc-brand-icon {
-
-        width: 34px;
-
-        height: 34px;
-
+    .cc-checkout .cc-card {
+        padding: 23px;
     }
 
-    .cc-checkout .cc-brand {
-
-        gap: 9px;
-
+    .cc-checkout .cc-checkout-sidebar .cc-card {
+        padding: 19px;
     }
 
-    .cc-checkout .cc-brand-name {
-
-        font-size: 16px;
-
-        letter-spacing: 0.6px;
-
+    .cc-checkout .cc-form-grid {
+        column-gap: 13px;
     }
 
-    .cc-checkout .cc-brand-description {
+}
 
-        font-size: 10px;
+/* ==================================================
+   26. RESPONSIVIDADE - TELAS MENORES
+   ================================================== */
 
+@media (max-width: 800px) {
+
+    .cc-checkout .cc-checkout-layout {
+        grid-template-columns: minmax(0, 1fr);
     }
 
-    .cc-checkout .cc-header nav {
-
-        gap: 6px;
-
-    }
-
-    .cc-checkout .cc-header nav a {
-
-        padding: 7px 9px;
-
-        font-size: 12px;
-
-    }
-
-    .cc-checkout .cc-environment {
-
-        font-size: 10px;
-
-        padding: 10px;
-
+    .cc-checkout .cc-checkout-content,
+    .cc-checkout .cc-checkout-sidebar {
+        width: 100%;
     }
 
     .cc-checkout .cc-checkout-main {
-
-        padding: 22px 0 35px;
-
+        padding-top: 25px;
+        padding-bottom: 40px;
     }
 
-    .cc-checkout .cc-page-heading {
-
-        margin-bottom: 20px;
-
-    }
-
-    .cc-checkout .cc-page-heading h1 {
-
-        font-size: 25px;
-
-    }
-
-    .cc-checkout .cc-page-heading p {
-
-        font-size: 13px;
-
-    }
-
-    .cc-checkout .cc-checkout-progress {
-
-        padding: 17px 6px;
-
-        margin-bottom: 18px;
-
-    }
-
-    .cc-checkout .cc-checkout-progress li {
-
-        font-size: 10px;
-
-        gap: 6px;
-
-    }
-
-    .cc-checkout .cc-step-number {
-
-        width: 31px;
-
-        height: 31px;
-
-        font-size: 11px;
-
-    }
-
-    .cc-checkout .cc-checkout-progress li::after {
-
-        top: 15px;
-
-        left: calc(50% + 19px);
-
-        width: calc(100% - 38px);
-
-    }
-
-    .cc-checkout .cc-form-grid,
-
-    .cc-checkout .cc-checkout-sidebar,
-
-    .cc-checkout .cc-confirmation-details {
-
-        grid-template-columns:
-            minmax(0, 1fr);
-
-    }
-
-    .cc-checkout .cc-card,
-
-    .cc-checkout .cc-checkout-sidebar .cc-card {
-
-        padding: 19px;
-
-        border-radius: 11px;
-
-    }
-
-    .cc-checkout .cc-card h2 {
-
-        font-size: 19px;
-
-    }
-
-    .cc-checkout .cc-form-group {
-
-        margin-bottom: 17px;
-
-    }
-
-    .cc-checkout .cc-form-group input,
-
-    .cc-checkout .cc-form-group select,
-
-    .cc-checkout .cc-form-group textarea {
-
-        font-size: 16px;
-
-    }
-
-    .cc-checkout .cc-fieldset {
-
-        padding: 14px;
-
-    }
-
-    .cc-checkout .cc-form-actions {
-
-        display: flex;
-
-        flex-direction: column-reverse;
-
-        align-items: stretch;
-
-        gap: 10px;
-
-    }
-
-    .cc-checkout .cc-form-actions .cc-button {
-
-        width: 100%;
-
-        margin-inline-start: 0;
-
-    }
-
-    .cc-checkout .cc-button {
-
-        min-height: 48px;
-
+    .cc-checkout .cc-checkout-sidebar {
+        gap: 16px;
     }
 
     .cc-checkout .cc-footer-inner {
-
         flex-direction: column;
 
-        gap: 20px;
-
+        gap: 22px;
     }
 
 }
 
-
 /* ==================================================
-   25. CELULARES COM TELAS ESTREITAS
+   27. RESPONSIVIDADE - CELULARES
    ================================================== */
 
-@media (max-width: 22.5em) {
+@media (max-width: 540px) {
+
+    body.cc-checkout {
+        font-size: 14px;
+    }
 
     .cc-checkout .cc-container {
-
-        width: calc(100% - 20px);
-
+        width: calc(100% - 24px);
     }
 
-    .cc-checkout .cc-card,
+    .cc-checkout .cc-header-inner {
+        min-height: 76px;
 
-    .cc-checkout .cc-checkout-sidebar .cc-card {
-
-        padding: 15px;
-
+        gap: 10px;
     }
 
-    .cc-checkout .cc-checkout-progress li {
-
-        font-size: 9px;
-
+    .cc-checkout .cc-brand {
+        gap: 8px;
     }
 
-    .cc-checkout .cc-order-total dd {
+    .cc-checkout .cc-brand-icon {
+        width: 34px;
+        height: 34px;
+    }
 
-        font-size: 17px;
-
+    .cc-checkout .cc-brand-name {
+        font-size: 16px;
+        letter-spacing: 0.5px;
     }
 
     .cc-checkout .cc-brand-description {
+        font-size: 9px;
+    }
+
+    .cc-checkout .cc-header nav {
+        gap: 3px;
+    }
+
+    .cc-checkout .cc-header nav a {
+        min-height: 36px;
+
+        padding: 7px 9px;
+
+        font-size: 11px;
+    }
+
+    .cc-checkout .cc-environment {
+        padding: 9px 12px;
 
         font-size: 9px;
+    }
 
+    .cc-checkout .cc-breadcrumb {
+        margin-bottom: 20px;
+
+        font-size: 11px;
+    }
+
+    .cc-checkout .cc-page-heading {
+        margin-bottom: 20px;
+    }
+
+    .cc-checkout .cc-page-heading h1 {
+        font-size: 26px;
+    }
+
+    .cc-checkout .cc-page-heading p {
+        font-size: 12px;
+    }
+
+    .cc-checkout .cc-eyebrow {
+        font-size: 9px;
+    }
+
+    .cc-checkout .cc-checkout-progress {
+        margin-bottom: 18px;
+        padding: 18px 7px;
+    }
+
+    .cc-checkout .cc-checkout-progress li {
+        gap: 8px;
+
+        font-size: 10px;
+    }
+
+    .cc-checkout .cc-step-number {
+        width: 32px;
+        height: 32px;
+
+        font-size: 12px;
+    }
+
+    .cc-checkout .cc-checkout-progress
+    li:not(:last-child)::after {
+        top: 16px;
+        left: calc(50% + 20px);
+
+        width: calc(100% - 40px);
+    }
+
+    .cc-checkout .cc-card,
+    .cc-checkout .cc-checkout-sidebar .cc-card {
+        padding: 18px;
+    }
+
+    .cc-checkout .cc-section-heading h2 {
+        font-size: 20px;
+    }
+
+    .cc-checkout .cc-form-grid,
+    .cc-checkout .cc-review-grid,
+    .cc-checkout .cc-summary-grid,
+    .cc-checkout .cc-review-section dl,
+    .cc-checkout .cc-confirmation-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cc-checkout .cc-span-2 {
+        grid-column: auto;
+    }
+
+    .cc-checkout .cc-form-group {
+        margin-bottom: 17px;
+    }
+
+    .cc-checkout input:not([type="checkbox"])
+    :not([type="radio"]),
+    .cc-checkout select,
+    .cc-checkout textarea {
+        font-size: 16px;
+    }
+
+    .cc-checkout .cc-fieldset {
+        padding: 14px;
+    }
+
+    .cc-checkout .cc-form-actions {
+        flex-direction: column;
+
+        gap: 10px;
+    }
+
+    .cc-checkout .cc-form-actions .cc-button {
+        flex: none;
+
+        width: 100%;
+        min-height: 48px;
+    }
+
+    .cc-checkout .cc-form-actions
+    .cc-button-primary {
+        order: -1;
+    }
+
+    .cc-checkout .cc-review-section {
+        padding: 14px;
+    }
+
+    .cc-checkout .cc-commercial-notice {
+        padding: 14px;
+    }
+
+    .cc-checkout .cc-payment-summary {
+        padding: 22px 14px;
+    }
+
+    .cc-checkout .cc-payment-methods {
+        padding: 13px;
+    }
+
+    .cc-checkout .cc-payment-option {
+        padding: 13px;
+    }
+
+    .cc-checkout .cc-order-total dd {
+        font-size: 15px;
+    }
+
+    .cc-checkout #confirmacao-titulo {
+        font-size: 22px;
+    }
+
+    .cc-checkout .cc-footer {
+        padding: 26px 0;
     }
 
 }
 
+/* ==================================================
+   28. CELULARES COM TELAS MUITO PEQUENAS
+   ================================================== */
+
+@media (max-width: 360px) {
+
+    .cc-checkout .cc-brand-description {
+        display: none;
+    }
+
+    .cc-checkout .cc-brand-name {
+        font-size: 14px;
+    }
+
+    .cc-checkout .cc-header nav a {
+        padding: 6px;
+
+        font-size: 10px;
+    }
+
+    .cc-checkout .cc-checkout-progress li {
+        font-size: 9px;
+    }
+
+    .cc-checkout .cc-card,
+    .cc-checkout .cc-checkout-sidebar .cc-card {
+        padding: 14px;
+    }
+
+    .cc-checkout .cc-order-item {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cc-checkout .cc-order-item-value {
+        text-align: left;
+    }
+
+}
 
 /* ==================================================
-   26. ACESSIBILIDADE
+   29. REDUCAO DE MOVIMENTOS
    ================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
-    .cc-checkout,
+    html {
+        scroll-behavior: auto;
+    }
 
     .cc-checkout *,
-
     .cc-checkout *::before,
-
     .cc-checkout *::after {
-
-        scroll-behavior: auto !important;
-
         animation: none !important;
-
         transition: none !important;
-
+        scroll-behavior: auto !important;
     }
 
 }
-
-@media (forced-colors: active) {
-
-    .cc-checkout .cc-card,
-
-    .cc-checkout .cc-button,
-
-    .cc-checkout .cc-step-number,
-
-    .cc-checkout .cc-alert {
-
-        border: 1px solid CanvasText;
-
-    }
-
-    .cc-checkout :focus-visible {
-
-        outline: 3px solid Highlight;
-
-    }
-
-}
-
 
 /* ==================================================
-   27. IMPRESSAO
+   30. IMPRESSAO
    ================================================== */
 
 @media print {
 
     body.cc-checkout {
-
         background: #FFFFFF;
-
         color: #000000;
-
     }
 
-    .cc-checkout .cc-header,
+    .cc-checkout .cc-container {
+        width: 100%;
+        max-width: none;
+    }
 
-    .cc-checkout .cc-footer {
-
+    .cc-checkout .cc-header {
         background: #FFFFFF;
-
         color: #000000;
-
-        border-color: #CCCCCC;
-
     }
 
     .cc-checkout .cc-brand-name,
-
-    .cc-checkout .cc-brand-description,
-
-    .cc-checkout .cc-footer strong {
-
+    .cc-checkout .cc-brand-description {
         color: #000000;
-
     }
 
     .cc-checkout .cc-header nav,
-
     .cc-checkout .cc-breadcrumb,
-
     .cc-checkout .cc-checkout-progress,
-
-    .cc-checkout .cc-form-actions,
-
-    .cc-checkout .cc-confirmation-actions,
-
     .cc-checkout .cc-checkout-sidebar,
-
-    .cc-checkout .cc-footer-links,
-
+    .cc-checkout .cc-form-actions,
+    .cc-checkout .cc-confirmation-actions,
     .cc-checkout .cc-loading,
-
+    .cc-checkout .cc-footer-links,
     .cc-checkout .cc-button {
-
         display: none !important;
-
     }
 
     .cc-checkout .cc-checkout-layout {
-
         display: block;
+    }
 
+    .cc-checkout .cc-checkout-main {
+        padding: 15px 0;
     }
 
     .cc-checkout .cc-card {
-
         box-shadow: none;
 
         border: 1px solid #CCCCCC;
 
+        break-inside: avoid;
     }
 
-    .cc-checkout .cc-container {
+    .cc-checkout .cc-footer {
+        background: #FFFFFF;
+        color: #000000;
 
-        width: 100%;
+        border-top: 1px solid #CCCCCC;
+    }
 
-        max-width: none;
-
+    .cc-checkout .cc-footer strong {
+        color: #000000;
     }
 
 }
-
 
 /* ==================================================
    FIM - CHECKOUT.CSS
 
    CASA CONTABIL
-   VERSAO: 1.0.0
+   VERSAO: 1.1.0
 
-   CARACTERISTICAS:
+   COMPATIBILIDADE:
+   checkout.html v2.1.0
+   checkout.js v2.1.0 (prevista)
 
-   - CSS SEPARADO DO HTML
-   - ESCOPO EXCLUSIVO DO CHECKOUT
-   - RESPONSIVIDADE
-   - ACESSIBILIDADE
-   - SEM BIBLIOTECAS EXTERNAS
-   - SEM REGRAS FINANCEIRAS
-   - SEM ALTERACOES NO BANCO DE DADOS
-   - SEM CREDENCIAIS ADMINISTRATIVAS
+   IDENTIDADE VISUAL:
+   Azul-marinho: #0A2540
+   Dourado: #B8935B
 
+   CSS INDEPENDENTE
+   SEM DEPENDENCIAS EXTERNAS
+   SEM REGRAS FINANCEIRAS
    ================================================== */
