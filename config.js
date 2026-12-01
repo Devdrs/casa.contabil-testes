@@ -1,145 +1,442 @@
-"use strict";
 
-// ============================================
-// CASA CONTABIL
-// CONFIGURACAO CENTRAL DO SISTEMA
-// VERSAO 2.2.0
-// AMBIENTE DE HOMOLOGACAO
-// ============================================
+/* ==================================================
+   CASA CONTABIL
+   CONFIGURACAO CENTRAL DO SISTEMA
+   ARQUIVO: config.js
+   VERSAO: 2.3.0
+   AMBIENTE: HOMOLOGACAO
+   ================================================== */
 
-window.CASA_CONFIG = Object.freeze({
+(function () {
 
-    versao: "2.2.0",
+    "use strict";
 
-    ambiente: "teste",
+    // ==============================================
+    // 01. CONFIGURACOES PRINCIPAIS
+    // ==============================================
 
-    modoTeste: true,
+    const SITE_URL =
+        "https://devdrs.github.io/casa.contabil-testes/";
 
-    siteUrl:
-        "https://devdrs.github.io/casa.contabil-testes/",
+    const SUPABASE_URL =
+        "https://fxpvnvhwmlmazxqbcgyj.supabase.co";
 
-    supabaseUrl:
-        "https://fxpvnvhwmlmazxqbcgyj.supabase.co",
+    const FUNCTIONS_URL =
+        SUPABASE_URL + "/functions/v1";
 
-    endpoints: Object.freeze({
+    // ==============================================
+    // 02. CONFIGURACAO DO SISTEMA
+    // ==============================================
 
-        solicitacao:
-            "/functions/v1/smart-responder",
+    const CONFIG = {
 
-        criarPagamento:
-            "/functions/v1/quick-task",
+        versao: "2.3.0",
 
-        consultarPagamento:
-            "/functions/v1/consultar-pagamento"
+        ambiente: "teste",
 
-    }),
+        homologacao: true,
 
-    empresa: Object.freeze({
+        producao: false,
 
-        nome: "Casa Contábil",
+        siteUrl: SITE_URL,
 
-        email: "diogoreissilva11@gmail.com",
+        supabaseUrl: SUPABASE_URL,
 
-        whatsapp: "5569993842735",
+        // ==========================================
+        // 03. IDENTIDADE DO ESCRITORIO
+        // ==========================================
 
-        instagram: "casa.contabil",
+        empresa: {
 
-        crc: "RO-011266/O-5",
+            nome: "Casa Contábil",
 
-        cidade: "Ji-Paraná",
+            responsavel: "Diogo Reis Silva",
 
-        estado: "RO"
+            crc: "RO-011266/O-5",
 
-    }),
+            cidade: "Ji-Paraná",
 
-    pagamento: Object.freeze({
+            estado: "RO",
 
-        provedor: "mercadopago",
+            pais: "Brasil",
 
-        moeda: "BRL",
+            whatsapp: "5569993842735",
 
-        habilitado: false,
+            telefone: "(69) 99384-2735",
 
-        producaoHabilitada: false,
+            email: "diogoreissilva11@gmail.com",
 
-        consultaPublicaHabilitada: false,
+            instagram: "@casa.contabil",
 
-        exigirAprovacao: true,
+            whatsappUrl:
+                "https://wa.me/5569993842735",
 
-        confirmarSomentePeloServidor: true,
+            instagramUrl:
+                "https://www.instagram.com/casa.contabil/"
 
-        intervaloConsultaMs: 5000,
+        },
 
-        limiteConsultas: 24,
+        // ==========================================
+        // 04. IDENTIDADE VISUAL
+        // ==========================================
 
-        metodos: Object.freeze([
+        identidadeVisual: {
 
-            "pix",
+            corPrimaria: "#0A2540",
 
-            "cartao",
+            corSecundaria: "#B8935B",
 
-            "boleto"
+            corFundo: "#F5F7FA",
 
-        ])
+            corTexto: "#1F2937",
 
-    }),
+            corSucesso: "#218653",
 
-    armazenamento: Object.freeze({
+            corAlerta: "#B7791F",
 
-        carrinho: "cc_carrinho_v2",
+            corErro: "#DC2626",
 
-        sessaoPagamento: "cc_pagamento_sessao_v1"
+            fonteTitulos: "Montserrat",
 
-    }),
+            fonteTexto: "Inter"
 
-    paginas: Object.freeze({
+        },
 
-        inicio: "index.html",
+        // ==========================================
+        // 05. ENDPOINTS DO SUPABASE
+        // ==========================================
 
-        atendimento: "atendimento.html",
+        endpoints: {
 
-        checkout: "checkout.html",
+            catalogo:
+                SUPABASE_URL +
+                "/rest/v1/rpc/consultar_catalogo",
 
-        pagamento: "pagamento.html",
+            solicitacao:
+                FUNCTIONS_URL +
+                "/smart-responder",
 
-        termos: "termos.html",
+            criarPagamento:
+                FUNCTIONS_URL +
+                "/quick-task",
 
-        privacidade: "privacidade.html"
+            consultarPagamento:
+                FUNCTIONS_URL +
+                "/smooth-api"
 
-    }),
+        },
 
-    contrato: Object.freeze({
+        // ==========================================
+        // 06. PAGAMENTOS
+        // ==========================================
 
-        automatico: false,
+        pagamento: {
 
-        elaboracaoManual: true
+            provedor: "Mercado Pago",
 
-    }),
+            moeda: "BRL",
 
-    seguranca: Object.freeze({
+            ambiente: "teste",
 
-        permitirPagamentoReal: false,
+            habilitado: false,
 
-        confiarEmStatusDaUrl: false,
+            producaoHabilitada: false,
 
-        exigirAutorizacaoIndividual: true,
+            consultaPublicaHabilitada: true,
 
-        armazenarDadosPessoaisLocalmente: false
+            exigirAprovacao: true,
 
-    })
+            confirmarSomentePeloServidor: true,
 
-});
+            intervaloConsultaMs: 5000,
 
-// ============================================
-// FIM - CASA CONTABIL
-// CONFIG.JS - VERSAO 2.2.0
-//
-// NUNCA INSERIR NESTE ARQUIVO:
-//
-// SERVICE_ROLE_KEY
-// MP_ACCESS_TOKEN
-// MP_WEBHOOK_SECRET
-// CC_TEST_SECRET
-// SENHAS DO BANCO
-//
-// ============================================
+            limiteConsultas: 24,
+
+            timeoutRequisicaoMs: 15000,
+
+            tamanhoToken: 64,
+
+            versaoApiConsulta: "1.2.0",
+
+            metodos: [
+
+                {
+
+                    id: "pix",
+
+                    nome: "PIX",
+
+                    ativo: true
+
+                },
+
+                {
+
+                    id: "cartao",
+
+                    nome: "Cartão",
+
+                    ativo: true
+
+                },
+
+                {
+
+                    id: "boleto",
+
+                    nome: "Boleto bancário",
+
+                    ativo: true
+
+                }
+
+            ],
+
+            statusPermitidos: [
+
+                "criando",
+
+                "pendente",
+
+                "confirmado",
+
+                "recusado",
+
+                "cancelado",
+
+                "estornado",
+
+                "revisao"
+
+            ],
+
+            statusFinais: [
+
+                "confirmado",
+
+                "recusado",
+
+                "cancelado",
+
+                "estornado"
+
+            ]
+
+        },
+
+        // ==========================================
+        // 07. ARMAZENAMENTO
+        // ==========================================
+
+        armazenamento: {
+
+            carrinho: "cc_carrinho_v2",
+
+            sessaoPagamento:
+                "cc_pagamento_sessao_v1",
+
+            persistirCarrinho: true,
+
+            persistirDadosPessoais: false,
+
+            usarSessionStoragePagamento: true,
+
+            usarLocalStorageToken: false
+
+        },
+
+        // ==========================================
+        // 08. PAGINAS DO SISTEMA
+        // ==========================================
+
+        paginas: {
+
+            inicio: SITE_URL + "index.html",
+
+            atendimento:
+                SITE_URL + "atendimento.html",
+
+            checkout:
+                SITE_URL + "checkout.html",
+
+            pagamento:
+                SITE_URL + "pagamento.html",
+
+            termos:
+                SITE_URL + "termos.html",
+
+            privacidade:
+                SITE_URL + "privacidade.html"
+
+        },
+
+        // ==========================================
+        // 09. CONTRATACAO
+        // ==========================================
+
+        contrato: {
+
+            aceiteObrigatorio: true,
+
+            assinaturaAutomatica: false,
+
+            elaboracaoManual: true,
+
+            analiseProfissionalObrigatoria: true
+
+        },
+
+        // ==========================================
+        // 10. SEGURANCA
+        // ==========================================
+
+        seguranca: {
+
+            permitirPagamentoReal: false,
+
+            confiarEmStatusDaUrl: false,
+
+            exigirAutorizacaoIndividual: true,
+
+            armazenarDadosPessoaisLocalmente: false,
+
+            permitirTokenNaUrl: false,
+
+            permitirCredenciaisAdministrativas: false,
+
+            exigirHTTPS: true,
+
+            validarValoresNoServidor: true,
+
+            permitirConfirmacaoManualNoFrontend: false,
+
+            exibirErrosInternos: false
+
+        },
+
+        // ==========================================
+        // 11. ATENDIMENTO
+        // ==========================================
+
+        atendimento: {
+
+            whatsappHabilitado: true,
+
+            contatoPorEmail: true,
+
+            atendimentoOnline: true,
+
+            analiseDocumental: true,
+
+            mensagemInicial:
+
+                "Olá! Gostaria de informações sobre os serviços da Casa Contábil."
+
+        }
+
+    };
+
+    // ==============================================
+    // 12. CONGELAR CONFIGURACOES
+    // Evita alteracoes acidentais durante a execucao.
+    // Nao substitui a seguranca do servidor.
+    // ==============================================
+
+    function congelar(objeto) {
+
+        if (
+
+            objeto === null ||
+
+            typeof objeto !== "object" ||
+
+            Object.isFrozen(objeto)
+
+        ) {
+
+            return objeto;
+
+        }
+
+        Object.values(objeto).forEach(congelar);
+
+        return Object.freeze(objeto);
+
+    }
+
+    // ==============================================
+    // 13. VALIDAR CONFIGURACAO
+    // ==============================================
+
+    if (
+
+        !CONFIG.siteUrl.startsWith("https://") ||
+
+        !CONFIG.supabaseUrl.startsWith("https://")
+
+    ) {
+
+        throw new Error(
+
+            "Casa Contábil: configuração HTTPS inválida."
+
+        );
+
+    }
+
+    if (
+
+        CONFIG.ambiente === "teste" &&
+
+        (
+
+            CONFIG.pagamento.habilitado ||
+
+            CONFIG.pagamento.producaoHabilitada ||
+
+            CONFIG.seguranca.permitirPagamentoReal
+
+        )
+
+    ) {
+
+        throw new Error(
+
+            "Casa Contábil: pagamentos reais bloqueados durante a homologação."
+
+        );
+
+    }
+
+    // ==============================================
+    // 14. DISPONIBILIZAR CONFIGURACAO
+    // ==============================================
+
+    window.CC_CONFIG = congelar(CONFIG);
+
+})();
+
+/* ==================================================
+   FIM - CONFIG.JS
+
+   CASA CONTABIL
+
+   VERSAO: 2.3.0
+
+   AMBIENTE: HOMOLOGACAO
+
+   PAGAMENTOS REAIS: DESATIVADOS
+
+   CONSULTA INDIVIDUAL: HABILITADA NA CONFIGURACAO
+
+   API DE CONSULTA: smooth-api
+
+   NUNCA INSERIR NESTE ARQUIVO:
+
+   - SERVICE ROLE KEY
+   - CC_TEST_SECRET
+   - MERCADO PAGO ACCESS TOKEN
+   - SEGREDO DO WEBHOOK
+   - TOKENS INDIVIDUAIS DOS CLIENTES
+
+   ================================================== */
