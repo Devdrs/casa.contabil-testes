@@ -1,1 +1,2328 @@
 
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- ==========================================
+         CASA CONTABIL
+         PAGINA DE CONFIRMACAO FINANCEIRA
+         ARQUIVO: pagamento.html
+         VERSAO: 1.0.0
+         AMBIENTE: HOMOLOGACAO
+         ========================================== -->
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="robots"
+        content="noindex, nofollow, noarchive"
+    >
+
+    <meta
+        name="referrer"
+        content="no-referrer"
+    >
+
+    <meta
+        name="theme-color"
+        content="#0A2540"
+    >
+
+    <meta
+        name="description"
+        content="Consulte a situação do seu pagamento e acompanhe sua solicitação de atendimento na Casa Contábil."
+    >
+
+    <title>
+        Confirmação de pagamento | Casa Contábil
+    </title>
+
+    <!-- CONFIGURACOES E INTEGRACAO -->
+
+    <script src="config.js" defer></script>
+
+    <script src="pagamento.js" defer></script>
+
+    <style>
+
+        /* =======================================
+           01. IDENTIDADE VISUAL
+           ======================================= */
+
+        :root {
+
+            --cc-primary: #0A2540;
+            --cc-primary-light: #153C60;
+            --cc-gold: #B8935B;
+            --cc-background: #F5F7FA;
+            --cc-white: #FFFFFF;
+            --cc-text: #1F2937;
+            --cc-muted: #64748B;
+            --cc-border: #E2E8F0;
+
+            --cc-success: #218653;
+            --cc-success-bg: #ECFDF3;
+
+            --cc-warning: #92621B;
+            --cc-warning-bg: #FFF8E7;
+
+            --cc-danger: #B91C1C;
+            --cc-danger-bg: #FEF2F2;
+
+            --cc-radius: 16px;
+
+            --cc-shadow:
+                0 8px 30px rgba(10, 37, 64, 0.07);
+
+        }
+
+        * {
+
+            box-sizing: border-box;
+
+        }
+
+        [hidden] {
+
+            display: none !important;
+
+        }
+
+        html {
+
+            min-height: 100%;
+
+            scroll-behavior: smooth;
+
+        }
+
+        body {
+
+            margin: 0;
+
+            min-height: 100vh;
+
+            display: flex;
+
+            flex-direction: column;
+
+            background: var(--cc-background);
+
+            color: var(--cc-text);
+
+            font-family:
+                Inter,
+                Arial,
+                sans-serif;
+
+            font-size: 15px;
+
+            line-height: 1.6;
+
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+
+            margin-top: 0;
+
+        }
+
+        h1,
+        h2,
+        h3 {
+
+            font-family:
+                Montserrat,
+                Arial,
+                sans-serif;
+
+            line-height: 1.35;
+
+            color: var(--cc-primary);
+
+        }
+
+        a {
+
+            color: inherit;
+
+            text-decoration: none;
+
+        }
+
+        button {
+
+            font: inherit;
+
+        }
+
+        a,
+        button {
+
+            -webkit-tap-highlight-color:
+                transparent;
+
+        }
+
+        a:focus-visible,
+        button:focus-visible {
+
+            outline: 3px solid var(--cc-gold);
+
+            outline-offset: 4px;
+
+        }
+
+        button:disabled {
+
+            cursor: not-allowed;
+
+            opacity: 0.55;
+
+        }
+
+        .cc-container {
+
+            width: min(1100px, calc(100% - 40px));
+
+            margin-inline: auto;
+
+        }
+
+        /* =======================================
+           02. CABECALHO
+           ======================================= */
+
+        .cc-header {
+
+            background: var(--cc-primary);
+
+            color: var(--cc-white);
+
+            border-bottom:
+                3px solid var(--cc-gold);
+
+        }
+
+        .cc-header-inner {
+
+            min-height: 92px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 24px;
+
+        }
+
+        .cc-brand {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 14px;
+
+        }
+
+        .cc-brand-icon {
+
+            width: 46px;
+
+            height: 46px;
+
+            flex-shrink: 0;
+
+            color: var(--cc-gold);
+
+        }
+
+        .cc-brand-name {
+
+            display: block;
+
+            font-size: 21px;
+
+            font-weight: 700;
+
+            letter-spacing: 1.2px;
+
+        }
+
+        .cc-brand-description {
+
+            display: block;
+
+            color: #DCC7A7;
+
+            font-size: 11px;
+
+        }
+
+        .cc-header-link {
+
+            font-size: 13px;
+
+            color: #FFFFFF;
+
+            padding: 10px 16px;
+
+            border:
+                1px solid rgba(255, 255, 255, 0.25);
+
+            border-radius: 8px;
+
+        }
+
+        .cc-header-link:hover {
+
+            background:
+                rgba(255, 255, 255, 0.08);
+
+        }
+
+        /* =======================================
+           03. AVISO DE HOMOLOGACAO
+           ======================================= */
+
+        .cc-environment {
+
+            background: var(--cc-warning-bg);
+
+            border-bottom: 1px solid #F0DEB4;
+
+            color: var(--cc-warning);
+
+            padding: 11px 20px;
+
+            text-align: center;
+
+            font-size: 12px;
+
+            font-weight: 600;
+
+        }
+
+        /* =======================================
+           04. CONTEUDO PRINCIPAL
+           ======================================= */
+
+        .cc-main {
+
+            flex: 1;
+
+            padding: 35px 0 60px;
+
+        }
+
+        .cc-breadcrumb {
+
+            display: flex;
+
+            align-items: center;
+
+            flex-wrap: wrap;
+
+            gap: 9px;
+
+            color: var(--cc-muted);
+
+            font-size: 13px;
+
+            margin-bottom: 28px;
+
+        }
+
+        .cc-breadcrumb a:hover {
+
+            color: var(--cc-primary);
+
+            text-decoration: underline;
+
+        }
+
+        .cc-page-heading {
+
+            margin-bottom: 28px;
+
+        }
+
+        .cc-page-heading h1 {
+
+            font-size: clamp(23px, 4vw, 32px);
+
+            margin-bottom: 8px;
+
+        }
+
+        .cc-page-heading p {
+
+            color: var(--cc-muted);
+
+            margin-bottom: 0;
+
+        }
+
+        .cc-layout {
+
+            display: grid;
+
+            grid-template-columns:
+
+                minmax(0, 1.65fr)
+                minmax(0, 1fr);
+
+            align-items: start;
+
+            gap: 24px;
+
+        }
+
+        .cc-card {
+
+            background: var(--cc-white);
+
+            border: 1px solid var(--cc-border);
+
+            border-radius: var(--cc-radius);
+
+            box-shadow: var(--cc-shadow);
+
+            padding: 28px;
+
+        }
+
+        .cc-card + .cc-card {
+
+            margin-top: 20px;
+
+        }
+
+        .cc-card h2 {
+
+            font-size: 18px;
+
+            margin-bottom: 18px;
+
+        }
+
+        /* =======================================
+           05. SITUACAO DO PAGAMENTO
+           ======================================= */
+
+        .cc-payment-hero {
+
+            text-align: center;
+
+            padding-bottom: 25px;
+
+        }
+
+        .cc-status-icon {
+
+            width: 76px;
+
+            height: 76px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            margin: 0 auto 17px;
+
+            border-radius: 50%;
+
+            background: #EDF2F7;
+
+            color: var(--cc-primary);
+
+        }
+
+        .cc-status-icon svg {
+
+            width: 38px;
+
+            height: 38px;
+
+        }
+
+        .cc-status-icon
+        [data-icon] {
+
+            display: none;
+
+        }
+
+        .cc-status-icon
+        [data-icon="aguardando"] {
+
+            display: block;
+
+        }
+
+        #pagamento-card[data-status="confirmado"]
+        .cc-status-icon {
+
+            color: var(--cc-success);
+
+            background: var(--cc-success-bg);
+
+        }
+
+        #pagamento-card[data-status="confirmado"]
+        [data-icon="aguardando"] {
+
+            display: none;
+
+        }
+
+        #pagamento-card[data-status="confirmado"]
+        [data-icon="sucesso"] {
+
+            display: block;
+
+        }
+
+        #pagamento-card[data-status="recusado"]
+        .cc-status-icon,
+
+        #pagamento-card[data-status="cancelado"]
+        .cc-status-icon,
+
+        #pagamento-card[data-status="estornado"]
+        .cc-status-icon,
+
+        #pagamento-card[data-status="erro"]
+        .cc-status-icon {
+
+            color: var(--cc-danger);
+
+            background: var(--cc-danger-bg);
+
+        }
+
+        #pagamento-card[data-status="recusado"]
+        [data-icon="aguardando"],
+
+        #pagamento-card[data-status="cancelado"]
+        [data-icon="aguardando"],
+
+        #pagamento-card[data-status="estornado"]
+        [data-icon="aguardando"],
+
+        #pagamento-card[data-status="erro"]
+        [data-icon="aguardando"] {
+
+            display: none;
+
+        }
+
+        #pagamento-card[data-status="recusado"]
+        [data-icon="erro"],
+
+        #pagamento-card[data-status="cancelado"]
+        [data-icon="erro"],
+
+        #pagamento-card[data-status="estornado"]
+        [data-icon="erro"],
+
+        #pagamento-card[data-status="erro"]
+        [data-icon="erro"] {
+
+            display: block;
+
+        }
+
+        #pagamento-card[data-status="pendente"]
+        .cc-status-icon,
+
+        #pagamento-card[data-status="revisao"]
+        .cc-status-icon {
+
+            color: var(--cc-warning);
+
+            background: var(--cc-warning-bg);
+
+        }
+
+        .cc-payment-title {
+
+            font-size: 24px;
+
+            margin-bottom: 10px;
+
+        }
+
+        .cc-payment-description {
+
+            font-size: 14px;
+
+            color: var(--cc-muted);
+
+            max-width: 440px;
+
+            margin: 0 auto 20px;
+
+        }
+
+        .cc-value-label {
+
+            color: var(--cc-muted);
+
+            font-size: 12px;
+
+            margin-bottom: 3px;
+
+        }
+
+        .cc-value {
+
+            display: block;
+
+            font-size: clamp(30px, 6vw, 40px);
+
+            font-weight: 700;
+
+            color: var(--cc-primary);
+
+            font-variant-numeric: tabular-nums;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        #pagamento-card[data-status="confirmado"]
+        .cc-value {
+
+            color: var(--cc-success);
+
+        }
+
+        /* =======================================
+           06. INFORMACOES FINANCEIRAS
+           ======================================= */
+
+        .cc-payment-details {
+
+            border-top: 1px solid var(--cc-border);
+
+            padding-top: 23px;
+
+        }
+
+        .cc-protocol {
+
+            background: #F8FAFC;
+
+            border: 1px solid var(--cc-border);
+
+            border-radius: 10px;
+
+            padding: 15px;
+
+            margin-bottom: 20px;
+
+        }
+
+        .cc-label {
+
+            display: block;
+
+            color: var(--cc-muted);
+
+            font-size: 12px;
+
+            margin-bottom: 5px;
+
+        }
+
+        .cc-protocol-value {
+
+            display: block;
+
+            font-size: 13px;
+
+            font-weight: 600;
+
+            color: var(--cc-primary);
+
+            overflow-wrap: anywhere;
+
+        }
+
+        .cc-details-grid {
+
+            display: grid;
+
+            grid-template-columns:
+                repeat(2, minmax(0, 1fr));
+
+            margin: 0;
+
+            gap: 20px 15px;
+
+        }
+
+        .cc-details-grid dt {
+
+            color: var(--cc-muted);
+
+            font-size: 12px;
+
+            margin-bottom: 4px;
+
+        }
+
+        .cc-details-grid dd {
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            margin: 0;
+
+            overflow-wrap: anywhere;
+
+        }
+
+        /* =======================================
+           07. BOTOES
+           ======================================= */
+
+        .cc-actions {
+
+            display: grid;
+
+            gap: 11px;
+
+            margin-top: 26px;
+
+        }
+
+        .cc-button {
+
+            min-height: 46px;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 9px;
+
+            padding: 12px 16px;
+
+            border: 1px solid transparent;
+
+            border-radius: 9px;
+
+            font-size: 14px;
+
+            font-weight: 600;
+
+            text-align: center;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.2s,
+                border-color 0.2s;
+
+        }
+
+        .cc-button svg {
+
+            width: 18px;
+
+            height: 18px;
+
+            flex-shrink: 0;
+
+        }
+
+        .cc-button-primary {
+
+            color: var(--cc-white);
+
+            background: var(--cc-primary);
+
+        }
+
+        .cc-button-primary:hover:not(:disabled) {
+
+            background: var(--cc-primary-light);
+
+        }
+
+        .cc-button-secondary {
+
+            color: var(--cc-primary);
+
+            background: var(--cc-white);
+
+            border-color: var(--cc-gold);
+
+        }
+
+        .cc-button-secondary:hover:not(:disabled) {
+
+            background: #FCF9F3;
+
+        }
+
+        .cc-button-muted {
+
+            color: var(--cc-muted);
+
+            background: #F8FAFC;
+
+            border-color: var(--cc-border);
+
+        }
+
+        .cc-button-whatsapp {
+
+            background: #187044;
+
+            color: var(--cc-white);
+
+        }
+
+        .cc-button-whatsapp:hover {
+
+            background: #125A36;
+
+        }
+
+        .cc-button-full {
+
+            width: 100%;
+
+        }
+
+        /* =======================================
+           08. ATUALIZACAO E MENSAGENS
+           ======================================= */
+
+        .cc-update-area {
+
+            text-align: center;
+
+            color: var(--cc-muted);
+
+            font-size: 12px;
+
+            margin-top: 18px;
+
+        }
+
+        .cc-update-area p {
+
+            margin-bottom: 5px;
+
+        }
+
+        .cc-loading {
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 10px;
+
+            color: var(--cc-primary);
+
+            background: #F0F5FA;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+
+            padding: 13px;
+
+            margin-bottom: 20px;
+
+        }
+
+        .cc-spinner {
+
+            width: 18px;
+
+            height: 18px;
+
+            flex-shrink: 0;
+
+            border: 2px solid #CAD7E5;
+
+            border-top-color: var(--cc-primary);
+
+            border-radius: 50%;
+
+            animation: cc-spin 0.8s linear infinite;
+
+        }
+
+        @keyframes cc-spin {
+
+            to {
+
+                transform: rotate(360deg);
+
+            }
+
+        }
+
+        .cc-alert {
+
+            padding: 16px;
+
+            margin-bottom: 20px;
+
+            border-radius: 10px;
+
+            background: var(--cc-warning-bg);
+
+            color: var(--cc-warning);
+
+            border: 1px solid #F0DEB4;
+
+            font-size: 13px;
+
+        }
+
+        .cc-alert p {
+
+            margin: 0;
+
+        }
+
+        .cc-alert strong {
+
+            display: block;
+
+            margin-bottom: 4px;
+
+        }
+
+        .cc-alert-error {
+
+            background: var(--cc-danger-bg);
+
+            border-color: #FECACA;
+
+            color: var(--cc-danger);
+
+        }
+
+        /* =======================================
+           09. ACOMPANHAMENTO DO ATENDIMENTO
+           ======================================= */
+
+        .cc-timeline {
+
+            list-style: none;
+
+            margin: 0;
+
+            padding: 0;
+
+        }
+
+        .cc-timeline li {
+
+            display: grid;
+
+            grid-template-columns: 34px 1fr;
+
+            gap: 12px;
+
+            position: relative;
+
+            padding-bottom: 24px;
+
+        }
+
+        .cc-timeline li:not(:last-child)::after {
+
+            content: "";
+
+            position: absolute;
+
+            top: 34px;
+
+            bottom: 0;
+
+            left: 16px;
+
+            width: 1px;
+
+            background: var(--cc-border);
+
+        }
+
+        .cc-timeline li:last-child {
+
+            padding-bottom: 0;
+
+        }
+
+        .cc-step-number {
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            width: 34px;
+
+            height: 34px;
+
+            border-radius: 50%;
+
+            background: #F1F5F9;
+
+            color: var(--cc-muted);
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+        }
+
+        .cc-timeline li[data-state="concluido"]
+        .cc-step-number {
+
+            background: var(--cc-success-bg);
+
+            color: var(--cc-success);
+
+        }
+
+        .cc-timeline li[data-state="atual"]
+        .cc-step-number {
+
+            background: var(--cc-warning-bg);
+
+            color: var(--cc-warning);
+
+        }
+
+        .cc-step-content strong {
+
+            display: block;
+
+            color: var(--cc-primary);
+
+            margin-bottom: 3px;
+
+            font-size: 13px;
+
+        }
+
+        .cc-step-content p {
+
+            color: var(--cc-muted);
+
+            font-size: 12px;
+
+            margin: 0;
+
+        }
+
+        /* =======================================
+           10. SUPORTE E SEGURANCA
+           ======================================= */
+
+        .cc-support p {
+
+            color: var(--cc-muted);
+
+            font-size: 13px;
+
+            margin-bottom: 16px;
+
+        }
+
+        .cc-support-phone {
+
+            text-align: center;
+
+            font-size: 12px;
+
+            color: var(--cc-muted);
+
+            margin: 12px 0 0;
+
+        }
+
+        .cc-security {
+
+            display: flex;
+
+            align-items: flex-start;
+
+            gap: 12px;
+
+            margin-top: 22px;
+
+            padding: 17px;
+
+            border-radius: 10px;
+
+            background: #EDF2F7;
+
+        }
+
+        .cc-security svg {
+
+            width: 21px;
+
+            height: 21px;
+
+            color: var(--cc-primary);
+
+            flex-shrink: 0;
+
+        }
+
+        .cc-security p {
+
+            margin: 0;
+
+            font-size: 12px;
+
+            color: #475569;
+
+        }
+
+        .cc-document-note {
+
+            font-size: 11px;
+
+            text-align: center;
+
+            color: var(--cc-muted);
+
+            margin: 18px 0 0;
+
+        }
+
+        /* =======================================
+           11. RODAPE
+           ======================================= */
+
+        .cc-footer {
+
+            background: var(--cc-primary);
+
+            color: #CBD5E1;
+
+            padding: 32px 0;
+
+            border-top: 3px solid var(--cc-gold);
+
+        }
+
+        .cc-footer-inner {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: flex-start;
+
+            gap: 25px;
+
+        }
+
+        .cc-footer strong {
+
+            display: block;
+
+            color: #FFFFFF;
+
+            margin-bottom: 8px;
+
+        }
+
+        .cc-footer p {
+
+            margin: 3px 0;
+
+            font-size: 12px;
+
+        }
+
+        .cc-footer-links {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 14px;
+
+            font-size: 12px;
+
+        }
+
+        .cc-footer a:hover {
+
+            color: #FFFFFF;
+
+            text-decoration: underline;
+
+        }
+
+        /* =======================================
+           12. RESPONSIVIDADE
+           ======================================= */
+
+        @media (max-width: 850px) {
+
+            .cc-layout {
+
+                grid-template-columns:
+                    minmax(0, 1fr);
+
+            }
+
+            .cc-footer-inner {
+
+                flex-direction: column;
+
+            }
+
+        }
+
+        @media (max-width: 480px) {
+
+            .cc-container {
+
+                width: calc(100% - 24px);
+
+            }
+
+            .cc-header-inner {
+
+                min-height: 78px;
+
+                gap: 10px;
+
+            }
+
+            .cc-brand-icon {
+
+                width: 34px;
+
+                height: 34px;
+
+            }
+
+            .cc-brand {
+
+                gap: 8px;
+
+            }
+
+            .cc-brand-name {
+
+                font-size: 15px;
+
+                letter-spacing: 0.5px;
+
+            }
+
+            .cc-brand-description {
+
+                font-size: 9px;
+
+            }
+
+            .cc-header-link {
+
+                padding: 8px 10px;
+
+                font-size: 11px;
+
+            }
+
+            .cc-main {
+
+                padding-top: 22px;
+
+            }
+
+            .cc-card {
+
+                padding: 19px;
+
+            }
+
+            .cc-payment-title {
+
+                font-size: 20px;
+
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+
+                scroll-behavior: auto !important;
+
+                animation: none !important;
+
+                transition: none !important;
+
+            }
+
+        }
+
+        /* =======================================
+           13. IMPRESSAO DA CONFIRMACAO
+           ======================================= */
+
+        @media print {
+
+            body {
+
+                color: #000000;
+
+                background: #FFFFFF;
+
+            }
+
+            .cc-header {
+
+                background: #FFFFFF;
+
+                color: #0A2540;
+
+            }
+
+            .cc-header-inner {
+
+                min-height: 65px;
+
+            }
+
+            .cc-brand-description {
+
+                color: #475569;
+
+            }
+
+            .cc-header-link,
+            .cc-breadcrumb,
+            .cc-page-heading,
+            .cc-sidebar,
+            .cc-actions,
+            .cc-update-area,
+            .cc-security,
+            .cc-footer-links,
+            .cc-loading,
+            .cc-alert {
+
+                display: none !important;
+
+            }
+
+            .cc-layout {
+
+                display: block;
+
+            }
+
+            .cc-container {
+
+                width: 100%;
+
+            }
+
+            .cc-main {
+
+                padding: 15px 0;
+
+            }
+
+            .cc-card {
+
+                box-shadow: none;
+
+                border: 1px solid #CCCCCC;
+
+                break-inside: avoid;
+
+            }
+
+            .cc-footer {
+
+                background: #FFFFFF;
+
+                color: #000000;
+
+                border-top: 1px solid #CCCCCC;
+
+                padding: 15px 0;
+
+            }
+
+            .cc-footer strong {
+
+                color: #000000;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ==========================================
+         14. CABECALHO
+         ========================================== -->
+
+    <header class="cc-header">
+
+        <div class="cc-container cc-header-inner">
+
+            <a
+                href="index.html"
+                class="cc-brand"
+                aria-label="Casa Contábil - Página inicial"
+            >
+
+                <svg
+                    class="cc-brand-icon"
+                    viewBox="0 0 48 48"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+
+                    <path d="M5 19 24 5l19 14"/>
+
+                    <path d="M10 17v25h28V17"/>
+
+                    <path d="M16 35v-9"/>
+
+                    <path d="M24 35V21"/>
+
+                    <path d="M32 35V16"/>
+
+                    <path d="M14 39h20"/>
+
+                </svg>
+
+                <div>
+
+                    <span class="cc-brand-name">
+                        CASA CONTÁBIL
+                    </span>
+
+                    <span class="cc-brand-description">
+                        Contabilidade e soluções empresariais
+                    </span>
+
+                </div>
+
+            </a>
+
+            <a
+                class="cc-header-link"
+                href="atendimento.html"
+            >
+                Atendimento
+            </a>
+
+        </div>
+
+    </header>
+
+    <!-- ==========================================
+         15. IDENTIFICACAO DO AMBIENTE
+         ========================================== -->
+
+    <div
+        id="aviso-ambiente"
+        class="cc-environment"
+    >
+        AMBIENTE DE HOMOLOGAÇÃO —
+        PAGAMENTOS REAIS DESATIVADOS
+    </div>
+
+    <!-- ==========================================
+         16. CONTEUDO PRINCIPAL
+         ========================================== -->
+
+    <main
+        id="conteudo-principal"
+        class="cc-main"
+    >
+
+        <div class="cc-container">
+
+            <nav
+                class="cc-breadcrumb"
+                aria-label="Localização na página"
+            >
+
+                <a href="index.html">
+                    Início
+                </a>
+
+                <span aria-hidden="true">/</span>
+
+                <a href="atendimento.html">
+                    Serviços
+                </a>
+
+                <span aria-hidden="true">/</span>
+
+                <span aria-current="page">
+                    Pagamento
+                </span>
+
+            </nav>
+
+            <div class="cc-page-heading">
+
+                <h1>
+                    Acompanhamento do pagamento
+                </h1>
+
+                <p>
+                    Consulte a situação financeira da sua
+                    solicitação de atendimento.
+                </p>
+
+            </div>
+
+            <!-- JAVASCRIPT DESATIVADO -->
+
+            <noscript>
+
+                <div class="cc-alert cc-alert-error">
+
+                    <strong>
+                        JavaScript necessário
+                    </strong>
+
+                    Habilite o JavaScript no seu navegador
+                    para consultar o pagamento ou entre
+                    em contato com a Casa Contábil.
+
+                </div>
+
+            </noscript>
+
+            <!-- MENSAGENS DE ERRO -->
+
+            <div
+                id="mensagem-erro"
+                class="cc-alert cc-alert-error"
+                role="alert"
+                hidden
+            >
+
+                <strong id="erro-titulo">
+                    Consulta indisponível
+                </strong>
+
+                <p id="erro-descricao"></p>
+
+            </div>
+
+            <!-- AVISOS OPERACIONAIS -->
+
+            <div
+                id="mensagem-aviso"
+                class="cc-alert"
+                role="status"
+                hidden
+            >
+
+                <strong id="aviso-titulo">
+                    Atenção
+                </strong>
+
+                <p id="aviso-descricao"></p>
+
+            </div>
+
+            <div class="cc-layout">
+
+                <!-- ==================================
+                     17. CARTAO FINANCEIRO
+                     ================================== -->
+
+                <div class="cc-payment-column">
+
+                    <section
+                        id="pagamento-card"
+                        class="cc-card"
+                        data-status="inicial"
+                        aria-labelledby="status-titulo"
+                        aria-busy="false"
+                    >
+
+                        <div
+                            id="carregamento"
+                            class="cc-loading"
+                            role="status"
+                            hidden
+                        >
+
+                            <span
+                                class="cc-spinner"
+                                aria-hidden="true"
+                            ></span>
+
+                            <span id="carregamento-texto">
+                                Consultando pagamento...
+                            </span>
+
+                        </div>
+
+                        <div class="cc-payment-hero">
+
+                            <div
+                                class="cc-status-icon"
+                                aria-hidden="true"
+                            >
+
+                                <!-- AGUARDANDO -->
+
+                                <svg
+                                    data-icon="aguardando"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    />
+
+                                    <path d="M12 7v5l3 2"/>
+
+                                </svg>
+
+                                <!-- SUCESSO -->
+
+                                <svg
+                                    data-icon="sucesso"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    />
+
+                                    <path d="m8 12 3 3 5-6"/>
+
+                                </svg>
+
+                                <!-- ERRO -->
+
+                                <svg
+                                    data-icon="erro"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+
+                                    <circle
+                                        cx="12"
+                                        cy="12"
+                                        r="9"
+                                    />
+
+                                    <path d="M12 7v6"/>
+
+                                    <path d="M12 16h.01"/>
+
+                                </svg>
+
+                            </div>
+
+                            <div
+                                id="status-pagamento"
+                                role="status"
+                                aria-live="polite"
+                                aria-atomic="true"
+                            >
+
+                                <h2
+                                    id="status-titulo"
+                                    class="cc-payment-title"
+                                >
+                                    Aguardando consulta
+                                </h2>
+
+                                <p
+                                    id="status-mensagem"
+                                    class="cc-payment-description"
+                                >
+                                    A situação do pagamento será
+                                    apresentada após a validação
+                                    segura da sua autorização.
+                                </p>
+
+                                <div class="cc-value-label">
+                                    Valor do pagamento
+                                </div>
+
+                                <strong
+                                    id="pagamento-valor"
+                                    class="cc-value"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <!-- DADOS AUTORIZADOS -->
+
+                        <div
+                            id="dados-pagamento"
+                            class="cc-payment-details"
+                            hidden
+                        >
+
+                            <div class="cc-protocol">
+
+                                <span class="cc-label">
+                                    Protocolo de atendimento
+                                </span>
+
+                                <strong
+                                    id="pagamento-protocolo"
+                                    class="cc-protocol-value"
+                                >
+                                    —
+                                </strong>
+
+                            </div>
+
+                            <dl class="cc-details-grid">
+
+                                <div>
+
+                                    <dt>
+                                        Situação financeira
+                                    </dt>
+
+                                    <dd id="pagamento-status">
+                                        —
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>
+                                        Forma de pagamento
+                                    </dt>
+
+                                    <dd id="pagamento-metodo">
+                                        —
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>
+                                        Data da confirmação
+                                    </dt>
+
+                                    <dd id="pagamento-data">
+                                        —
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>
+                                        Instituição financeira
+                                    </dt>
+
+                                    <dd id="pagamento-provedor">
+                                        Mercado Pago
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>
+                                        Situação do atendimento
+                                    </dt>
+
+                                    <dd id="atendimento-status">
+                                        —
+                                    </dd>
+
+                                </div>
+
+                                <div>
+
+                                    <dt>
+                                        Ambiente
+                                    </dt>
+
+                                    <dd id="pagamento-ambiente">
+                                        Homologação
+                                    </dd>
+
+                                </div>
+
+                            </dl>
+
+                        </div>
+
+                        <!-- ==========================
+                             18. ACOES DO CLIENTE
+                             ========================== -->
+
+                        <div class="cc-actions">
+
+                            <button
+                                id="btn-atualizar"
+                                type="button"
+                                class="cc-button cc-button-primary"
+                                disabled
+                            >
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+
+                                    <path d="M20 7v5h-5"/>
+
+                                    <path d="M4 17v-5h5"/>
+
+                                    <path d="M5.5 9a7 7 0 0 1 12-3L20 12"/>
+
+                                    <path d="M4 12l2.5 6a7 7 0 0 0 12-3"/>
+
+                                </svg>
+
+                                Atualizar situação
+
+                            </button>
+
+                            <button
+                                id="btn-imprimir"
+                                type="button"
+                                class="cc-button cc-button-primary"
+                                hidden
+                                disabled
+                            >
+
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+
+                                    <path d="M6 9V3h12v6"/>
+
+                                    <path d="M6 18H3V9h18v9h-3"/>
+
+                                    <rect
+                                        x="6"
+                                        y="14"
+                                        width="12"
+                                        height="7"
+                                    />
+
+                                </svg>
+
+                                Imprimir confirmação
+
+                            </button>
+
+                            <button
+                                id="btn-copiar-protocolo"
+                                type="button"
+                                class="cc-button cc-button-secondary"
+                                hidden
+                                disabled
+                            >
+                                Copiar protocolo
+                            </button>
+
+                            <button
+                                id="btn-nota-fiscal"
+                                type="button"
+                                class="cc-button cc-button-secondary"
+                                hidden
+                                disabled
+                            >
+                                Solicitar nota fiscal
+                            </button>
+
+                            <a
+                                id="btn-voltar-servicos"
+                                href="atendimento.html"
+                                class="cc-button cc-button-muted"
+                            >
+                                Conhecer outros serviços
+                            </a>
+
+                            <a
+                                id="btn-inicio"
+                                href="index.html"
+                                class="cc-button cc-button-muted"
+                            >
+                                Voltar ao início
+                            </a>
+
+                        </div>
+
+                        <!-- INFORMACOES DE ATUALIZACAO -->
+
+                        <div
+                            id="area-atualizacao"
+                            class="cc-update-area"
+                        >
+
+                            <p id="ultima-atualizacao">
+                                Nenhuma consulta realizada.
+                            </p>
+
+                            <p id="consulta-automatica"></p>
+
+                            <p
+                                id="feedback-acao"
+                                role="status"
+                                aria-live="polite"
+                            ></p>
+
+                        </div>
+
+                        <p
+                            id="aviso-documento"
+                            class="cc-document-note"
+                        >
+                            Esta página apresenta informações
+                            de acompanhamento financeiro.
+                            A confirmação impressa não substitui
+                            a nota fiscal nem o comprovante oficial
+                            da instituição financeira.
+                        </p>
+
+                    </section>
+
+                    <!-- SEGURANCA -->
+
+                    <div class="cc-security">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+
+                            <path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6z"/>
+
+                            <path d="m9 12 2 2 4-4"/>
+
+                        </svg>
+
+                        <p>
+
+                            <strong>
+                                Segurança financeira
+                            </strong>
+
+                            <br>
+
+                            A situação do pagamento depende
+                            da confirmação registrada pelo servidor.
+                            Não envie senhas, códigos bancários
+                            ou credenciais de acesso pelo WhatsApp.
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- ==================================
+                     19. PAINEL LATERAL
+                     ================================== -->
+
+                <aside class="cc-sidebar">
+
+                    <section
+                        class="cc-card"
+                        aria-labelledby="etapas-titulo"
+                    >
+
+                        <h2 id="etapas-titulo">
+                            Próximas etapas
+                        </h2>
+
+                        <ol class="cc-timeline">
+
+                            <li
+                                id="etapa-pagamento"
+                                data-state="aguardando"
+                            >
+
+                                <span
+                                    class="cc-step-number"
+                                    aria-hidden="true"
+                                >
+                                    1
+                                </span>
+
+                                <div class="cc-step-content">
+
+                                    <strong>
+                                        Confirmação financeira
+                                    </strong>
+
+                                    <p id="etapa-pagamento-texto">
+                                        Aguardando validação
+                                        do pagamento.
+                                    </p>
+
+                                </div>
+
+                            </li>
+
+                            <li
+                                id="etapa-analise"
+                                data-state="aguardando"
+                            >
+
+                                <span
+                                    class="cc-step-number"
+                                    aria-hidden="true"
+                                >
+                                    2
+                                </span>
+
+                                <div class="cc-step-content">
+
+                                    <strong>
+                                        Análise da solicitação
+                                    </strong>
+
+                                    <p>
+                                        Avaliação profissional
+                                        do serviço solicitado.
+                                    </p>
+
+                                </div>
+
+                            </li>
+
+                            <li
+                                id="etapa-documentos"
+                                data-state="aguardando"
+                            >
+
+                                <span
+                                    class="cc-step-number"
+                                    aria-hidden="true"
+                                >
+                                    3
+                                </span>
+
+                                <div class="cc-step-content">
+
+                                    <strong>
+                                        Conferência documental
+                                    </strong>
+
+                                    <p>
+                                        Recebimento e análise
+                                        dos documentos necessários.
+                                    </p>
+
+                                </div>
+
+                            </li>
+
+                            <li
+                                id="etapa-execucao"
+                                data-state="aguardando"
+                            >
+
+                                <span
+                                    class="cc-step-number"
+                                    aria-hidden="true"
+                                >
+                                    4
+                                </span>
+
+                                <div class="cc-step-content">
+
+                                    <strong>
+                                        Execução do serviço
+                                    </strong>
+
+                                    <p>
+                                        Após aprovação,
+                                        documentação e formalização
+                                        da contratação, quando exigida.
+                                    </p>
+
+                                </div>
+
+                            </li>
+
+                        </ol>
+
+                    </section>
+
+                    <!-- SUPORTE -->
+
+                    <section
+                        class="cc-card cc-support"
+                        aria-labelledby="suporte-titulo"
+                    >
+
+                        <h2 id="suporte-titulo">
+                            Precisa de ajuda?
+                        </h2>
+
+                        <p>
+
+                            Nossa equipe está disponível
+                            para orientar você sobre
+                            pagamentos, documentos e
+                            contratação dos serviços.
+
+                        </p>
+
+                        <a
+                            id="link-whatsapp"
+                            class="cc-button
+                                   cc-button-whatsapp
+                                   cc-button-full"
+                            href="https://wa.me/5569993842735"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+
+                            Falar pelo WhatsApp
+
+                        </a>
+
+                        <p class="cc-support-phone">
+
+                            (69) 99384-2735
+
+                        </p>
+
+                    </section>
+
+                    <!-- CONDICOES COMERCIAIS -->
+
+                    <section
+                        class="cc-card cc-support"
+                        aria-labelledby="contratacao-titulo"
+                    >
+
+                        <h2 id="contratacao-titulo">
+                            Sobre a contratação
+                        </h2>
+
+                        <p>
+
+                            A confirmação do pagamento não
+                            representa conclusão automática
+                            do serviço contábil. A solicitação
+                            permanece sujeita à análise
+                            profissional e às condições
+                            de contratação.
+
+                        </p>
+
+                        <a
+                            href="termos.html"
+                            class="cc-button
+                                   cc-button-secondary
+                                   cc-button-full"
+                        >
+                            Consultar termos de serviço
+                        </a>
+
+                    </section>
+
+                </aside>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- ==========================================
+         20. RODAPE INSTITUCIONAL
+         ========================================== -->
+
+    <footer class="cc-footer">
+
+        <div class="cc-container cc-footer-inner">
+
+            <div>
+
+                <strong>
+                    Casa Contábil
+                </strong>
+
+                <p>
+                    Responsável técnico: Diogo Reis Silva
+                </p>
+
+                <p>
+                    CRC: RO-011266/O-5
+                </p>
+
+                <p>
+                    Ji-Paraná — Rondônia
+                </p>
+
+                <p>
+                    Atendimento contábil online
+                </p>
+
+            </div>
+
+            <div>
+
+                <nav
+                    class="cc-footer-links"
+                    aria-label="Links institucionais"
+                >
+
+                    <a href="index.html">
+                        Início
+                    </a>
+
+                    <a href="termos.html">
+                        Termos de serviço
+                    </a>
+
+                    <a href="privacidade.html">
+                        Privacidade
+                    </a>
+
+                </nav>
+
+                <p>
+
+                    Instagram:
+
+                    <a
+                        href="https://www.instagram.com/casa.contabil/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        @casa.contabil
+                    </a>
+
+                </p>
+
+                <p>
+
+                    © 2026 Casa Contábil.
+                    Todos os direitos reservados.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>
+
+<!-- ==============================================
+     FIM - PAGAMENTO.HTML
+     CASA CONTABIL
+     VERSAO: 1.0.0
+
+     DEPENDENCIAS:
+     config.js - VERSAO 2.3.0
+     pagamento.js - VERSAO 1.0.0 (PROXIMA ETAPA)
+
+     NENHUM TOKEN OU SEGREDO ADMINISTRATIVO
+     DEVE SER INSERIDO NESTE ARQUIVO.
+
+     A CONFIRMACAO FINANCEIRA DEPENDE
+     EXCLUSIVAMENTE DA RESPOSTA DO SERVIDOR.
+
+     PAGAMENTOS REAIS DESATIVADOS.
+     ============================================== -->
