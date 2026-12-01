@@ -3,88 +3,49 @@
 <html lang="pt-BR">
 
 <head>
-
-    <!-- ==========================================
-         CASA CONTABIL
-         CHECKOUT COMERCIAL
-         ARQUIVO: checkout.html
-         VERSAO: 2.0.0
-         AMBIENTE: HOMOLOGACAO
-         ========================================== -->
+    <!-- CASA CONTÁBIL
+         checkout.html
+         Versão: 2.1.0
+         Ambiente: Homologação -->
 
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive">
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#0A2540">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="robots"
-        content="noindex, nofollow, noarchive"
-    >
-
-    <meta
-        name="referrer"
-        content="no-referrer"
-    >
-
-    <meta
-        name="theme-color"
-        content="#0A2540"
-    >
-
-    <meta
-        name="description"
-        content="Solicite serviços contábeis, consulte honorários e formalize seu atendimento com a Casa Contábil."
-    >
+    <meta name="description"
+          content="Solicite serviços contábeis, consulte honorários e formalize seu atendimento com a Casa Contábil.">
 
     <title>Contratação de serviços | Casa Contábil</title>
 
-    <!-- FOLHAS DE ESTILO -->
-
-    <link rel="stylesheet" href="style.css">
-
-    <link rel="stylesheet" href="comercial.css">
-
     <link rel="stylesheet" href="checkout.css">
 
-    <!-- CONFIGURACOES E JAVASCRIPT -->
-
     <script src="config.js" defer></script>
-
     <script src="checkout.js" defer></script>
-
 </head>
 
-<body class="cc-shop cc-checkout">
+<body class="cc-checkout">
 
-    <!-- ==========================================
-         01. CABECALHO
-         ========================================== -->
+    <!-- 01. CABEÇALHO -->
 
     <header class="cc-header">
-
         <div class="cc-container cc-header-inner">
 
-            <a
-                href="index.html"
-                class="cc-brand"
-                aria-label="Casa Contábil - Página inicial"
-            >
+            <a href="index.html"
+               class="cc-brand"
+               aria-label="Casa Contábil - Página inicial">
 
-                <svg
-                    class="cc-brand-icon"
-                    width="46"
-                    height="46"
-                    viewBox="0 0 48 48"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                >
+                <svg class="cc-brand-icon"
+                     width="46"
+                     height="46"
+                     viewBox="0 0 48 48"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
 
                     <path d="M5 19 24 5l19 14"/>
                     <path d="M10 17v25h28V17"/>
@@ -92,11 +53,9 @@
                     <path d="M24 35V21"/>
                     <path d="M32 35V16"/>
                     <path d="M14 39h20"/>
-
                 </svg>
 
                 <div>
-
                     <strong class="cc-brand-name">
                         CASA CONTÁBIL
                     </strong>
@@ -104,68 +63,39 @@
                     <span class="cc-brand-description">
                         Contabilidade e soluções empresariais
                     </span>
-
                 </div>
 
             </a>
 
             <nav aria-label="Menu principal">
-
-                <a href="index.html">
-                    Início
-                </a>
-
-                <a href="atendimento.html">
-                    Serviços
-                </a>
-
+                <a href="index.html">Início</a>
+                <a href="atendimento.html">Serviços</a>
             </nav>
 
         </div>
-
     </header>
 
-    <!-- ==========================================
-         02. AMBIENTE
-         ========================================== -->
+    <!-- 02. AMBIENTE -->
 
-    <div
-        id="aviso-ambiente"
-        class="cc-environment"
-    >
-
+    <div id="aviso-ambiente" class="cc-environment">
         AMBIENTE DE HOMOLOGAÇÃO —
         PAGAMENTOS REAIS DESATIVADOS
-
     </div>
 
-    <!-- ==========================================
-         03. CONTEUDO PRINCIPAL
-         ========================================== -->
+    <!-- 03. CONTEÚDO PRINCIPAL -->
 
-    <main
-        id="conteudo-principal"
-        class="cc-checkout-main"
-    >
+    <main id="conteudo-principal" class="cc-checkout-main">
 
         <div class="cc-container">
 
-            <nav
-                class="cc-breadcrumb"
-                aria-label="Localização na página"
-            >
+            <nav class="cc-breadcrumb"
+                 aria-label="Localização na página">
 
                 <a href="index.html">Início</a>
-
                 <span aria-hidden="true">/</span>
-
                 <a href="atendimento.html">Serviços</a>
-
                 <span aria-hidden="true">/</span>
-
-                <span aria-current="page">
-                    Contratação
-                </span>
+                <span aria-current="page">Contratação</span>
 
             </nav>
 
@@ -185,72 +115,50 @@
 
             </div>
 
-            <!-- JAVASCRIPT DESATIVADO -->
-
             <noscript>
-
                 <div class="cc-alert cc-alert-error">
-
                     Habilite o JavaScript para utilizar
                     o atendimento online ou fale com
                     a Casa Contábil pelo WhatsApp.
-
                 </div>
-
             </noscript>
 
-            <!-- ==================================
-                 04. INDICADOR DE PROGRESSO
-                 ================================== -->
+            <!-- 04. INDICADOR DE PROGRESSO -->
 
-            <nav
-                class="cc-checkout-progress"
-                aria-label="Etapas da contratação"
-            >
+            <nav class="cc-checkout-progress"
+                 aria-label="Etapas da contratação">
 
                 <ol>
 
-                    <li
-                        id="progresso-cadastro"
+                    <li id="progresso-cadastro"
                         data-state="atual"
-                        aria-current="step"
-                    >
+                        aria-current="step">
 
                         <span class="cc-step-number">1</span>
-
                         <span>Identificação</span>
 
                     </li>
 
-                    <li
-                        id="progresso-revisao"
-                        data-state="aguardando"
-                    >
+                    <li id="progresso-revisao"
+                        data-state="aguardando">
 
                         <span class="cc-step-number">2</span>
-
                         <span>Revisão</span>
 
                     </li>
 
-                    <li
-                        id="progresso-pagamento"
-                        data-state="aguardando"
-                    >
+                    <li id="progresso-pagamento"
+                        data-state="aguardando">
 
                         <span class="cc-step-number">3</span>
-
                         <span>Formalização</span>
 
                     </li>
 
-                    <li
-                        id="progresso-confirmacao"
-                        data-state="aguardando"
-                    >
+                    <li id="progresso-confirmacao"
+                        data-state="aguardando">
 
                         <span class="cc-step-number">4</span>
-
                         <span>Confirmação</span>
 
                     </li>
@@ -259,28 +167,22 @@
 
             </nav>
 
-            <!-- ==================================
-                 05. MENSAGENS DO SISTEMA
-                 ================================== -->
+            <!-- 05. MENSAGENS DO SISTEMA -->
 
-            <div
-                id="checkout-status"
-                class="cc-alert"
-                role="status"
-                aria-live="polite"
-                aria-atomic="true"
-            >
+            <div id="checkout-status"
+                 class="cc-alert"
+                 role="status"
+                 aria-live="polite"
+                 aria-atomic="true">
 
                 Preparando sua solicitação...
 
             </div>
 
-            <div
-                id="checkout-erro"
-                class="cc-alert cc-alert-error"
-                role="alert"
-                hidden
-            >
+            <div id="checkout-erro"
+                 class="cc-alert cc-alert-error"
+                 role="alert"
+                 hidden>
 
                 <strong id="checkout-erro-titulo">
                     Não foi possível continuar
@@ -290,17 +192,13 @@
 
             </div>
 
-            <div
-                id="checkout-carregamento"
-                class="cc-loading"
-                role="status"
-                hidden
-            >
+            <div id="checkout-carregamento"
+                 class="cc-loading"
+                 role="status"
+                 hidden>
 
-                <span
-                    class="cc-spinner"
-                    aria-hidden="true"
-                ></span>
+                <span class="cc-spinner"
+                      aria-hidden="true"></span>
 
                 <span id="checkout-carregamento-texto">
                     Processando solicitação...
@@ -308,33 +206,27 @@
 
             </div>
 
+            <!-- ESTRUTURA PRINCIPAL -->
+
             <div class="cc-checkout-layout">
 
                 <div class="cc-checkout-content">
 
-                    <!-- ==========================
-                         06. CARRINHO VAZIO
-                         ========================== -->
+                    <!-- 06. CARRINHO VAZIO -->
 
-                    <section
-                        id="etapa-carrinho-vazio"
-                        class="cc-card"
-                        hidden
-                    >
+                    <section id="etapa-carrinho-vazio"
+                             class="cc-card"
+                             hidden>
 
                         <h2>Nenhum serviço selecionado</h2>
 
                         <p>
-
                             Escolha os serviços que deseja
                             contratar antes de continuar.
-
                         </p>
 
-                        <a
-                            href="atendimento.html"
-                            class="cc-button cc-button-primary"
-                        >
+                        <a href="atendimento.html"
+                           class="cc-button cc-button-primary">
 
                             Escolher serviços
 
@@ -342,16 +234,12 @@
 
                     </section>
 
-                    <!-- ==========================
-                         07. CADASTRO DO CLIENTE
-                         ========================== -->
+                    <!-- 07. ETAPA DE CADASTRO -->
 
-                    <section
-                        id="etapa-cadastro"
-                        class="cc-card"
-                        aria-labelledby="cadastro-titulo"
-                        hidden
-                    >
+                    <section id="etapa-cadastro"
+                             class="cc-card"
+                             aria-labelledby="cadastro-titulo"
+                             hidden>
 
                         <div class="cc-section-heading">
 
@@ -370,27 +258,21 @@
 
                         </div>
 
-                        <form
-                            id="form-checkout"
-                            method="post"
-                            autocomplete="on"
-                        >
+                        <form id="form-checkout"
+                              method="post"
+                              autocomplete="on">
 
                             <!-- PERFIL DO CLIENTE -->
 
                             <div class="cc-form-group">
 
                                 <label for="perfil">
-
                                     Perfil do cliente *
-
                                 </label>
 
-                                <select
-                                    id="perfil"
-                                    name="perfil"
-                                    required
-                                >
+                                <select id="perfil"
+                                        name="perfil"
+                                        required>
 
                                     <option value="">
                                         Selecione seu perfil
@@ -423,81 +305,65 @@
                                 <div class="cc-form-group cc-span-2">
 
                                     <label for="nome">
-
                                         Nome completo *
-
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        id="nome"
-                                        name="nome"
-                                        autocomplete="name"
-                                        minlength="3"
-                                        maxlength="120"
-                                        placeholder="Seu nome completo"
-                                        required
-                                    >
+                                    <input type="text"
+                                           id="nome"
+                                           name="nome"
+                                           autocomplete="name"
+                                           minlength="3"
+                                           maxlength="120"
+                                           placeholder="Seu nome completo"
+                                           required>
 
                                 </div>
 
                                 <div class="cc-form-group">
 
                                     <label for="email">
-
                                         E-mail *
-
                                     </label>
 
-                                    <input
-                                        type="email"
-                                        id="email"
-                                        name="email"
-                                        autocomplete="email"
-                                        maxlength="150"
-                                        placeholder="seuemail@exemplo.com"
-                                        required
-                                    >
+                                    <input type="email"
+                                           id="email"
+                                           name="email"
+                                           autocomplete="email"
+                                           maxlength="150"
+                                           placeholder="seuemail@exemplo.com"
+                                           required>
 
                                 </div>
 
                                 <div class="cc-form-group">
 
                                     <label for="whatsapp">
-
                                         WhatsApp *
-
                                     </label>
 
-                                    <input
-                                        type="tel"
-                                        id="whatsapp"
-                                        name="whatsapp"
-                                        autocomplete="tel"
-                                        inputmode="tel"
-                                        maxlength="25"
-                                        placeholder="(00) 00000-0000"
-                                        required
-                                    >
+                                    <input type="tel"
+                                           id="whatsapp"
+                                           name="whatsapp"
+                                           autocomplete="tel"
+                                           inputmode="tel"
+                                           maxlength="25"
+                                           placeholder="(00) 00000-0000"
+                                           required>
 
                                 </div>
 
                                 <div class="cc-form-group cc-span-2">
 
                                     <label for="cidade_uf">
-
                                         Cidade e estado *
-
                                     </label>
 
-                                    <input
-                                        type="text"
-                                        id="cidade_uf"
-                                        name="cidade_uf"
-                                        maxlength="100"
-                                        placeholder="Ex.: Ji-Paraná/RO"
-                                        required
-                                    >
+                                    <input type="text"
+                                           id="cidade_uf"
+                                           name="cidade_uf"
+                                           maxlength="100"
+                                           placeholder="Ex.: Ji-Paraná/RO"
+                                           required>
 
                                 </div>
 
@@ -505,12 +371,10 @@
 
                             <!-- DADOS EMPRESARIAIS -->
 
-                            <fieldset
-                                id="dados-empresa"
-                                class="cc-fieldset"
-                                hidden
-                                disabled
-                            >
+                            <fieldset id="dados-empresa"
+                                      class="cc-fieldset"
+                                      hidden
+                                      disabled>
 
                                 <legend>
                                     Dados empresariais
@@ -521,48 +385,38 @@
                                     <div class="cc-form-group cc-span-2">
 
                                         <label for="razao_social">
-
                                             Razão social
-
                                         </label>
 
-                                        <input
-                                            type="text"
-                                            id="razao_social"
-                                            name="razao_social"
-                                            autocomplete="organization"
-                                            maxlength="150"
-                                            placeholder="Nome empresarial"
-                                        >
+                                        <input type="text"
+                                               id="razao_social"
+                                               name="razao_social"
+                                               autocomplete="organization"
+                                               maxlength="150"
+                                               placeholder="Nome empresarial">
 
                                     </div>
 
                                     <div class="cc-form-group cc-span-2">
 
                                         <label for="cnpj">
-
                                             CNPJ, se existente
-
                                         </label>
 
-                                        <input
-                                            type="text"
-                                            id="cnpj"
-                                            name="cnpj"
-                                            maxlength="18"
-                                            autocomplete="off"
-                                            spellcheck="false"
-                                            autocapitalize="characters"
-                                            placeholder="00.000.000/0000-00"
-                                            aria-describedby="cnpj-ajuda"
-                                        >
+                                        <input type="text"
+                                               id="cnpj"
+                                               name="cnpj"
+                                               maxlength="18"
+                                               autocomplete="off"
+                                               spellcheck="false"
+                                               autocapitalize="characters"
+                                               placeholder="00.000.000/0000-00"
+                                               aria-describedby="cnpj-ajuda">
 
                                         <small id="cnpj-ajuda">
-
                                             Caso ainda não possua
                                             CNPJ, deixe este campo
                                             em branco.
-
                                         </small>
 
                                     </div>
@@ -571,31 +425,25 @@
 
                             </fieldset>
 
-                            <!-- OBSERVACOES -->
+                            <!-- INFORMAÇÕES ADICIONAIS -->
 
                             <div class="cc-form-group">
 
                                 <label for="observacoes">
-
                                     Informações adicionais
-
                                 </label>
 
-                                <textarea
-                                    id="observacoes"
-                                    name="observacoes"
-                                    rows="4"
-                                    maxlength="1000"
-                                    placeholder="Descreva brevemente sua necessidade."
-                                    aria-describedby="observacoes-ajuda"
-                                ></textarea>
+                                <textarea id="observacoes"
+                                          name="observacoes"
+                                          rows="4"
+                                          maxlength="1000"
+                                          placeholder="Descreva brevemente sua necessidade."
+                                          aria-describedby="observacoes-ajuda"></textarea>
 
                                 <small id="observacoes-ajuda">
-
                                     Não informe senhas, dados
                                     bancários, certificados digitais
                                     ou outras credenciais de acesso.
-
                                 </small>
 
                             </div>
@@ -605,22 +453,17 @@
                             <div class="cc-privacy-note">
 
                                 <p>
-
                                     Seus dados serão utilizados
                                     para identificar e atender
-                                    sua solicitação, conforme
-                                    nossa
+                                    sua solicitação, conforme nossa
 
-                                    <a
-                                        href="privacidade.html"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
+                                    <a href="privacidade.html"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
 
                                         Política de Privacidade.
 
                                     </a>
-
                                 </p>
 
                                 <small>
@@ -629,23 +472,21 @@
 
                             </div>
 
+                            <!-- AÇÕES DO CADASTRO -->
+
                             <div class="cc-form-actions">
 
-                                <a
-                                    href="atendimento.html"
-                                    class="cc-button cc-button-secondary"
-                                >
+                                <a href="atendimento.html"
+                                   class="cc-button cc-button-secondary">
 
                                     Voltar aos serviços
 
                                 </a>
 
-                                <button
-                                    id="btn-revisar"
-                                    type="submit"
-                                    class="cc-button cc-button-primary"
-                                    disabled
-                                >
+                                <button id="btn-revisar"
+                                        type="submit"
+                                        class="cc-button cc-button-primary"
+                                        disabled>
 
                                     Revisar solicitação
 
@@ -657,16 +498,12 @@
 
                     </section>
 
-                    <!-- ==========================
-                         08. REVISAO
-                         ========================== -->
+                    <!-- 08. ETAPA DE REVISÃO -->
 
-                    <section
-                        id="etapa-revisao"
-                        class="cc-card"
-                        aria-labelledby="revisao-titulo"
-                        hidden
-                    >
+                    <section id="etapa-revisao"
+                             class="cc-card"
+                             aria-labelledby="revisao-titulo"
+                             hidden>
 
                         <div class="cc-section-heading">
 
@@ -675,62 +512,66 @@
                             </span>
 
                             <h2 id="revisao-titulo">
-
-                                Revise sua solicitação
-
+                                Revisão da solicitação
                             </h2>
 
                             <p>
-
-                                Confira seus dados, os serviços
-                                escolhidos e as condições
-                                comerciais antes de continuar.
-
+                                Confira seus dados, serviços
+                                e condições comerciais antes
+                                de continuar.
                             </p>
 
                         </div>
 
-                        <section class="cc-review-section">
+                        <!-- RESUMO DO CLIENTE -->
+
+                        <div class="cc-review-section">
 
                             <h3>Dados do cliente</h3>
 
                             <div id="resumo-cliente"></div>
 
-                        </section>
+                        </div>
 
-                        <section class="cc-review-section">
+                        <!-- RESUMO DOS SERVIÇOS -->
+
+                        <div class="cc-review-section">
 
                             <h3>Serviços selecionados</h3>
 
                             <div id="resumo-servicos"></div>
 
-                        </section>
+                        </div>
 
-                        <section class="cc-review-section">
+                        <!-- RESUMO FINANCEIRO -->
+
+                        <div class="cc-review-section">
 
                             <h3>Resumo financeiro</h3>
 
                             <div id="resumo-financeiro"></div>
 
-                        </section>
+                        </div>
 
-                        <section class="cc-review-section">
+                        <!-- DOCUMENTAÇÃO -->
+
+                        <div class="cc-review-section">
 
                             <h3>Documentação necessária</h3>
 
                             <div id="resumo-documentos">
 
                                 <p>
-
-                                    Os documentos serão
-                                    confirmados após a análise
+                                    A documentação definitiva
+                                    será confirmada após a análise
                                     profissional da solicitação.
-
                                 </p>
 
                             </div>
 
-                        </section>
+                        </div>
+
+                        <!-- CONDIÇÕES COMERCIAIS -->
 
                         <div class="cc-commercial-notice">
 
@@ -739,35 +580,29 @@
                             <ul>
 
                                 <li>
-
                                     Os valores apresentados
-                                    estão sujeitos à validação
-                                    das regras comerciais.
-
+                                    são referências comerciais
+                                    e serão validados pelo servidor.
                                 </li>
 
                                 <li>
-
-                                    Serviços sob orçamento
-                                    dependem de análise prévia.
-
+                                    Serviços sujeitos à análise
+                                    poderão exigir orçamento
+                                    complementar.
                                 </li>
 
                                 <li>
-
-                                    Honorários mensais
-                                    não representam cobrança
+                                    Honorários mensais representam
+                                    estimativas e não serão somados
+                                    automaticamente à cobrança
                                     imediata.
-
                                 </li>
 
                                 <li>
-
                                     O início da execução
                                     depende da aprovação,
                                     documentação e formalização
                                     aplicável.
-
                                 </li>
 
                             </ul>
@@ -778,27 +613,21 @@
 
                         <div class="cc-terms">
 
-                            <label
-                                class="cc-checkbox-label"
-                                for="aceite-termos"
-                            >
+                            <label class="cc-checkbox-label"
+                                   for="aceite-termos">
 
-                                <input
-                                    type="checkbox"
-                                    id="aceite-termos"
-                                    name="aceite-termos"
-                                    required
-                                >
+                                <input type="checkbox"
+                                       id="aceite-termos"
+                                       name="aceite-termos"
+                                       required>
 
                                 <span>
 
                                     Li e concordo com os
 
-                                    <a
-                                        href="termos.html"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
+                                    <a href="termos.html"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
 
                                         Termos de Serviço
 
@@ -806,11 +635,9 @@
 
                                     e declaro estar ciente da
 
-                                    <a
-                                        href="privacidade.html"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
+                                    <a href="privacidade.html"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
 
                                         Política de Privacidade.
 
@@ -822,24 +649,22 @@
 
                         </div>
 
+                        <!-- AÇÕES DA REVISÃO -->
+
                         <div class="cc-form-actions">
 
-                            <button
-                                id="btn-voltar-cadastro"
-                                type="button"
-                                class="cc-button cc-button-secondary"
-                            >
+                            <button id="btn-voltar-cadastro"
+                                    type="button"
+                                    class="cc-button cc-button-secondary">
 
                                 Corrigir meus dados
 
                             </button>
 
-                            <button
-                                id="btn-pagamento"
-                                type="button"
-                                class="cc-button cc-button-primary"
-                                disabled
-                            >
+                            <button id="btn-pagamento"
+                                    type="button"
+                                    class="cc-button cc-button-primary"
+                                    disabled>
 
                                 Continuar
 
@@ -849,16 +674,12 @@
 
                     </section>
 
-                    <!-- ==========================
-                         09. FORMALIZACAO
-                         ========================== -->
+                    <!-- 09. ETAPA DE FORMALIZAÇÃO -->
 
-                    <section
-                        id="etapa-pagamento"
-                        class="cc-card"
-                        aria-labelledby="pagamento-titulo"
-                        hidden
-                    >
+                    <section id="etapa-pagamento"
+                             class="cc-card"
+                             aria-labelledby="pagamento-titulo"
+                             hidden>
 
                         <div class="cc-section-heading">
 
@@ -867,19 +688,17 @@
                             </span>
 
                             <h2 id="pagamento-titulo">
-
                                 Formalização da solicitação
-
                             </h2>
 
                             <p>
-
                                 Confira as condições finais
                                 para registrar seu atendimento.
-
                             </p>
 
                         </div>
+
+                        <!-- VALOR AUTORIZADO -->
 
                         <div class="cc-payment-summary">
 
@@ -892,45 +711,39 @@
                             </strong>
 
                             <small>
-
                                 O valor será confirmado
                                 pelo servidor.
-
                             </small>
 
                         </div>
 
-                        <div
-                            id="mensagem-pagamento"
-                            class="cc-alert"
-                            role="status"
-                        >
+                        <div id="mensagem-pagamento"
+                             class="cc-alert"
+                             role="status">
 
                             Pagamentos reais desativados
                             durante a homologação.
 
                         </div>
 
-                        <!-- METODOS DE PAGAMENTO -->
+                        <!-- FORMAS DE PAGAMENTO -->
 
-                        <fieldset
-                            id="metodos-pagamento"
-                            class="cc-payment-methods"
-                            disabled
-                            hidden
-                        >
+                        <fieldset id="metodos-pagamento"
+                                  class="cc-payment-methods"
+                                  disabled
+                                  hidden>
 
                             <legend>
                                 Preferência de pagamento
                             </legend>
 
+                            <!-- PIX -->
+
                             <label class="cc-payment-option">
 
-                                <input
-                                    type="radio"
-                                    name="metodo"
-                                    value="pix"
-                                >
+                                <input type="radio"
+                                       name="metodo"
+                                       value="pix">
 
                                 <span>
 
@@ -945,13 +758,13 @@
 
                             </label>
 
+                            <!-- CARTÃO -->
+
                             <label class="cc-payment-option">
 
-                                <input
-                                    type="radio"
-                                    name="metodo"
-                                    value="cartao"
-                                >
+                                <input type="radio"
+                                       name="metodo"
+                                       value="cartao">
 
                                 <span>
 
@@ -966,13 +779,13 @@
 
                             </label>
 
+                            <!-- BOLETO -->
+
                             <label class="cc-payment-option">
 
-                                <input
-                                    type="radio"
-                                    name="metodo"
-                                    value="boleto"
-                                >
+                                <input type="radio"
+                                       name="metodo"
+                                       value="boleto">
 
                                 <span>
 
@@ -989,29 +802,27 @@
 
                         </fieldset>
 
-                        <!-- AVISO DE ANALISE -->
+                        <!-- ANÁLISE PRÉVIA -->
 
-                        <div
-                            id="aviso-analise-previa"
-                            class="cc-commercial-notice"
-                            hidden
-                        >
+                        <div id="aviso-analise-previa"
+                             class="cc-commercial-notice"
+                             hidden>
 
                             <h3>
                                 Solicitação sujeita à análise
                             </h3>
 
                             <p>
-
                                 Os serviços que exigem
                                 orçamento ou avaliação
                                 profissional serão analisados
                                 pela Casa Contábil antes
                                 da contratação definitiva.
-
                             </p>
 
                         </div>
+
+                        <!-- SEGURANÇA FINANCEIRA -->
 
                         <div class="cc-security-note">
 
@@ -1020,37 +831,33 @@
                             </strong>
 
                             <p>
-
                                 Quando autorizado, o pagamento
                                 será realizado no ambiente
                                 do Mercado Pago. A Casa Contábil
                                 não solicitará os dados do
                                 seu cartão nesta página.
-
                             </p>
 
                         </div>
 
+                        <!-- AÇÕES DA FORMALIZAÇÃO -->
+
                         <div class="cc-form-actions">
 
-                            <button
-                                id="btn-voltar-revisao"
-                                type="button"
-                                class="cc-button cc-button-secondary"
-                            >
+                            <button id="btn-voltar-revisao"
+                                    type="button"
+                                    class="cc-button cc-button-secondary">
 
                                 Voltar à revisão
 
                             </button>
 
-                            <button
-                                id="btn-confirmar"
-                                type="button"
-                                class="cc-button cc-button-primary"
-                                disabled
-                            >
+                            <button id="btn-confirmar"
+                                    type="button"
+                                    class="cc-button cc-button-primary"
+                                    disabled>
 
-                                Registrar solicitação
+                                Registro online indisponível
 
                             </button>
 
@@ -1058,58 +865,43 @@
 
                     </section>
 
-                    <!-- ==========================
-                         10. CONFIRMACAO DO PEDIDO
-                         ========================== -->
+                    <!-- 10. ETAPA DE CONFIRMAÇÃO -->
 
-                    <section
-                        id="etapa-confirmacao"
-                        class="cc-card"
-                        aria-labelledby="confirmacao-titulo"
-                        hidden
-                    >
+                    <section id="etapa-confirmacao"
+                             class="cc-card"
+                             aria-labelledby="confirmacao-titulo"
+                             hidden>
 
                         <div class="cc-confirmation-icon">
 
-                            <svg
-                                width="64"
-                                height="64"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.8"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                aria-hidden="true"
-                            >
+                            <svg width="64"
+                                 height="64"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round"
+                                 aria-hidden="true">
 
                                 <circle cx="12" cy="12" r="9"/>
-
                                 <path d="m8 12 3 3 5-6"/>
 
                             </svg>
 
                         </div>
 
-                        <div
-                            role="status"
-                            aria-live="polite"
-                        >
+                        <h2 id="confirmacao-titulo">
+                            Confirmação da solicitação
+                        </h2>
 
-                            <h2 id="confirmacao-titulo">
+                        <p id="confirmacao-mensagem">
+                            As informações da sua solicitação
+                            serão apresentadas após a confirmação
+                            do registro pelo servidor.
+                        </p>
 
-                                Confirmação da solicitação
-
-                            </h2>
-
-                            <p id="confirmacao-mensagem">
-
-                                Aguardando confirmação
-                                do servidor.
-
-                            </p>
-
-                        </div>
+                        <!-- PROTOCOLO -->
 
                         <div class="cc-protocol-box">
 
@@ -1123,12 +915,14 @@
 
                         </div>
 
+                        <!-- SITUAÇÃO DA SOLICITAÇÃO -->
+
                         <dl class="cc-confirmation-details">
 
                             <div>
 
                                 <dt>
-                                    Situação da solicitação
+                                    Situação do atendimento
                                 </dt>
 
                                 <dd id="confirmacao-status">
@@ -1151,6 +945,8 @@
 
                         </dl>
 
+                        <!-- PRÓXIMAS ETAPAS -->
+
                         <div class="cc-commercial-notice">
 
                             <h3>Próximas etapas</h3>
@@ -1158,89 +954,78 @@
                             <ol>
 
                                 <li>
-
-                                    Análise da solicitação
-                                    pela Casa Contábil.
-
+                                    Análise profissional
+                                    da solicitação.
                                 </li>
 
                                 <li>
-
-                                    Orientação sobre documentos
-                                    e informações necessárias.
-
+                                    Conferência das informações
+                                    e dos documentos necessários.
                                 </li>
 
                                 <li>
+                                    Orientação sobre eventuais
+                                    complementações necessárias.
+                                </li>
 
+                                <li>
                                     Formalização das condições
                                     de contratação.
-
                                 </li>
 
                                 <li>
-
                                     Execução após aprovação
                                     e cumprimento dos requisitos.
-
                                 </li>
 
                             </ol>
 
                         </div>
 
+                        <!-- AÇÕES DA CONFIRMAÇÃO -->
+
                         <div class="cc-confirmation-actions">
 
-                            <button
-                                id="btn-copiar-protocolo"
-                                type="button"
-                                class="cc-button cc-button-secondary"
-                                disabled
-                            >
+                            <button id="btn-copiar-protocolo"
+                                    type="button"
+                                    class="cc-button cc-button-secondary"
+                                    disabled>
 
                                 Copiar protocolo
 
                             </button>
 
-                            <button
-                                id="btn-ir-pagamento"
-                                type="button"
-                                class="cc-button cc-button-primary"
-                                hidden
-                                disabled
-                            >
+                            <button id="btn-ir-pagamento"
+                                    type="button"
+                                    class="cc-button cc-button-primary"
+                                    hidden
+                                    disabled>
 
                                 Prosseguir para pagamento
 
                             </button>
 
-                            <a
-                                id="btn-acompanhar-pagamento"
-                                href="pagamento.html"
-                                class="cc-button cc-button-secondary"
-                                hidden
-                            >
+                            <a id="btn-acompanhar-pagamento"
+                               href="pagamento.html"
+                               class="cc-button cc-button-secondary"
+                               hidden>
 
                                 Acompanhar pagamento
 
                             </a>
 
-                            <a
-                                id="link-whatsapp-confirmacao"
-                                href="https://wa.me/5569993842735"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="cc-button cc-button-whatsapp"
-                            >
+                            <a id="link-whatsapp-confirmacao"
+                               href="https://wa.me/5569993842735"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="cc-button cc-button-whatsapp">
 
                                 Falar com a Casa Contábil
 
                             </a>
 
-                            <a
-                                href="index.html"
-                                class="cc-button cc-button-secondary"
-                            >
+                            <a href="index.html"
+                               class="cc-button cc-button-secondary">
 
                                 Voltar ao início
 
@@ -1248,54 +1033,44 @@
 
                         </div>
 
-                        <p
-                            id="confirmacao-feedback"
-                            role="status"
-                            aria-live="polite"
-                        ></p>
+                        <p id="confirmacao-feedback"
+                           role="status"
+                           aria-live="polite"></p>
 
                     </section>
 
                 </div>
 
-                <!-- ==============================
-                     11. PAINEL LATERAL
-                     ============================== -->
+                <!-- 11. PAINEL LATERAL -->
 
                 <aside class="cc-checkout-sidebar">
 
-                    <section
-                        class="cc-card"
-                        aria-labelledby="pedido-titulo"
-                    >
+                    <!-- RESUMO DO PEDIDO -->
+
+                    <section class="cc-card"
+                             aria-labelledby="pedido-titulo">
 
                         <h2 id="pedido-titulo">
-
                             Resumo do pedido
-
                         </h2>
 
-                        <div
-                            id="checkout-itens"
-                            class="cc-order-items"
-                        >
+                        <div id="checkout-itens"
+                             class="cc-order-items">
 
                             <p>
-
                                 Carregando serviços
                                 selecionados...
-
                             </p>
 
                         </div>
+
+                        <!-- TOTAIS FINANCEIROS -->
 
                         <dl class="cc-order-totals">
 
                             <div>
 
-                                <dt>
-                                    Serviços avulsos
-                                </dt>
+                                <dt>Serviços avulsos</dt>
 
                                 <dd id="total-avulso">
                                     —
@@ -1329,9 +1104,7 @@
 
                             <div>
 
-                                <dt>
-                                    Estimativa mensal
-                                </dt>
+                                <dt>Estimativa mensal</dt>
 
                                 <dd id="total-mensal">
                                     —
@@ -1362,10 +1135,8 @@
 
                         </p>
 
-                        <a
-                            href="atendimento.html"
-                            class="cc-button cc-button-secondary"
-                        >
+                        <a href="atendimento.html"
+                           class="cc-button cc-button-secondary">
 
                             Editar serviços
 
@@ -1373,7 +1144,7 @@
 
                     </section>
 
-                    <!-- SEGURANCA -->
+                    <!-- CONTRATAÇÃO SEGURA -->
 
                     <section class="cc-card cc-security-card">
 
@@ -1408,29 +1179,23 @@
                         <h2>Precisa de ajuda?</h2>
 
                         <p>
-
                             Fale diretamente com a Casa
                             Contábil para esclarecer dúvidas
                             sobre serviços e honorários.
-
                         </p>
 
-                        <a
-                            id="link-whatsapp"
-                            href="https://wa.me/5569993842735"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="cc-button cc-button-whatsapp"
-                        >
+                        <a id="link-whatsapp"
+                           href="https://wa.me/5569993842735"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="cc-button cc-button-whatsapp">
 
                             Atendimento pelo WhatsApp
 
                         </a>
 
                         <p class="cc-support-phone">
-
                             (69) 99384-2735
-
                         </p>
 
                     </section>
@@ -1443,9 +1208,7 @@
 
     </main>
 
-    <!-- ==========================================
-         12. RODAPE INSTITUCIONAL
-         ========================================== -->
+    <!-- 12. RODAPÉ INSTITUCIONAL -->
 
     <footer class="cc-footer">
 
@@ -1475,10 +1238,8 @@
 
             <div>
 
-                <nav
-                    class="cc-footer-links"
-                    aria-label="Links institucionais"
-                >
+                <nav class="cc-footer-links"
+                     aria-label="Links institucionais">
 
                     <a href="index.html">
                         Início
@@ -1498,11 +1259,9 @@
 
                     Instagram:
 
-                    <a
-                        href="https://www.instagram.com/casa.contabil/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
+                    <a href="https://www.instagram.com/casa.contabil/"
+                       target="_blank"
+                       rel="noopener noreferrer">
 
                         @casa.contabil
 
@@ -1511,10 +1270,8 @@
                 </p>
 
                 <p>
-
                     © 2026 Casa Contábil.
                     Todos os direitos reservados.
-
                 </p>
 
             </div>
@@ -1530,23 +1287,21 @@
 <!-- ==============================================
      FIM - CHECKOUT.HTML
 
-     CASA CONTABIL
-     VERSAO: 2.0.0
+     CASA CONTÁBIL
+     VERSÃO: 2.1.0
 
-     DEPENDENCIAS:
+     DEPENDÊNCIAS:
 
-     style.css
-     comercial.css
      checkout.css
      config.js
      checkout.js
 
-     REGRAS:
+     REGRAS DE SEGURANÇA:
 
      - SEM CREDENCIAIS ADMINISTRATIVAS
-     - SEM DADOS BANCARIOS
-     - SEM PRECOS FINANCEIROS FIXADOS NO HTML
-     - SEM CONFIRMACAO FINANCEIRA LOCAL
+     - SEM DADOS BANCÁRIOS
+     - SEM PREÇOS FINANCEIROS FIXADOS NO HTML
+     - SEM CONFIRMAÇÃO FINANCEIRA LOCAL
      - SEM PAGAMENTOS REAIS DURANTE OS TESTES
 
      ============================================== -->
