@@ -4,9 +4,9 @@
 
 <head>
     <!-- CASA CONTÁBIL
-         checkout.html
-         Versão: 2.1.0
-         Ambiente: Homologação -->
+     checkout.html
+     Versão: 3.0.0
+     Ambiente: Homologação -->
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -839,6 +839,41 @@
                             </p>
 
                         </div>
+                        <!-- VERIFICACAO DE SEGURANCA CLOUDFLARE -->
+
+<div id="area-turnstile"
+     class="cc-turnstile"
+     aria-labelledby="turnstile-titulo">
+
+    <h3 id="turnstile-titulo">
+        Verificação de segurança
+    </h3>
+
+    <p>
+        Conclua a verificação abaixo para
+        registrar sua solicitação com segurança.
+    </p>
+
+    <div id="turnstile-widget"></div>
+
+    <p id="turnstile-status"
+       role="status"
+       aria-live="polite">
+
+        Aguardando verificação de segurança.
+
+    </p>
+
+    <button id="btn-renovar-captcha"
+            type="button"
+            class="cc-button cc-button-secondary"
+            hidden>
+
+        Renovar verificação
+
+    </button>
+
+</div>
 
                         <!-- AÇÕES DA FORMALIZAÇÃO -->
 
@@ -852,14 +887,14 @@
 
                             </button>
 
-                            <button id="btn-confirmar"
-                                    type="button"
-                                    class="cc-button cc-button-primary"
-                                    disabled>
+                        <button id="btn-confirmar"
+                        type="button"
+                        class="cc-button cc-button-primary"
+                        disabled>
 
-                                Registro online indisponível
+                        Registrar solicitação
 
-                            </button>
+                        </button>
 
                         </div>
 
