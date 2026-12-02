@@ -1,1 +1,299 @@
 
+/* =========================================
+   CASA CONTABIL
+   LOGIN ADMINISTRATIVO - V1.0.0
+   ========================================= */
+
+:root {
+    --azul: #0A2540;
+    --azul-hover: #153B60;
+    --dourado: #B8935B;
+    --branco: #FFFFFF;
+    --texto: #1E293B;
+    --cinza: #64748B;
+    --borda: #CBD5E1;
+    --erro: #991B1B;
+    --sucesso: #166534;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 32px 20px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-family: "Inter", Arial, sans-serif;
+
+    color: var(--texto);
+
+    background:
+        radial-gradient(
+            ellipse at top,
+            #193B59,
+            var(--azul) 65%
+        );
+}
+
+.login-container {
+    width: 100%;
+    max-width: 440px;
+}
+
+.identidade {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.marca {
+    color: var(--dourado);
+    margin-bottom: 12px;
+}
+
+.identidade h1 {
+    margin: 0 0 8px;
+
+    color: var(--branco);
+
+    font-family: "Montserrat", sans-serif;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.slogan {
+    margin: 0;
+    color: var(--dourado);
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.login-card {
+    padding: 32px;
+
+    background: var(--branco);
+    border-radius: 16px;
+
+    box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.18);
+
+    border-top: 4px solid var(--dourado);
+}
+
+.login-card h2 {
+    margin: 0 0 12px;
+
+    color: var(--azul);
+    font-family: "Montserrat", sans-serif;
+    font-size: 22px;
+}
+
+.descricao {
+    margin: 0 0 28px;
+    color: var(--cinza);
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+.campo {
+    margin-bottom: 20px;
+}
+
+.campo label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.campo input {
+    width: 100%;
+    min-height: 50px;
+
+    padding: 12px 14px;
+
+    font: inherit;
+    font-size: 16px;
+
+    background: #F8FAFC;
+    color: var(--texto);
+
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s;
+}
+
+.campo input:focus {
+    outline: none;
+    border-color: var(--dourado);
+
+    box-shadow:
+        0 0 0 3px rgba(184, 147, 91, 0.2);
+}
+
+.campo-senha {
+    position: relative;
+}
+
+.campo-senha input {
+    padding-right: 85px;
+}
+
+.alternar-senha {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+
+    border: none;
+    background: transparent;
+
+    padding: 8px;
+
+    color: var(--azul);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.botao-entrar {
+    width: 100%;
+    min-height: 50px;
+
+    padding: 14px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: var(--azul);
+    color: var(--branco);
+
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.botao-entrar:hover:not(:disabled) {
+    background: var(--azul-hover);
+}
+
+.botao-entrar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--dourado);
+    outline-offset: 3px;
+}
+
+.mensagem {
+    padding: 12px;
+    margin-bottom: 18px;
+
+    font-size: 13px;
+    line-height: 1.6;
+    border-radius: 8px;
+
+    background: #EFF6FF;
+    color: var(--azul);
+}
+
+.mensagem.erro {
+    color: var(--erro);
+    background: #FEF2F2;
+    border: 1px solid #FECACA;
+}
+
+.mensagem.sucesso {
+    color: var(--sucesso);
+    background: #F0FDF4;
+    border: 1px solid #BBF7D0;
+}
+
+.seguranca {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 25px;
+    color: var(--cinza);
+    font-size: 12px;
+}
+
+footer {
+    margin-top: 26px;
+    text-align: center;
+    font-size: 12px;
+    color: #CBD5E1;
+}
+
+.ambiente {
+    display: inline-block;
+    padding: 7px 11px;
+
+    border: 1px solid var(--dourado);
+    border-radius: 6px;
+
+    color: var(--dourado);
+    letter-spacing: 1px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+footer a {
+    display: inline-block;
+    color: #E2E8F0;
+    padding: 8px;
+    text-decoration: none;
+}
+
+footer a:hover {
+    color: var(--dourado);
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 24px 16px;
+    }
+
+    .login-card {
+        padding: 25px 20px;
+    }
+
+    .identidade h1 {
+        font-size: 24px;
+    }
+
+    .login-card h2 {
+        font-size: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
