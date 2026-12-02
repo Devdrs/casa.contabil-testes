@@ -29,7 +29,7 @@ const CONFIG = Object.freeze({
         "sb_publishable_XDw3LhtIM9X8N9sRiDsoEA_mSwv0nzm",
 
     adminApi:
-        "https://fxpvnvhwmlmazxqbcgyj.supabase.co/functions/v1/admin-api",
+    "https://fxpvnvhwmlmazxqbcgyj.supabase.co/functions/v1/bright-function",
 
     sessao:
         "cc_admin_sessao_teste_v1",
