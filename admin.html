@@ -1,1 +1,549 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots"
+          content="noindex, nofollow">
+
+    <meta name="referrer"
+          content="no-referrer">
+
+    <title>Painel Administrativo | Casa Contábil</title>
+
+    <link rel="stylesheet" href="admin.css">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+    <!-- VALIDACAO INICIAL -->
+
+    <section id="tela-validacao" class="tela-validacao">
+
+        <div class="validacao-card">
+
+            <h1>CASA CONTÁBIL</h1>
+
+            <p id="status-validacao"
+               role="status"
+               aria-live="polite">
+
+                Verificando acesso administrativo...
+
+            </p>
+
+            <a href="./login.html"
+               class="link-login">
+
+                Voltar ao login
+
+            </a>
+
+            <noscript>
+                Ative o JavaScript para utilizar o painel.
+            </noscript>
+
+        </div>
+
+    </section>
+
+    <!-- APLICACAO ADMINISTRATIVA -->
+
+    <div id="aplicacao" class="aplicacao" hidden>
+
+        <!-- MENU LATERAL -->
+
+        <aside id="menu-lateral" class="menu-lateral">
+
+            <div class="identidade">
+
+                <svg viewBox="0 0 80 70"
+                     width="48"
+                     height="42"
+                     aria-hidden="true">
+
+                    <path
+                        d="M10 34 L40 8 L70 34
+                           M18 29 V62 H62 V29
+                           M32 62 V40 H48 V62"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linejoin="round"/>
+
+                </svg>
+
+                <h1>CASA CONTÁBIL</h1>
+
+                <span>GESTÃO ADMINISTRATIVA</span>
+
+            </div>
+
+            <nav class="navegacao"
+                 aria-label="Menu administrativo">
+
+                <span class="menu-titulo">
+                    GERENCIAMENTO
+                </span>
+
+                <button type="button"
+                        class="menu-item ativo"
+                        data-pagina="dashboard"
+                        aria-current="page">
+
+                    <span class="menu-icone">▦</span>
+
+                    Visão geral
+
+                </button>
+
+                <button type="button"
+                        class="menu-item"
+                        data-pagina="solicitacoes">
+
+                    <span class="menu-icone">☷</span>
+
+                    Solicitações
+
+                </button>
+
+                <button type="button"
+                        class="menu-item"
+                        data-pagina="clientes">
+
+                    <span class="menu-icone">♙</span>
+
+                    Clientes
+
+                </button>
+
+                <button type="button"
+                        class="menu-item"
+                        data-pagina="financeiro">
+
+                    <span class="menu-icone">$</span>
+
+                    Financeiro
+
+                </button>
+
+            </nav>
+
+            <div class="menu-rodape">
+
+                <span class="ambiente">
+
+                    HOMOLOGAÇÃO
+
+                </span>
+
+                <p>
+
+                    Casa Contábil<br>
+
+                    Versão 1.0.0
+
+                </p>
+
+                <button type="button"
+                        id="botao-sair"
+                        class="botao-sair">
+
+                    Encerrar sessão
+
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- CONTEUDO PRINCIPAL -->
+
+        <main class="conteudo">
+
+            <header class="cabecalho">
+
+                <div class="cabecalho-titulo">
+
+                    <button type="button"
+                            id="alternar-menu"
+                            class="alternar-menu"
+                            aria-controls="menu-lateral"
+                            aria-expanded="false"
+                            aria-label="Abrir menu">
+
+                        ☰
+
+                    </button>
+
+                    <div>
+
+                        <h2 id="titulo-pagina">
+
+                            Visão geral
+
+                        </h2>
+
+                        <p id="subtitulo-pagina">
+
+                            Acompanhamento do escritório
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="usuario">
+
+                    <div class="avatar">CC</div>
+
+                    <div>
+
+                        <strong id="nome-administrador">
+
+                            Administrador
+
+                        </strong>
+
+                        <span>
+
+                            Acesso administrativo
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <div class="area-trabalho">
+
+                <!-- AVISO DE SEGURANCA -->
+
+                <div class="aviso-ambiente">
+
+                    Ambiente de testes. Nenhum valor
+                    apresentado representa faturamento
+                    real ou autorização de cobrança.
+
+                </div>
+
+                <!-- ACOES GERAIS -->
+
+                <div class="barra-acoes">
+
+                    <span id="ultima-atualizacao">
+
+                        Aguardando consulta
+
+                    </span>
+
+                    <button type="button"
+                            id="botao-atualizar"
+                            class="botao-secundario">
+
+                        Atualizar dados
+
+                    </button>
+
+                </div>
+
+                <!-- MENSAGENS -->
+
+                <div id="mensagem"
+                     class="mensagem"
+                     role="status"
+                     aria-live="polite"
+                     hidden>
+
+                </div>
+
+                <!-- DASHBOARD -->
+
+                <section id="pagina-dashboard"
+                         class="pagina"
+                         aria-label="Visão geral"
+                         hidden>
+
+                    <div class="indicadores">
+
+                        <article class="indicador">
+
+                            <span>Total de clientes</span>
+
+                            <strong id="total-clientes">
+
+                                —
+
+                            </strong>
+
+                            <small>Cadastros registrados</small>
+
+                        </article>
+
+                        <article class="indicador">
+
+                            <span>Total de solicitações</span>
+
+                            <strong id="total-solicitacoes">
+
+                                —
+
+                            </strong>
+
+                            <small>Pedidos registrados</small>
+
+                        </article>
+
+                        <article class="indicador">
+
+                            <span>Solicitações recebidas</span>
+
+                            <strong id="solicitacoes-recebidas">
+
+                                —
+
+                            </strong>
+
+                            <small>Aguardando atendimento</small>
+
+                        </article>
+
+                        <article class="indicador">
+
+                            <span>Em análise</span>
+
+                            <strong id="solicitacoes-analise">
+
+                                —
+
+                            </strong>
+
+                            <small>Análise administrativa</small>
+
+                        </article>
+
+                        <article class="indicador">
+
+                            <span>Contratados</span>
+
+                            <strong id="solicitacoes-contratadas">
+
+                                —
+
+                            </strong>
+
+                            <small>Solicitações contratadas</small>
+
+                        </article>
+
+                        <article class="indicador">
+
+                            <span>Pagamentos confirmados</span>
+
+                            <strong id="pagamentos-confirmados">
+
+                                —
+
+                            </strong>
+
+                            <small>Exclusivamente de teste</small>
+
+                        </article>
+
+                        <article class="indicador">
+
+                            <span>Pagamentos pendentes</span>
+
+                            <strong id="pagamentos-pendentes">
+
+                                —
+
+                            </strong>
+
+                            <small>Exclusivamente de teste</small>
+
+                        </article>
+
+                    </div>
+
+                    <section class="painel">
+
+                        <div class="painel-cabecalho">
+
+                            <h3>Solicitações recentes</h3>
+
+                            <button type="button"
+                                    class="botao-secundario"
+                                    data-pagina="solicitacoes">
+
+                                Ver todas
+
+                            </button>
+
+                        </div>
+
+                        <div class="tabela-container">
+
+                            <table>
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th>Protocolo</th>
+                                        <th>Situação</th>
+                                        <th>Valor avulso</th>
+                                        <th>Recebimento</th>
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody id="tabela-recentes">
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </section>
+
+                </section>
+
+                <!-- CONSULTAS PAGINADAS -->
+
+                <section id="pagina-listagem"
+                         class="pagina"
+                         aria-label="Listagem administrativa"
+                         hidden>
+
+                    <div class="painel">
+
+                        <div class="painel-cabecalho">
+
+                            <div>
+
+                                <h3 id="titulo-listagem">
+
+                                    Registros
+
+                                </h3>
+
+                                <p id="descricao-listagem">
+
+                                </p>
+
+                            </div>
+
+                            <span id="total-registros"
+                                  class="total-registros">
+
+                                0 registros
+
+                            </span>
+
+                        </div>
+
+                        <div class="campo-pesquisa">
+
+                            <label for="pesquisa">
+
+                                Filtrar página atual
+
+                            </label>
+
+                            <input type="search"
+                                   id="pesquisa"
+                                   placeholder="Pesquisar registros..."
+                                   maxlength="150">
+
+                        </div>
+
+                        <div class="tabela-container">
+
+                            <table>
+
+                                <thead id="cabecalho-tabela">
+
+                                </thead>
+
+                                <tbody id="corpo-tabela">
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                        <div class="paginacao">
+
+                            <button type="button"
+                                    id="pagina-anterior"
+                                    class="botao-secundario">
+
+                                Anterior
+
+                            </button>
+
+                            <span id="informacao-pagina">
+
+                                Página 1
+
+                            </span>
+
+                            <button type="button"
+                                    id="proxima-pagina"
+                                    class="botao-secundario">
+
+                                Próxima
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <footer class="rodape">
+
+                    Casa Contábil • CRC RO-011266/O-5<br>
+
+                    Sistema administrativo — Homologação
+
+                </footer>
+
+            </div>
+
+        </main>
+
+    </div>
+
+    <script type="module"
+            src="admin.js"></script>
+
+</body>
+
+</html>
+
