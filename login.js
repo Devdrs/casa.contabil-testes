@@ -19,8 +19,8 @@ const CONFIG = Object.freeze({
    supabaseKey:
     "sb_publishable_XDw3LhtIM9X8N9sRiDsoEA_mSwv0nzm",
 
-    adminApi:
-        "https://fxpvnvhwmlmazxqbcgyj.supabase.co/functions/v1/admin-api",
+   adminApi:
+    "https://fxpvnvhwmlmazxqbcgyj.supabase.co/functions/v1/bright-function",
 
     paginaAdmin:
         "/casa.contabil-testes/admin.html",
