@@ -1,1 +1,194 @@
 
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots"
+          content="noindex, nofollow">
+
+    <meta name="referrer"
+          content="no-referrer">
+
+    <title>Login Administrativo | Casa Contábil</title>
+
+    <link rel="stylesheet" href="login.css">
+
+    <link rel="preconnect"
+          href="https://fonts.googleapis.com">
+
+    <link rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700&display=swap"
+          rel="stylesheet">
+
+</head>
+
+<body>
+
+    <main class="login-container">
+
+        <header class="identidade">
+
+            <div class="marca" aria-hidden="true">
+
+                <svg viewBox="0 0 80 70"
+                     width="70"
+                     height="62">
+
+                    <path
+                        d="M10 34 L40 8 L70 34
+                           M18 29 V62 H62 V29
+                           M32 62 V40 H48 V62"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linejoin="round"/>
+
+                </svg>
+
+            </div>
+
+            <h1>CASA CONTÁBIL</h1>
+
+            <p class="slogan">
+                Gestão • Contabilidade • Consultoria
+            </p>
+
+        </header>
+
+        <section class="login-card">
+
+            <h2>Acesso administrativo</h2>
+
+            <p class="descricao">
+                Entre com suas credenciais para
+                gerenciar seu escritório.
+            </p>
+
+            <noscript>
+                Ative o JavaScript para acessar o sistema.
+            </noscript>
+
+            <form id="form-login">
+
+                <div class="campo">
+
+                    <label for="email">
+                        E-mail
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="Seu e-mail administrativo"
+                        autocomplete="username"
+                        maxlength="254"
+                        required>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="senha">
+                        Senha
+                    </label>
+
+                    <div class="campo-senha">
+
+                        <input
+                            id="senha"
+                            name="senha"
+                            type="password"
+                            placeholder="Sua senha"
+                            autocomplete="current-password"
+                            required>
+
+                        <button
+                            type="button"
+                            id="alternar-senha"
+                            class="alternar-senha"
+                            aria-pressed="false">
+                            Mostrar
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div
+                    id="mensagem"
+                    class="mensagem"
+                    role="status"
+                    aria-live="polite"
+                    hidden>
+                </div>
+
+                <button
+                    id="botao-entrar"
+                    type="submit"
+                    class="botao-entrar"
+                    disabled>
+
+                    Entrar no painel
+
+                </button>
+
+            </form>
+
+            <div class="seguranca">
+
+                <svg viewBox="0 0 24 24"
+                     width="16"
+                     height="16"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     aria-hidden="true">
+
+                    <path d="M12 2 L21 6 V12
+                             C21 17 16 21 12 22
+                             C8 21 3 17 3 12 V6 Z"/>
+
+                    <path d="M8 12 L11 15 L16 9"/>
+
+                </svg>
+
+                Ambiente protegido
+
+            </div>
+
+        </section>
+
+        <footer>
+
+            <span class="ambiente">
+                AMBIENTE DE HOMOLOGAÇÃO
+            </span>
+
+            <p>
+                Casa Contábil |
+                CRC RO-011266/O-5
+            </p>
+
+            <a href="./index.html">
+                Voltar ao site
+            </a>
+
+        </footer>
+
+    </main>
+
+    <script type="module"
+            src="login.js"></script>
+
+</body>
+</html>
