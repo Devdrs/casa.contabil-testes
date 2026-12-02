@@ -1,19 +1,14 @@
 
 /* ==================================================
    CASA CONTABIL
-   CONFIGURACAO CENTRAL DO SISTEMA
    ARQUIVO: config.js
-   VERSAO: 2.3.0
+   VERSAO: 2.4.0
    AMBIENTE: HOMOLOGACAO
    ================================================== */
 
 (function () {
 
     "use strict";
-
-    // ==============================================
-    // 01. CONFIGURACOES PRINCIPAIS
-    // ==============================================
 
     const SITE_URL =
         "https://devdrs.github.io/casa.contabil-testes/";
@@ -24,13 +19,9 @@
     const FUNCTIONS_URL =
         SUPABASE_URL + "/functions/v1";
 
-    // ==============================================
-    // 02. CONFIGURACAO DO SISTEMA
-    // ==============================================
-
     const CONFIG = {
 
-        versao: "2.3.0",
+        versao: "2.4.0",
 
         ambiente: "teste",
 
@@ -42,9 +33,7 @@
 
         supabaseUrl: SUPABASE_URL,
 
-        // ==========================================
-        // 03. IDENTIDADE DO ESCRITORIO
-        // ==========================================
+        /* 01. IDENTIDADE DO ESCRITORIO */
 
         empresa: {
 
@@ -76,9 +65,7 @@
 
         },
 
-        // ==========================================
-        // 04. IDENTIDADE VISUAL
-        // ==========================================
+        /* 02. IDENTIDADE VISUAL */
 
         identidadeVisual: {
 
@@ -102,9 +89,7 @@
 
         },
 
-        // ==========================================
-        // 05. ENDPOINTS DO SUPABASE
-        // ==========================================
+        /* 03. ENDPOINTS DO SUPABASE */
 
         endpoints: {
 
@@ -126,9 +111,77 @@
 
         },
 
-        // ==========================================
-        // 06. PAGAMENTOS
-        // ==========================================
+        /* 04. REGISTRO DE SOLICITACOES */
+
+        checkout: {
+
+            registroHabilitado: true,
+
+            ambiente: "teste",
+
+            versaoApi: "2.0.0",
+
+            versaoTermos: "2026-11-30-v1",
+
+            timeoutRequisicaoMs: 30000,
+
+            limiteServicos: 28,
+
+            exigirAceiteTermos: true,
+
+            exigirCaptcha: true,
+
+            exigirIdempotencia: true,
+
+            gerarProtocoloNoServidor: true,
+
+            limparCarrinhoAposConfirmacao: true,
+
+            permitirCobrancaAutomatica: false,
+
+            persistirDadosPessoais: false
+
+        },
+
+        /* 05. CLOUDFLARE TURNSTILE */
+
+        turnstile: {
+
+            habilitado: true,
+
+            provedor: "Cloudflare",
+
+            siteKey:
+                "0x4AAAAAAGcnYoXwzGw1tVO-",
+
+            hostname: "devdrs.github.io",
+
+            action: "checkout_registro",
+
+            scriptUrl:
+                "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit",
+
+            tema: "light",
+
+            idioma: "pt-br",
+
+            tamanho: "flexible",
+
+            modoRenderizacao: "explicit",
+
+            validadeTokenMs: 300000,
+
+            timeoutCarregamentoMs: 20000,
+
+            renovarTokenExpirado: true,
+
+            validarNoServidor: true,
+
+            bloquearSemValidacao: true
+
+        },
+
+        /* 06. PAGAMENTOS */
 
         pagamento: {
 
@@ -161,33 +214,21 @@
             metodos: [
 
                 {
-
                     id: "pix",
-
                     nome: "PIX",
-
                     ativo: true
-
                 },
 
                 {
-
                     id: "cartao",
-
                     nome: "Cartão",
-
                     ativo: true
-
                 },
 
                 {
-
                     id: "boleto",
-
                     nome: "Boleto bancário",
-
                     ativo: true
-
                 }
 
             ],
@@ -195,17 +236,11 @@
             statusPermitidos: [
 
                 "criando",
-
                 "pendente",
-
                 "confirmado",
-
                 "recusado",
-
                 "cancelado",
-
                 "estornado",
-
                 "revisao"
 
             ],
@@ -213,20 +248,15 @@
             statusFinais: [
 
                 "confirmado",
-
                 "recusado",
-
                 "cancelado",
-
                 "estornado"
 
             ]
 
         },
 
-        // ==========================================
-        // 07. ARMAZENAMENTO
-        // ==========================================
+        /* 07. ARMAZENAMENTO */
 
         armazenamento: {
 
@@ -245,9 +275,7 @@
 
         },
 
-        // ==========================================
-        // 08. PAGINAS DO SISTEMA
-        // ==========================================
+        /* 08. PAGINAS */
 
         paginas: {
 
@@ -270,9 +298,7 @@
 
         },
 
-        // ==========================================
-        // 09. CONTRATACAO
-        // ==========================================
+        /* 09. CONTRATACAO */
 
         contrato: {
 
@@ -286,9 +312,7 @@
 
         },
 
-        // ==========================================
-        // 10. SEGURANCA
-        // ==========================================
+        /* 10. SEGURANCA */
 
         seguranca: {
 
@@ -310,13 +334,15 @@
 
             permitirConfirmacaoManualNoFrontend: false,
 
-            exibirErrosInternos: false
+            exibirErrosInternos: false,
+
+            exigirCaptchaRegistro: true,
+
+            validarCaptchaNoServidor: true
 
         },
 
-        // ==========================================
-        // 11. ATENDIMENTO
-        // ==========================================
+        /* 11. ATENDIMENTO */
 
         atendimento: {
 
@@ -329,33 +355,22 @@
             analiseDocumental: true,
 
             mensagemInicial:
-
                 "Olá! Gostaria de informações sobre os serviços da Casa Contábil."
 
         }
 
     };
 
-    // ==============================================
-    // 12. CONGELAR CONFIGURACOES
-    // Evita alteracoes acidentais durante a execucao.
-    // Nao substitui a seguranca do servidor.
-    // ==============================================
+    /* 12. CONGELAR CONFIGURACOES */
 
     function congelar(objeto) {
 
         if (
-
             objeto === null ||
-
             typeof objeto !== "object" ||
-
             Object.isFrozen(objeto)
-
         ) {
-
             return objeto;
-
         }
 
         Object.values(objeto).forEach(congelar);
@@ -364,53 +379,102 @@
 
     }
 
-    // ==============================================
-    // 13. VALIDAR CONFIGURACAO
-    // ==============================================
+    /* 13. VALIDAR HTTPS */
+
+    const urls = [
+
+        CONFIG.siteUrl,
+
+        CONFIG.supabaseUrl,
+
+        CONFIG.turnstile.scriptUrl,
+
+        ...Object.values(CONFIG.endpoints)
+
+    ];
+
+    for (const endereco of urls) {
+
+        const url = new URL(endereco);
+
+        if (url.protocol !== "https:") {
+
+            throw new Error(
+                "Casa Contábil: configuração HTTPS inválida."
+            );
+
+        }
+
+    }
+
+    /* 14. VALIDAR AMBIENTE FINANCEIRO */
 
     if (
 
-        !CONFIG.siteUrl.startsWith("https://") ||
+        CONFIG.ambiente !== "teste" ||
 
-        !CONFIG.supabaseUrl.startsWith("https://")
+        CONFIG.homologacao !== true ||
+
+        CONFIG.producao !== false ||
+
+        CONFIG.pagamento.ambiente !== "teste" ||
+
+        CONFIG.pagamento.habilitado !== false ||
+
+        CONFIG.pagamento.producaoHabilitada !== false ||
+
+        CONFIG.seguranca.permitirPagamentoReal !== false ||
+
+        CONFIG.checkout.permitirCobrancaAutomatica !== false
 
     ) {
 
         throw new Error(
-
-            "Casa Contábil: configuração HTTPS inválida."
-
+            "Casa Contábil: ambiente financeiro bloqueado."
         );
 
     }
 
+    /* 15. VALIDAR TURNSTILE */
+
     if (
 
-        CONFIG.ambiente === "teste" &&
+        CONFIG.checkout.registroHabilitado &&
 
         (
 
-            CONFIG.pagamento.habilitado ||
+            CONFIG.turnstile.habilitado !== true ||
 
-            CONFIG.pagamento.producaoHabilitada ||
+            CONFIG.checkout.exigirCaptcha !== true ||
 
-            CONFIG.seguranca.permitirPagamentoReal
+            CONFIG.turnstile.validarNoServidor !== true ||
+
+            CONFIG.turnstile.bloquearSemValidacao !== true ||
+
+            !/^[A-Za-z0-9_-]{10,100}$/.test(
+                CONFIG.turnstile.siteKey
+            ) ||
+
+            CONFIG.turnstile.hostname !==
+                new URL(CONFIG.siteUrl).hostname ||
+
+            CONFIG.turnstile.action !==
+                "checkout_registro" ||
+
+            CONFIG.turnstile.scriptUrl !==
+                "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
 
         )
 
     ) {
 
         throw new Error(
-
-            "Casa Contábil: pagamentos reais bloqueados durante a homologação."
-
+            "Casa Contábil: configuração Turnstile inválida."
         );
 
     }
 
-    // ==============================================
-    // 14. DISPONIBILIZAR CONFIGURACAO
-    // ==============================================
+    /* 16. DISPONIBILIZAR CONFIGURACAO */
 
     window.CC_CONFIG = congelar(CONFIG);
 
@@ -420,20 +484,18 @@
    FIM - CONFIG.JS
 
    CASA CONTABIL
-
-   VERSAO: 2.3.0
+   VERSAO: 2.4.0
 
    AMBIENTE: HOMOLOGACAO
 
+   TURNSTILE: CONFIGURADO NO FRONTEND
+
    PAGAMENTOS REAIS: DESATIVADOS
-
-   CONSULTA INDIVIDUAL: HABILITADA NA CONFIGURACAO
-
-   API DE CONSULTA: smooth-api
 
    NUNCA INSERIR NESTE ARQUIVO:
 
-   - SERVICE ROLE KEY
+   - TURNSTILE_SECRET_KEY
+   - SUPABASE_SERVICE_ROLE_KEY
    - CC_TEST_SECRET
    - MERCADO PAGO ACCESS TOKEN
    - SEGREDO DO WEBHOOK
