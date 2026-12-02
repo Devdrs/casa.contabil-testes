@@ -731,7 +731,7 @@ li[data-state="concluido"]::after {
     font-weight: 600;
 }
 
-.cc-checkout input:not([type="checkbox"])
+.cc-checkout input:not([type="checkbox"]):not([type="radio"])
 :not([type="radio"]),
 .cc-checkout select,
 .cc-checkout textarea {
@@ -763,14 +763,14 @@ li[data-state="concluido"]::after {
     opacity: 1;
 }
 
-.cc-checkout input:not([type="checkbox"])
+.cc-checkout input:not([type="checkbox"]):not([type="radio"])
 :not([type="radio"]):hover,
 .cc-checkout select:hover,
 .cc-checkout textarea:hover {
     border-color: #94A3B8;
 }
 
-.cc-checkout input:not([type="checkbox"])
+.cc-checkout input:not([type="checkbox"]):not([type="radio"])
 :not([type="radio"]):focus,
 .cc-checkout select:focus,
 .cc-checkout textarea:focus {
@@ -2086,7 +2086,7 @@ input[type="checkbox"] {
         margin-bottom: 17px;
     }
 
-    .cc-checkout input:not([type="checkbox"])
+    .cc-checkout input:not([type="checkbox"]):not([type="radio"])
     :not([type="radio"]),
     .cc-checkout select,
     .cc-checkout textarea {
@@ -2276,20 +2276,498 @@ input[type="checkbox"] {
 }
 
 /* ==================================================
+
+/* ==================================================
+   31. CLOUDFLARE TURNSTILE
+
+   CASA CONTABIL
+   VERSAO: 1.2.0
+   COMPATIBILIDADE: CHECKOUT.HTML V3.0.0
+   ================================================== */
+
+.cc-checkout .cc-turnstile {
+
+    width: 100%;
+    min-width: 0;
+
+    margin: 24px 0;
+    padding: 22px;
+
+    background: #F8FAFC;
+
+    border: 1px solid var(--cc-border);
+    border-left: 3px solid var(--cc-gold);
+    border-radius: var(--cc-radius-small);
+
+    transition:
+        background-color 0.2s,
+        border-color 0.2s;
+
+}
+
+/* ==================================================
+   32. TITULO E DESCRICAO
+   ================================================== */
+
+.cc-checkout #turnstile-titulo {
+
+    margin: 0 0 10px;
+
+    color: var(--cc-primary);
+
+    font-family: var(--cc-font-heading);
+    font-size: 15px;
+    font-weight: 700;
+
+}
+
+.cc-checkout .cc-turnstile > p {
+
+    margin: 0 0 16px;
+
+    color: var(--cc-muted);
+
+    font-size: 12px;
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+
+}
+
+/* ==================================================
+   33. CONTAINER DO WIDGET
+   ================================================== */
+
+.cc-checkout #turnstile-widget {
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    width: 100%;
+    min-width: 0;
+    min-height: 65px;
+
+    margin: 16px 0;
+
+}
+
+/*
+ * O iframe pertence a Cloudflare.
+ * Nao ocultar, sobrepor ou modificar
+ * os elementos internos de verificacao.
+ */
+
+.cc-checkout #turnstile-widget iframe {
+
+    max-width: 100%;
+
+    border: 0;
+
+}
+
+/* ==================================================
+   34. STATUS DA VERIFICACAO
+   ================================================== */
+
+.cc-checkout #turnstile-status {
+
+    display: block;
+
+    width: 100%;
+
+    margin: 12px 0 0;
+    padding: 11px 13px;
+
+    background: var(--cc-info-bg);
+    color: var(--cc-info);
+
+    border: 1px solid #BFDBFE;
+    border-radius: var(--cc-radius-small);
+
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.6;
+
+    overflow-wrap: anywhere;
+
+}
+
+/* VERIFICACAO EM ANDAMENTO */
+
+.cc-checkout #turnstile-status[data-status="carregando"] {
+
+    background: var(--cc-info-bg);
+    color: var(--cc-info);
+
+    border-color: #BFDBFE;
+
+}
+
+/* AGUARDANDO VERIFICACAO */
+
+.cc-checkout #turnstile-status[data-status="aguardando"] {
+
+    background: var(--cc-warning-bg);
+    color: var(--cc-warning);
+
+    border-color: #E9D8AF;
+
+}
+
+/* VERIFICACAO CONCLUIDA */
+
+.cc-checkout #turnstile-status[data-status="sucesso"] {
+
+    background: var(--cc-success-bg);
+    color: var(--cc-success);
+
+    border-color: #BBE7CB;
+
+}
+
+/* ERRO DE VERIFICACAO */
+
+.cc-checkout #turnstile-status[data-status="erro"] {
+
+    background: var(--cc-danger-bg);
+    color: var(--cc-danger);
+
+    border-color: #FECACA;
+
+}
+
+/* TOKEN EXPIRADO */
+
+.cc-checkout #turnstile-status[data-status="expirado"] {
+
+    background: var(--cc-warning-bg);
+    color: var(--cc-warning);
+
+    border-color: #E9D8AF;
+
+}
+
+/* ==================================================
+   35. ESTADOS DO CONTAINER
+   ================================================== */
+
+.cc-checkout .cc-turnstile[data-state="verificando"] {
+
+    background: #F8FAFC;
+
+    border-left-color: var(--cc-info);
+
+}
+
+.cc-checkout .cc-turnstile[data-state="validado"] {
+
+    background: #F7FCF9;
+
+    border-left-color: var(--cc-success);
+
+}
+
+.cc-checkout .cc-turnstile[data-state="erro"] {
+
+    background: #FFFAFA;
+
+    border-left-color: var(--cc-danger);
+
+}
+
+.cc-checkout .cc-turnstile[data-state="expirado"] {
+
+    background: var(--cc-warning-bg);
+
+    border-left-color: var(--cc-gold);
+
+}
+
+/* ==================================================
+   36. BOTAO RENOVAR VERIFICACAO
+   ================================================== */
+
+.cc-checkout #btn-renovar-captcha {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+
+    margin-top: 14px;
+    padding: 10px 16px;
+
+    background: var(--cc-white);
+    color: var(--cc-primary);
+
+    border: 1px solid var(--cc-gold);
+    border-radius: var(--cc-radius-small);
+
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.cc-checkout #btn-renovar-captcha:hover:not(:disabled) {
+
+    background: #FCF9F3;
+
+    border-color: #96723E;
+
+}
+
+.cc-checkout #btn-renovar-captcha:disabled {
+
+    background: #E2E8F0;
+    color: var(--cc-muted);
+
+    border-color: var(--cc-border);
+
+    cursor: not-allowed;
+
+}
+
+.cc-checkout #btn-renovar-captcha[hidden] {
+
+    display: none !important;
+
+}
+
+/* ==================================================
+   37. REGISTRO DA SOLICITACAO
+   ================================================== */
+
+.cc-checkout #btn-confirmar {
+
+    min-height: 48px;
+
+    font-weight: 700;
+
+}
+
+.cc-checkout #btn-confirmar:not(:disabled) {
+
+    background: var(--cc-primary);
+    color: var(--cc-white);
+
+    border-color: var(--cc-primary);
+
+}
+
+.cc-checkout #btn-confirmar:hover:not(:disabled) {
+
+    background: var(--cc-primary-light);
+
+    border-color: var(--cc-primary-light);
+
+    box-shadow: var(--cc-shadow-hover);
+
+}
+
+.cc-checkout #btn-confirmar:disabled {
+
+    background: #E2E8F0;
+    color: #64748B;
+
+    border-color: #CBD5E1;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+
+}
+
+.cc-checkout #btn-confirmar[aria-busy="true"] {
+
+    cursor: wait;
+
+}
+
+/* ==================================================
+   38. PROTOCOLO DE ATENDIMENTO
+   ================================================== */
+
+.cc-checkout #confirmacao-protocolo {
+
+    display: block;
+
+    max-width: 100%;
+
+    color: var(--cc-primary);
+
+    font-family: var(--cc-font-body);
+    font-size: clamp(12px, 2vw, 16px);
+    font-weight: 700;
+
+    font-variant-numeric: tabular-nums;
+
+    line-height: 1.7;
+    letter-spacing: 0.4px;
+
+    overflow-wrap: anywhere;
+
+    user-select: all;
+
+}
+
+.cc-checkout #confirmacao-feedback {
+
+    min-height: 20px;
+
+    margin-top: 14px;
+
+    font-size: 12px;
+
+    text-align: center;
+
+}
+
+.cc-checkout #confirmacao-feedback[data-status="sucesso"] {
+
+    color: var(--cc-success);
+
+}
+
+.cc-checkout #confirmacao-feedback[data-status="erro"] {
+
+    color: var(--cc-danger);
+
+}
+
+/* ==================================================
+   39. ACESSIBILIDADE
+   ================================================== */
+
+.cc-checkout #btn-renovar-captcha:focus-visible,
+.cc-checkout #btn-confirmar:focus-visible {
+
+    outline: 3px solid var(--cc-gold);
+
+    outline-offset: 4px;
+
+}
+
+/* ==================================================
+   40. RESPONSIVIDADE - TABLETS
+   ================================================== */
+
+@media (max-width: 800px) {
+
+    .cc-checkout .cc-turnstile {
+
+        padding: 18px;
+
+    }
+
+}
+
+/* ==================================================
+   41. RESPONSIVIDADE - CELULARES
+   ================================================== */
+
+@media (max-width: 540px) {
+
+    .cc-checkout .cc-turnstile {
+
+        margin: 20px 0;
+        padding: 14px;
+
+    }
+
+    .cc-checkout #turnstile-widget {
+
+        width: 100%;
+
+        justify-content: flex-start;
+
+    }
+
+    .cc-checkout #turnstile-titulo {
+
+        font-size: 14px;
+
+    }
+
+    .cc-checkout #turnstile-status {
+
+        padding: 10px;
+
+        font-size: 11px;
+
+    }
+
+    .cc-checkout #btn-renovar-captcha,
+    .cc-checkout #btn-confirmar {
+
+        width: 100%;
+
+        min-height: 48px;
+
+    }
+
+    .cc-checkout #confirmacao-protocolo {
+
+        font-size: 12px;
+
+    }
+
+}
+
+/* ==================================================
+   42. REDUCAO DE MOVIMENTOS
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cc-checkout .cc-turnstile {
+
+        transition: none;
+
+    }
+
+}
+
+/* ==================================================
+   43. IMPRESSAO
+   ================================================== */
+
+@media print {
+
+    .cc-checkout .cc-turnstile,
+    .cc-checkout #btn-renovar-captcha,
+    .cc-checkout #btn-confirmar {
+
+        display: none !important;
+
+    }
+
+}
+
+/* ==================================================
    FIM - CHECKOUT.CSS
 
    CASA CONTABIL
-   VERSAO: 1.1.0
+   VERSAO: 1.2.0
 
    COMPATIBILIDADE:
-   checkout.html v2.1.0
-   checkout.js v2.1.0 (prevista)
+   config.js v2.4.0
+   checkout.html v3.0.0
+   checkout.js v3.0.0 (prevista)
 
    IDENTIDADE VISUAL:
    Azul-marinho: #0A2540
    Dourado: #B8935B
 
-   CSS INDEPENDENTE
-   SEM DEPENDENCIAS EXTERNAS
+   CLOUDFLARE TURNSTILE:
+   ESTILIZACAO IMPLEMENTADA
+
+   SEM CREDENCIAIS
    SEM REGRAS FINANCEIRAS
+   SEM AUTORIZACAO DE PAGAMENTO
+
    ================================================== */
+
