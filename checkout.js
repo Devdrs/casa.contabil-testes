@@ -6,41 +6,27 @@
     /* ==================================================
        CASA CONTABIL
        ARQUIVO: checkout.js
-       VERSAO: 2.1.0
+       VERSAO: 3.0.0
        AMBIENTE: HOMOLOGACAO
 
        DEPENDENCIAS:
-       checkout.html v2.1.0
-       checkout.css v1.1.0
-       config.js
+       config.js v2.4.0
+       checkout.html v3.0.0
+       checkout.css v1.2.0
+       smart-responder v2.0.0
+
+       PAGAMENTOS REAIS DESATIVADOS
        ================================================== */
 
     const CONFIG = window.CC_CONFIG;
+
+    const $ = id => document.getElementById(id);
 
     const CHAVE_CARRINHO = "cc_carrinho_v2";
 
     const WHATSAPP = "5569993842735";
 
-    const LIMITE_SERVICOS = 28;
-
-    const $ = id => document.getElementById(id);
-
-    const PERFIS = Object.freeze({
-        pf: "Pessoa física",
-        pj: "Pessoa jurídica",
-        mei: "Microempreendedor Individual",
-        rural: "Produtor rural"
-    });
-
-    const TIPOS = new Set([
-        "gratuito",
-        "fixo",
-        "variavel",
-        "sessao",
-        "diagnostico",
-        "mensal",
-        "orcamento"
-    ]);
+    const VERSAO = "3.0.0";
 
     const ETAPAS = [
         "cadastro",
@@ -49,7 +35,32 @@
         "confirmacao"
     ];
 
-    const CODIGOS_PERMITIDOS = new Set([
+    const PERFIS = Object.freeze({
+
+        pf: "Pessoa física",
+
+        pj: "Pessoa jurídica",
+
+        mei: "Microempreendedor Individual",
+
+        rural: "Produtor rural"
+
+    });
+
+    const TIPOS = new Set([
+
+        "gratuito",
+        "fixo",
+        "variavel",
+        "sessao",
+        "diagnostico",
+        "mensal",
+        "orcamento"
+
+    ]);
+
+    const CODIGOS = new Set([
+
         "mei-abertura",
         "mei-alteracao",
         "mei-baixa",
@@ -76,6 +87,7 @@
         "revisao-fiscal",
         "diagnostico-endividamento",
         "reestruturacao"
+
     ]);
 
     /* ==================================================
@@ -94,6 +106,38 @@
 
     let inicializado = false;
 
+    let ambienteValido = false;
+
+    let enviando = false;
+
+    let concluido = false;
+
+    let protocolo = null;
+
+    let chaveIdempotencia = null;
+
+    let assinaturaSolicitacao = null;
+
+    let solicitacaoPendente = null;
+
+    let resultadoIncerto = false;
+
+    let aguardarAte = 0;
+
+    /* ESTADO DO TURNSTILE */
+
+    let widgetId = null;
+
+    let tokenCaptcha = null;
+
+    let tokenGeradoEm = 0;
+
+    let promessaScript = null;
+
+    let geracaoWidget = 0;
+
+    let temporizadorCaptcha = null;
+
     /* ==================================================
        02. FUNCOES AUXILIARES
        ================================================== */
@@ -101,8 +145,11 @@
     function moeda(centavos) {
 
         return new Intl.NumberFormat("pt-BR", {
+
             style: "currency",
+
             currency: "BRL"
+
         }).format(centavos / 100);
 
     }
@@ -125,11 +172,15 @@
         const el = document.createElement(tag);
 
         if (texto !== "") {
+
             el.textContent = texto;
+
         }
 
         if (classe) {
+
             el.className = classe;
+
         }
 
         return el;
@@ -141,20 +192,20 @@
         const el = $(id);
 
         if (el) {
+
             el.textContent = texto;
+
         }
 
     }
 
     function atualizarStatus(mensagem, tipo = "info") {
 
-        const status = $("checkout-status");
+        definirTexto("checkout-status", mensagem);
 
-        status.textContent = mensagem;
+        $("checkout-status").dataset.status = tipo;
 
-        status.dataset.status = tipo;
-
-        status.hidden = false;
+        $("checkout-status").hidden = false;
 
     }
 
@@ -183,8 +234,11 @@
         if (mensagem) {
 
             definirTexto(
+
                 "checkout-carregamento-texto",
+
                 mensagem
+
             );
 
         }
@@ -204,26 +258,18 @@
             );
 
             if (local !== null) {
+
                 return local;
+
             }
 
         } catch {
-            // Tenta o armazenamento da sessao.
+            // Tenta armazenamento de sessao.
         }
 
-        try {
-
-            return sessionStorage.getItem(
-                CHAVE_CARRINHO
-            );
-
-        } catch {
-
-            throw new Error(
-                "Armazenamento indisponível."
-            );
-
-        }
+        return sessionStorage.getItem(
+            CHAVE_CARRINHO
+        );
 
     }
 
@@ -234,19 +280,19 @@
             typeof item !== "object" ||
             Array.isArray(item)
         ) {
-            throw new Error("Serviço inválido.");
+
+            throw new Error("ITEM_INVALIDO");
+
         }
 
-        if (!CODIGOS_PERMITIDOS.has(item.codigo)) {
-            throw new Error("Serviço indisponível.");
-        }
+        if (
+            !CODIGOS.has(item.codigo) ||
+            !TIPOS.has(item.tipo) ||
+            item.ativo !== true
+        ) {
 
-        if (!TIPOS.has(item.tipo)) {
-            throw new Error("Modalidade inválida.");
-        }
+            throw new Error("SERVICO_INDISPONIVEL");
 
-        if (item.ativo !== true) {
-            throw new Error("Serviço desativado.");
         }
 
         if (
@@ -254,58 +300,83 @@
             item.preco < 0 ||
             item.preco > 1000000000
         ) {
-            throw new Error("Valor inválido.");
+
+            throw new Error("VALOR_INVALIDO");
+
         }
 
         if (
             item.quantidade !== undefined &&
             item.quantidade !== 1
         ) {
-            throw new Error("Quantidade inválida.");
+
+            throw new Error("QUANTIDADE_INVALIDA");
+
         }
 
         if (
             typeof item.consultaPrevia !== "boolean" ||
             typeof item.pagamentoAntecipado !== "boolean"
         ) {
-            throw new Error("Condição comercial inválida.");
+
+            throw new Error("CONDICAO_INVALIDA");
+
         }
 
         if (
             item.tipo === "gratuito" &&
             item.preco !== 0
         ) {
-            throw new Error("Valor gratuito inválido.");
+
+            throw new Error("VALOR_GRATUITO_INVALIDO");
+
         }
 
         if (
             ["fixo", "sessao", "mensal"].includes(item.tipo) &&
             item.preco <= 0
         ) {
-            throw new Error("Preço inválido.");
+
+            throw new Error("PRECO_INVALIDO");
+
         }
 
         const nome = textoSeguro(item.nome, 200);
 
         if (!nome) {
-            throw new Error("Nome do serviço inválido.");
+
+            throw new Error("NOME_INVALIDO");
+
         }
 
         const documentos = Array.isArray(item.documentos)
+
             ? [...new Set(
+
                 item.documentos
+
                     .map(d => textoSeguro(d, 200))
+
                     .filter(Boolean)
+
             )].slice(0, 50)
+
             : [];
 
         const documentosDisponiveis =
+
             Array.isArray(item.documentosDisponiveis)
+
                 ? [...new Set(
+
                     item.documentosDisponiveis
+
                         .map(d => textoSeguro(d, 200))
+
                         .filter(d => documentos.includes(d))
+
                 )]
+
                 : [];
 
         const resultado = {
@@ -336,55 +407,51 @@
 
         };
 
-        /* SIMULACAO DE HONORARIOS MENSAIS */
+        /* SIMULACAO MENSAL */
 
         if (item.tipo === "mensal") {
 
-            const simulacao = item.dadosSimulacao;
+            const s = item.dadosSimulacao;
 
             if (
                 item.codigo !== "mensal" ||
-                !simulacao ||
-                typeof simulacao !== "object"
+                !s ||
+                typeof s !== "object"
             ) {
-                throw new Error(
-                    "Simulação mensal inválida."
-                );
+
+                throw new Error("SIMULACAO_INVALIDA");
+
             }
 
-            const regime = textoSeguro(
-                simulacao.regime,
-                100
-            );
+            const regime = textoSeguro(s.regime, 100);
 
-            const faixa = textoSeguro(
-                simulacao.faixa,
-                150
-            );
+            const faixa = textoSeguro(s.faixa, 150);
 
-            const setor = textoSeguro(
-                simulacao.setor,
-                100
-            );
+            const setor = textoSeguro(s.setor, 100);
 
             if (
                 !regime ||
                 !faixa ||
                 !setor ||
-                !Number.isInteger(simulacao.vinculos) ||
-                simulacao.vinculos < 0 ||
-                simulacao.vinculos > 10000
+                !Number.isInteger(s.vinculos) ||
+                s.vinculos < 0 ||
+                s.vinculos > 10000
             ) {
-                throw new Error(
-                    "Dados da simulação inválidos."
-                );
+
+                throw new Error("DADOS_MENSAIS_INVALIDOS");
+
             }
 
             resultado.dadosSimulacao = {
+
                 regime,
+
                 faixa,
+
                 setor,
-                vinculos: simulacao.vinculos
+
+                vinculos: s.vinculos
+
             };
 
             resultado.consultaPrevia = true;
@@ -395,9 +462,9 @@
             item.codigo === "mensal" &&
             item.tipo !== "mensal"
         ) {
-            throw new Error(
-                "Modalidade mensal incompatível."
-            );
+
+            throw new Error("MODALIDADE_INVALIDA");
+
         }
 
         return resultado;
@@ -409,16 +476,20 @@
         const conteudo = lerArmazenamento();
 
         if (conteudo === null) {
+
             return [];
+
         }
 
         const dados = JSON.parse(conteudo);
 
         if (
             !Array.isArray(dados) ||
-            dados.length > LIMITE_SERVICOS
+            dados.length > CONFIG.checkout.limiteServicos
         ) {
-            throw new Error("Carrinho inválido.");
+
+            throw new Error("CARRINHO_INVALIDO");
+
         }
 
         const codigos = new Set();
@@ -428,9 +499,9 @@
             const validado = validarItem(item);
 
             if (codigos.has(validado.codigo)) {
-                throw new Error(
-                    "Serviço duplicado."
-                );
+
+                throw new Error("SERVICO_DUPLICADO");
+
             }
 
             codigos.add(validado.codigo);
@@ -444,15 +515,19 @@
     function identificarCarrinho(lista) {
 
         return JSON.stringify(
+
             [...lista].sort(
+
                 (a, b) => a.codigo.localeCompare(b.codigo)
+
             )
+
         );
 
     }
 
     /* ==================================================
-       04. REGRAS COMERCIAIS
+       04. REGRAS FINANCEIRAS
        ================================================== */
 
     function calcularTotais() {
@@ -479,47 +554,31 @@
 
                 total.gratuitos++;
 
-                continue;
-
-            }
-
-            if (item.tipo === "mensal") {
+            } else if (item.tipo === "mensal") {
 
                 total.mensal += item.preco;
 
-                continue;
-
-            }
-
-            if (item.tipo === "diagnostico") {
+            } else if (item.tipo === "diagnostico") {
 
                 total.diagnostico += item.preco;
 
-                continue;
+            } else if (
 
-            }
-
-            if (
                 item.consultaPrevia ||
+
                 ["variavel", "orcamento"].includes(item.tipo)
+
             ) {
 
                 total.analise += item.preco;
 
-                continue;
+            } else {
+
+                total.avulso += item.preco;
 
             }
 
-            total.avulso += item.preco;
-
         }
-
-        /*
-         * Nenhum valor do navegador autoriza cobrança.
-         * O valor pagável depende do servidor.
-         */
-
-        total.pagavel = 0;
 
         return total;
 
@@ -530,24 +589,33 @@
         switch (item.tipo) {
 
             case "gratuito":
+
                 return "Gratuito";
 
             case "mensal":
+
                 return moeda(item.preco) + "/mês";
 
+            case "sessao":
+
+                return moeda(item.preco) + "/sessão";
+
             case "orcamento":
+
                 return item.preco > 0
+
                     ? "A partir de " + moeda(item.preco)
+
                     : "Sob orçamento";
 
             case "variavel":
+
             case "diagnostico":
+
                 return "A partir de " + moeda(item.preco);
 
-            case "sessao":
-                return moeda(item.preco) + "/sessão";
-
             default:
+
                 return moeda(item.preco);
 
         }
@@ -557,30 +625,42 @@
     function situacaoServico(item) {
 
         if (item.tipo === "gratuito") {
+
             return "Serviço gratuito";
+
         }
 
         if (item.tipo === "mensal") {
+
             return "Honorários mensais estimados";
+
         }
 
         if (item.tipo === "diagnostico") {
+
             return "Diagnóstico profissional";
+
         }
 
         if (item.tipo === "orcamento") {
+
             return "Sujeito a orçamento";
+
         }
 
         if (
             item.consultaPrevia ||
             item.tipo === "variavel"
         ) {
+
             return "Sujeito à análise prévia";
+
         }
 
         if (item.tipo === "sessao") {
+
             return "Atendimento por sessão";
+
         }
 
         return "Serviço avulso";
@@ -594,9 +674,9 @@
     function criarLinhaServico(item) {
 
         const linha = elemento(
-            "div",
-            "",
-            "cc-order-item"
+
+            "div", "", "cc-order-item"
+
         );
 
         const informacao = elemento("div");
@@ -604,30 +684,42 @@
         informacao.append(
 
             elemento(
+
                 "strong",
+
                 item.nome,
+
                 "cc-order-item-name"
+
             ),
 
             elemento(
+
                 "span",
+
                 situacaoServico(item),
+
                 "cc-order-item-description"
+
             )
 
         );
 
-        const valor = elemento(
+        linha.append(
 
-            "span",
+            informacao,
 
-            descricaoPreco(item),
+            elemento(
 
-            "cc-order-item-value"
+                "span",
+
+                descricaoPreco(item),
+
+                "cc-order-item-value"
+
+            )
 
         );
-
-        linha.append(informacao, valor);
 
         return linha;
 
@@ -642,70 +734,56 @@
         if (!itens.length) {
 
             destino.append(
-                elemento(
-                    "p",
-                    "Nenhum serviço selecionado."
-                )
+
+                elemento("p", "Nenhum serviço selecionado.")
+
             );
 
         }
 
         for (const item of itens) {
 
-            destino.append(
-                criarLinhaServico(item)
-            );
+            destino.append(criarLinhaServico(item));
 
         }
 
         const total = calcularTotais();
 
-        definirTexto(
-            "total-avulso",
-            moeda(total.avulso)
-        );
+        definirTexto("total-avulso", moeda(total.avulso));
 
-        definirTexto(
-            "total-diagnostico",
-            moeda(total.diagnostico)
-        );
+        definirTexto("total-diagnostico", moeda(total.diagnostico));
 
-        definirTexto(
-            "total-sob-analise",
-            moeda(total.analise)
-        );
+        definirTexto("total-sob-analise", moeda(total.analise));
 
-        definirTexto(
-            "total-mensal",
-            moeda(total.mensal)
-        );
+        definirTexto("total-mensal", moeda(total.mensal));
 
-        definirTexto(
-            "total-pagavel",
-            moeda(0)
-        );
+        definirTexto("total-pagavel", moeda(0));
 
     }
 
     /* ==================================================
-       06. NAVEGACAO ENTRE ETAPAS
+       06. NAVEGACAO
        ================================================== */
 
     function mostrarEtapa(etapa, rolar = true) {
 
         const permitidas = [
+
             ...ETAPAS,
+
             "carrinho-vazio"
+
         ];
 
         if (!permitidas.includes(etapa)) {
+
             return;
+
         }
 
         for (const nome of permitidas) {
 
-            $("etapa-" + nome).hidden =
-                nome !== etapa;
+            $("etapa-" + nome).hidden = nome !== etapa;
 
         }
 
@@ -715,33 +793,23 @@
 
         ETAPAS.forEach((nome, posicao) => {
 
-            const progresso = $(
-                "progresso-" + nome
-            );
+            const progresso = $("progresso-" + nome);
 
-            progresso.removeAttribute(
-                "aria-current"
-            );
+            progresso.removeAttribute("aria-current");
 
             if (posicao < indice) {
 
-                progresso.dataset.state =
-                    "concluido";
+                progresso.dataset.state = "concluido";
 
             } else if (posicao === indice) {
 
-                progresso.dataset.state =
-                    "atual";
+                progresso.dataset.state = "atual";
 
-                progresso.setAttribute(
-                    "aria-current",
-                    "step"
-                );
+                progresso.setAttribute("aria-current", "step");
 
             } else {
 
-                progresso.dataset.state =
-                    "aguardando";
+                progresso.dataset.state = "aguardando";
 
             }
 
@@ -751,16 +819,18 @@
 
             const secao = $("etapa-" + etapa);
 
-            const reduzirMovimento =
-                window.matchMedia(
-                    "(prefers-reduced-motion: reduce)"
-                ).matches;
+            const reduzirMovimento = window.matchMedia(
+
+                "(prefers-reduced-motion: reduce)"
+
+            ).matches;
 
             secao.scrollIntoView({
-                behavior: reduzirMovimento
-                    ? "auto"
-                    : "smooth",
+
+                behavior: reduzirMovimento ? "auto" : "smooth",
+
                 block: "start"
+
             });
 
             const titulo = secao.querySelector("h2");
@@ -769,9 +839,7 @@
 
                 titulo.setAttribute("tabindex", "-1");
 
-                titulo.focus({
-                    preventScroll: true
-                });
+                titulo.focus({ preventScroll: true });
 
             }
 
@@ -781,23 +849,22 @@
 
     /* ==================================================
        07. PERFIL DO CLIENTE
+
+       Dados empresariais de produtor rural devem
+       ser tratados posteriormente pelo escritorio.
        ================================================== */
 
     function atualizarPerfil() {
 
-        const perfil = $("perfil").value;
+        const empresarial = ["pj", "mei"].includes(
 
-        const empresarial = [
-            "pj",
-            "mei",
-            "rural"
-        ].includes(perfil);
+            $("perfil").value
 
-        $("dados-empresa").hidden =
-            !empresarial;
+        );
 
-        $("dados-empresa").disabled =
-            !empresarial;
+        $("dados-empresa").hidden = !empresarial;
+
+        $("dados-empresa").disabled = !empresarial;
 
         if (!empresarial) {
 
@@ -807,16 +874,14 @@
 
             $("cnpj").setCustomValidity("");
 
-            $("cnpj").removeAttribute(
-                "aria-invalid"
-            );
+            $("cnpj").removeAttribute("aria-invalid");
 
         }
 
     }
 
     /* ==================================================
-       08. VALIDACAO DO WHATSAPP
+       08. VALIDACAO DO TELEFONE
        ================================================== */
 
     function normalizarWhatsApp(valor) {
@@ -825,7 +890,9 @@
             typeof valor !== "string" ||
             !/^[0-9+()\s.-]+$/.test(valor)
         ) {
+
             return null;
+
         }
 
         let numero = valor.replace(/\D/g, "");
@@ -834,33 +901,46 @@
             [12, 13].includes(numero.length) &&
             numero.startsWith("55")
         ) {
+
             numero = numero.slice(2);
+
         }
 
-        if (![10, 11].includes(numero.length)) {
+        if (
+            ![10, 11].includes(numero.length) ||
+            /^(\d)\1+$/.test(numero)
+        ) {
+
             return null;
-        }
 
-        if (/^(\d)\1+$/.test(numero)) {
-            return null;
         }
-
-        const ddd = numero.slice(0, 2);
 
         const ddds = new Set([
+
             "11","12","13","14","15","16","17","18","19",
+
             "21","22","24","27","28",
+
             "31","32","33","34","35","37","38",
+
             "41","42","43","44","45","46","47","48","49",
+
             "51","53","54","55",
+
             "61","62","63","64","65","66","67","68","69",
+
             "71","73","74","75","77","79",
+
             "81","82","83","84","85","86","87","88","89",
+
             "91","92","93","94","95","96","97","98","99"
+
         ]);
 
-        if (!ddds.has(ddd)) {
+        if (!ddds.has(numero.slice(0, 2))) {
+
             return null;
+
         }
 
         const telefone = numero.slice(2);
@@ -869,55 +949,53 @@
             telefone.length === 9 &&
             !telefone.startsWith("9")
         ) {
+
             return null;
+
         }
 
         if (
             telefone.length === 8 &&
             !/^[2-5]/.test(telefone)
         ) {
+
             return null;
+
         }
 
         return "55" + numero;
 
     }
 
-    function formatarWhatsApp(numero) {
+    function formatarWhatsApp(valor) {
 
-        const normalizado =
-            normalizarWhatsApp(numero);
+        const numero = normalizarWhatsApp(valor);
 
-        if (!normalizado) {
-            return numero;
+        if (!numero) {
+
+            return valor;
+
         }
 
-        const nacional = normalizado.slice(2);
-
-        const ddd = nacional.slice(0, 2);
+        const nacional = numero.slice(2);
 
         const telefone = nacional.slice(2);
 
-        return "(" + ddd + ") " +
-            telefone.slice(0, -4) +
-            "-" +
+        return "(" + nacional.slice(0, 2) + ") " +
+
+            telefone.slice(0, -4) + "-" +
+
             telefone.slice(-4);
 
     }
 
     /* ==================================================
        09. VALIDACAO DO CNPJ
-
-       Suporte ao formato numerico e alfanumerico.
-       Validacao estrutural e dos digitos verificadores.
-       Nao substitui consulta cadastral oficial.
        ================================================== */
 
     function normalizarCNPJ(valor) {
 
-        return valor
-            .toUpperCase()
-            .replace(/[.\-/\s]/g, "");
+        return valor.toUpperCase().replace(/[.\-/\s]/g, "");
 
     }
 
@@ -927,9 +1005,7 @@
 
         for (let i = 0; i < base.length; i++) {
 
-            const valor = base.charCodeAt(i) - 48;
-
-            soma += valor * pesos[i];
+            soma += (base.charCodeAt(i) - 48) * pesos[i];
 
         }
 
@@ -943,27 +1019,35 @@
 
         const cnpj = normalizarCNPJ(valor);
 
-        if (!/^[A-Z0-9]{12}[0-9]{2}$/.test(cnpj)) {
-            return false;
-        }
+        if (
+            !/^[A-Z0-9]{12}[0-9]{2}$/.test(cnpj) ||
+            /^(\d)\1{13}$/.test(cnpj)
+        ) {
 
-        if (/^(\d)\1{13}$/.test(cnpj)) {
             return false;
+
         }
 
         const base = cnpj.slice(0, 12);
 
         const primeiro = calcularDigitoCNPJ(
+
             base,
+
             [5,4,3,2,9,8,7,6,5,4,3,2]
+
         );
 
         const segundo = calcularDigitoCNPJ(
+
             base + primeiro,
+
             [6,5,4,3,2,9,8,7,6,5,4,3,2]
+
         );
 
         return cnpj.slice(-2) ===
+
             String(primeiro) + String(segundo);
 
     }
@@ -973,13 +1057,19 @@
         const cnpj = normalizarCNPJ(valor);
 
         if (cnpj.length !== 14) {
+
             return valor;
+
         }
 
         return cnpj.slice(0, 2) + "." +
+
             cnpj.slice(2, 5) + "." +
+
             cnpj.slice(5, 8) + "/" +
+
             cnpj.slice(8, 12) + "-" +
+
             cnpj.slice(12);
 
     }
@@ -990,18 +1080,17 @@
 
     function limparErrosFormulario() {
 
-        const campos = $("form-checkout")
-            .querySelectorAll(
-                "input, select, textarea"
-            );
+        $("form-checkout")
 
-        campos.forEach(campo => {
+            .querySelectorAll("input, select, textarea")
 
-            campo.setCustomValidity("");
+            .forEach(campo => {
 
-            campo.removeAttribute("aria-invalid");
+                campo.setCustomValidity("");
 
-        });
+                campo.removeAttribute("aria-invalid");
+
+            });
 
     }
 
@@ -1011,19 +1100,13 @@
 
         campo.setCustomValidity(mensagem);
 
-        campo.setAttribute(
-            "aria-invalid",
-            "true"
-        );
+        campo.setAttribute("aria-invalid", "true");
 
         campo.reportValidity();
 
         campo.focus();
 
-        mostrarErro(
-            "Confira os dados informados",
-            mensagem
-        );
+        mostrarErro("Confira os dados informados", mensagem);
 
         return null;
 
@@ -1035,30 +1118,34 @@
 
         const perfil = $("perfil").value;
 
-        const nome = textoSeguro(
-            $("nome").value,
-            120
-        );
+        const nome = textoSeguro($("nome").value, 120);
 
         const email = textoSeguro(
-            $("email").value,
-            150
-        );
+
+            $("email").value, 150
+
+        ).toLowerCase();
 
         const whatsapp = normalizarWhatsApp(
+
             $("whatsapp").value
+
         );
 
         const cidade = textoSeguro(
-            $("cidade_uf").value,
-            100
+
+            $("cidade_uf").value, 100
+
         );
 
         if (!Object.hasOwn(PERFIS, perfil)) {
 
             return erroCampo(
+
                 "perfil",
+
                 "Selecione o perfil do cliente."
+
             );
 
         }
@@ -1066,20 +1153,27 @@
         if (nome.length < 3) {
 
             return erroCampo(
+
                 "nome",
+
                 "Informe seu nome completo."
+
             );
 
         }
 
         if (
             !email ||
-            !$("email").validity.valid
+            !$("email").validity.valid ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
         ) {
 
             return erroCampo(
+
                 "email",
+
                 "Informe um e-mail válido."
+
             );
 
         }
@@ -1087,8 +1181,11 @@
         if (!whatsapp) {
 
             return erroCampo(
+
                 "whatsapp",
+
                 "Informe um telefone válido com DDD."
+
             );
 
         }
@@ -1096,8 +1193,11 @@
         if (cidade.length < 3) {
 
             return erroCampo(
+
                 "cidade_uf",
+
                 "Informe sua cidade e estado."
+
             );
 
         }
@@ -1106,37 +1206,40 @@
 
         let cnpj = "";
 
-        if (["pj", "mei", "rural"].includes(perfil)) {
+        if (["pj", "mei"].includes(perfil)) {
 
             razaoSocial = textoSeguro(
-                $("razao_social").value,
-                150
+
+                $("razao_social").value, 150
+
             );
 
-            const cnpjInformado =
-                $("cnpj").value.trim();
+            const informado = $("cnpj").value.trim();
 
-            if (cnpjInformado) {
+            if (informado) {
 
-                if (!validarCNPJ(cnpjInformado)) {
+                if (!validarCNPJ(informado)) {
 
                     return erroCampo(
+
                         "cnpj",
+
                         "Confira o CNPJ informado."
+
                     );
 
                 }
 
-                cnpj = normalizarCNPJ(
-                    cnpjInformado
-                );
+                cnpj = normalizarCNPJ(informado);
 
             }
 
         }
 
         if (!$("form-checkout").reportValidity()) {
+
             return null;
+
         }
 
         return {
@@ -1156,8 +1259,9 @@
             cnpj,
 
             observacoes: textoSeguro(
-                $("observacoes").value,
-                1000
+
+                $("observacoes").value, 1000
+
             )
 
         };
@@ -1165,33 +1269,33 @@
     }
 
     /* ==================================================
-       11. RESUMO DO CLIENTE
+       11. REVISAO DO CLIENTE
        ================================================== */
 
-    function adicionarCampoResumo(
-        destino,
-        rotulo,
-        valor
-    ) {
+    function adicionarCampoResumo(destino, rotulo, valor) {
 
         const linha = elemento(
-            "div",
-            "",
-            "cc-summary-item"
+
+            "div", "", "cc-summary-item"
+
         );
 
         linha.append(
 
             elemento(
-                "span",
-                rotulo,
-                "cc-summary-label"
+
+                "span", rotulo, "cc-summary-label"
+
             ),
 
             elemento(
+
                 "strong",
+
                 valor || "Não informado",
+
                 "cc-summary-value"
+
             )
 
         );
@@ -1207,66 +1311,79 @@
         destino.replaceChildren();
 
         if (!dadosCliente) {
+
             return;
+
         }
 
         const grade = elemento(
-            "div",
-            "",
-            "cc-summary-grid"
+
+            "div", "", "cc-summary-grid"
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "Perfil",
-            PERFIS[dadosCliente.perfil]
+
+            grade, "Perfil", PERFIS[dadosCliente.perfil]
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "Nome",
-            dadosCliente.nome
+
+            grade, "Nome", dadosCliente.nome
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "E-mail",
-            dadosCliente.email
+
+            grade, "E-mail", dadosCliente.email
+
         );
 
         adicionarCampoResumo(
+
             grade,
+
             "WhatsApp",
-            formatarWhatsApp(
-                dadosCliente.whatsapp
-            )
+
+            formatarWhatsApp(dadosCliente.whatsapp)
+
         );
 
         adicionarCampoResumo(
+
             grade,
+
             "Cidade e estado",
+
             dadosCliente.cidade_uf
+
         );
 
-        if (
-            ["pj", "mei", "rural"]
-                .includes(dadosCliente.perfil)
-        ) {
+        if (["pj", "mei"].includes(dadosCliente.perfil)) {
 
             adicionarCampoResumo(
+
                 grade,
+
                 "Razão social",
+
                 dadosCliente.razao_social
+
             );
 
             adicionarCampoResumo(
+
                 grade,
+
                 "CNPJ",
+
                 dadosCliente.cnpj
-                    ? formatarCNPJ(
-                        dadosCliente.cnpj
-                    )
+
+                    ? formatarCNPJ(dadosCliente.cnpj)
+
                     : "Não informado"
+
             );
 
         }
@@ -1274,9 +1391,13 @@
         if (dadosCliente.observacoes) {
 
             adicionarCampoResumo(
+
                 grade,
+
                 "Informações adicionais",
+
                 dadosCliente.observacoes
+
             );
 
         }
@@ -1297,43 +1418,40 @@
 
         for (const item of itens) {
 
-            destino.append(
-                criarLinhaServico(item)
-            );
+            destino.append(criarLinhaServico(item));
 
             if (item.dadosSimulacao) {
 
-                const simulacao =
-                    item.dadosSimulacao;
+                const s = item.dadosSimulacao;
 
                 const grade = elemento(
-                    "div",
-                    "",
-                    "cc-summary-grid"
+
+                    "div", "", "cc-summary-grid"
+
                 );
 
                 adicionarCampoResumo(
-                    grade,
-                    "Regime tributário",
-                    simulacao.regime
+
+                    grade, "Regime tributário", s.regime
+
                 );
 
                 adicionarCampoResumo(
-                    grade,
-                    "Faixa de faturamento",
-                    simulacao.faixa
+
+                    grade, "Faixa de faturamento", s.faixa
+
                 );
 
                 adicionarCampoResumo(
-                    grade,
-                    "Setor",
-                    simulacao.setor
+
+                    grade, "Setor", s.setor
+
                 );
 
                 adicionarCampoResumo(
-                    grade,
-                    "Vínculos informados",
-                    String(simulacao.vinculos)
+
+                    grade, "Vínculos", String(s.vinculos)
+
                 );
 
                 destino.append(grade);
@@ -1357,60 +1475,69 @@
         const total = calcularTotais();
 
         const grade = elemento(
-            "div",
-            "",
-            "cc-summary-grid"
+
+            "div", "", "cc-summary-grid"
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "Serviços avulsos",
-            moeda(total.avulso)
+
+            grade, "Serviços avulsos", moeda(total.avulso)
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "Diagnósticos",
-            moeda(total.diagnostico)
+
+            grade, "Diagnósticos", moeda(total.diagnostico)
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "Valores sob análise",
-            moeda(total.analise)
+
+            grade, "Valores sob análise", moeda(total.analise)
+
         );
 
         adicionarCampoResumo(
+
             grade,
+
             "Honorários mensais estimados",
+
             moeda(total.mensal)
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "Serviços gratuitos",
-            String(total.gratuitos)
+
+            grade, "Serviços gratuitos", String(total.gratuitos)
+
         );
 
         adicionarCampoResumo(
-            grade,
-            "Pagamento imediato autorizado",
-            moeda(0)
+
+            grade, "Pagamento imediato autorizado", moeda(0)
+
         );
 
         destino.append(grade);
 
         destino.append(
+
             elemento(
+
                 "p",
-                "Os valores são estimativas e dependem de validação pelo servidor."
+
+                "Os valores são estimativas e dependem de análise profissional e validação pelo servidor."
+
             )
+
         );
 
     }
 
     /* ==================================================
-       14. DOCUMENTACAO POR SERVICO
+       14. REVISAO DOCUMENTAL
        ================================================== */
 
     function renderizarDocumentos() {
@@ -1422,83 +1549,226 @@
         for (const item of itens) {
 
             const grupo = elemento(
-                "div",
-                "",
-                "cc-document-group"
+
+                "div", "", "cc-document-group"
+
             );
 
-            grupo.append(
-                elemento("h4", item.nome)
-            );
+            grupo.append(elemento("h4", item.nome));
 
             if (!item.documentos.length) {
 
                 grupo.append(
+
                     elemento(
+
                         "p",
+
                         "Documentação a confirmar após análise profissional."
+
                     )
+
                 );
 
-                destino.append(grupo);
+            } else {
 
-                continue;
+                const lista = elemento(
 
-            }
+                    "ul", "", "cc-document-list"
 
-            const lista = elemento(
-                "ul",
-                "",
-                "cc-document-list"
-            );
-
-            for (const documento of item.documentos) {
-
-                const possui =
-                    item.documentosDisponiveis
-                        .includes(documento);
-
-                const situacao = possui
-                    ? " — Cliente informou possuir"
-                    : " — A providenciar";
-
-                lista.append(
-                    elemento(
-                        "li",
-                        documento + situacao
-                    )
                 );
 
-            }
+                for (const documento of item.documentos) {
 
-            grupo.append(lista);
+                    const situacao = item.documentosDisponiveis
+
+                        .includes(documento)
+
+                        ? " — Cliente informou possuir"
+
+                        : " — A providenciar";
+
+                    lista.append(
+
+                        elemento("li", documento + situacao)
+
+                    );
+
+                }
+
+                grupo.append(lista);
+
+            }
 
             destino.append(grupo);
 
         }
 
         destino.append(
+
             elemento(
+
                 "p",
+
                 "A indicação de posse não representa recebimento ou conferência dos documentos."
+
             )
+
         );
 
     }
 
     /* ==================================================
-       15. CONFERENCIA DO CARRINHO
+       15. WHATSAPP
        ================================================== */
+
+    function configurarWhatsApp() {
+
+        const linhas = [
+
+            "Olá! Gostaria de atendimento da Casa Contábil."
+
+        ];
+
+        if (concluido && protocolo) {
+
+            linhas.push(
+
+                "",
+
+                "Protocolo: " + protocolo,
+
+                "Gostaria de acompanhar minha solicitação."
+
+            );
+
+        } else {
+
+            linhas.push("", "Serviços de meu interesse:");
+
+            for (const item of itens) {
+
+                linhas.push(
+
+                    "- " + item.nome + ": " + descricaoPreco(item)
+
+                );
+
+            }
+
+            if (!itens.length) {
+
+                linhas.push(
+
+                    "Gostaria de conhecer os serviços disponíveis."
+
+                );
+
+            }
+
+            linhas.push(
+
+                "",
+
+                "Gostaria de confirmar as condições e receber orientações."
+
+            );
+
+        }
+
+        const url = "https://wa.me/" + WHATSAPP +
+
+            "?text=" + encodeURIComponent(linhas.join("\n"));
+
+        $("link-whatsapp").href = url;
+
+        $("link-whatsapp-confirmacao").href = url;
+
+    }
+
+    /* ==================================================
+       16. CONTROLE DO CARRINHO
+       ================================================== */
+
+    function apresentarCarrinhoVazio() {
+
+        itens = [];
+
+        dadosCliente = null;
+
+        $("btn-revisar").disabled = true;
+
+        $("btn-pagamento").disabled = true;
+
+        $("btn-confirmar").disabled = true;
+
+        $("aceite-termos").checked = false;
+
+        removerCaptcha();
+
+        renderizarLateral();
+
+        configurarWhatsApp();
+
+        mostrarEtapa("carrinho-vazio", false);
+
+        atualizarStatus(
+
+            "Selecione os serviços que deseja contratar."
+
+        );
+
+    }
+
+    function apresentarCarrinhoInvalido() {
+
+        carrinhoValido = false;
+
+        apresentarCarrinhoVazio();
+
+        mostrarErro(
+
+            "Não foi possível recuperar os serviços",
+
+            "Volte à central de serviços e refaça sua seleção."
+
+        );
+
+        atualizarStatus(
+
+            "O carrinho precisa ser revisado.",
+
+            "erro"
+
+        );
+
+    }
 
     function conferirCarrinhoAtual() {
 
+        if (!ambienteValido || concluido) {
+
+            return false;
+
+        }
+
+        if (resultadoIncerto) {
+
+            return Boolean(solicitacaoPendente);
+
+        }
+
+        if (enviando) {
+
+            return false;
+
+        }
+
         try {
 
-            const atualizado =
-                carregarCarrinho();
+            const atualizado = carregarCarrinho();
 
-            const assinatura =
-                identificarCarrinho(atualizado);
+            const assinatura = identificarCarrinho(atualizado);
 
             if (
                 assinatura !== assinaturaCarrinho ||
@@ -1512,6 +1782,14 @@
                 carrinhoValido = true;
 
                 dadosCliente = null;
+
+                chaveIdempotencia = null;
+
+                assinaturaSolicitacao = null;
+
+                solicitacaoPendente = null;
+
+                removerCaptcha();
 
                 $("aceite-termos").checked = false;
 
@@ -1534,7 +1812,9 @@
                     atualizarBotaoRevisao();
 
                     atualizarStatus(
-                        "O carrinho foi atualizado. Revise novamente sua solicitação."
+
+                        "O carrinho foi alterado. Revise sua solicitação."
+
                     );
 
                 }
@@ -1555,54 +1835,59 @@
 
     }
 
-    /* ==================================================
-       16. CONTROLE DO BOTAO DE REVISAO
-       ================================================== */
-
     function atualizarBotaoRevisao() {
 
-        const disponivel =
-            carrinhoValido &&
-            itens.length > 0;
-
-        /*
-         * O botão permite iniciar a validação.
-         * Dados inválidos impedem o avanço.
-         */
-
         $("btn-revisar").disabled =
-            !disponivel;
+
+            !ambienteValido ||
+
+            !carrinhoValido ||
+
+            !itens.length ||
+
+            enviando ||
+
+            concluido ||
+
+            resultadoIncerto;
 
     }
 
     /* ==================================================
-       17. AVANCAR PARA REVISAO
+       17. ETAPA DE REVISAO
        ================================================== */
 
     function revisar(evento) {
 
         evento.preventDefault();
 
-        limparErro();
+        if (
+            !ambienteValido ||
+            enviando ||
+            concluido ||
+            resultadoIncerto ||
+            etapaAtual !== "cadastro"
+        ) {
 
-        if (etapaAtual !== "cadastro") {
             return;
+
         }
 
+        limparErro();
+
         if (!conferirCarrinhoAtual()) {
+
             return;
+
         }
 
         const cliente = obterDadosCliente();
 
         if (!cliente) {
-            return;
-        }
 
-        /*
-         * Dados pessoais permanecem somente
-         * na memória da página.
-         */
+            return;
+
+        }
 
         dadosCliente = cliente;
 
@@ -1618,38 +1903,49 @@
 
         atualizarAceite();
 
-        atualizarStatus(
-            "Confira seus dados e serviços antes de continuar."
-        );
-
         mostrarEtapa("revisao");
 
-    }
+        atualizarStatus(
 
-    /* ==================================================
-       18. ACEITE DOS TERMOS
-       ================================================== */
+            "Confira seus dados e serviços antes de continuar."
+
+        );
+
+    }
 
     function atualizarAceite() {
 
-        const aceito =
-            $("aceite-termos").checked;
-
         $("btn-pagamento").disabled =
-            !aceito ||
+
+            !ambienteValido ||
+
+            !$("aceite-termos").checked ||
+
             !dadosCliente ||
+
             !carrinhoValido ||
-            !itens.length;
+
+            !itens.length ||
+
+            enviando ||
+
+            concluido ||
+
+            resultadoIncerto;
 
     }
 
-    /* ==================================================
-       19. VOLTAR PARA CADASTRO
-       ================================================== */
-
     function voltarCadastro() {
 
+        if (enviando || concluido || resultadoIncerto) {
+
+            return;
+
+        }
+
         limparErro();
+
+        removerCaptcha();
 
         dadosCliente = null;
 
@@ -1657,116 +1953,34 @@
 
         $("btn-pagamento").disabled = true;
 
-        $("btn-confirmar").disabled = true;
-
         mostrarEtapa("cadastro");
-
-        atualizarStatus(
-            "Você pode corrigir seus dados antes de continuar."
-        );
 
         atualizarBotaoRevisao();
 
-    }
-
-    /* ==================================================
-       20. FORMALIZACAO DA SOLICITACAO
-       ================================================== */
-
-    function abrirPagamento() {
-
-        limparErro();
-
-        if (etapaAtual !== "revisao") {
-            return;
-        }
-
-        if (!conferirCarrinhoAtual()) {
-            return;
-        }
-
-        if (
-            !dadosCliente ||
-            !$("aceite-termos").checked
-        ) {
-
-            mostrarErro(
-                "Aceite necessário",
-                "Leia e aceite os termos antes de continuar."
-            );
-
-            return;
-
-        }
-
-        definirTexto(
-            "valor-pagamento",
-            moeda(0)
-        );
-
-        $("metodos-pagamento").hidden = true;
-
-        $("metodos-pagamento").disabled = true;
-
-        const exigeAnalise = itens.some(item =>
-
-            item.consultaPrevia ||
-
-            [
-                "diagnostico",
-                "mensal",
-                "variavel",
-                "orcamento"
-            ].includes(item.tipo)
-
-        );
-
-        $("aviso-analise-previa").hidden =
-            !exigeAnalise;
-
-        definirTexto(
-            "mensagem-pagamento",
-            "Sua revisão foi concluída. O registro online ainda depende da integração com o servidor. Nenhum pedido ou pagamento foi registrado."
-        );
-
-        $("mensagem-pagamento").dataset.status =
-            "info";
-
-        $("btn-confirmar").disabled = true;
-
-        definirTexto(
-            "btn-confirmar",
-            "Registro online indisponível"
-        );
-
-        $("btn-ir-pagamento").hidden = true;
-
-        $("btn-ir-pagamento").disabled = true;
-
-        $("btn-acompanhar-pagamento").hidden = true;
-
-        $("btn-copiar-protocolo").disabled = true;
-
-        configurarWhatsApp();
-
-        mostrarEtapa("pagamento");
-
         atualizarStatus(
-            "Revisão concluída. Nenhum pagamento autorizado."
+
+            "Você pode corrigir os dados informados."
+
         );
 
     }
-
-    /* ==================================================
-       21. VOLTAR PARA REVISAO
-       ================================================== */
 
     function voltarRevisao() {
 
+        if (enviando || concluido || resultadoIncerto) {
+
+            return;
+
+        }
+
         limparErro();
 
+        removerCaptcha();
+
         if (!conferirCarrinhoAtual()) {
+
             return;
+
         }
 
         if (!dadosCliente) {
@@ -1777,250 +1991,1455 @@
 
         }
 
-        $("btn-confirmar").disabled = true;
-
-        renderizarCliente();
-
-        renderizarServicos();
-
-        renderizarFinanceiro();
-
-        renderizarDocumentos();
-
         mostrarEtapa("revisao");
 
         atualizarAceite();
 
         atualizarStatus(
+
             "Confira novamente sua solicitação."
+
         );
 
     }
 
     /* ==================================================
-       22. PROTECAO FINANCEIRA
+       18. STATUS DO TURNSTILE
        ================================================== */
 
-    function bloquearPagamento(evento) {
+    function definirStatusCaptcha(status, mensagem) {
 
-        if (evento) {
-            evento.preventDefault();
+        $("turnstile-status").dataset.status = status;
+
+        definirTexto("turnstile-status", mensagem);
+
+        const estados = {
+
+            carregando: "verificando",
+
+            aguardando: "verificando",
+
+            sucesso: "validado",
+
+            expirado: "expirado",
+
+            erro: "erro"
+
+        };
+
+        $("area-turnstile").dataset.state =
+
+            estados[status] || "verificando";
+
+    }
+
+    function tokenValido() {
+
+        return (
+
+            typeof tokenCaptcha === "string" &&
+
+            tokenCaptcha.length > 0 &&
+
+            tokenCaptcha.length <= 2048 &&
+
+            Date.now() - tokenGeradoEm <
+
+                CONFIG.turnstile.validadeTokenMs
+
+        );
+
+    }
+
+    function atualizarBotaoConfirmar() {
+
+        $("btn-confirmar").disabled = !(
+
+            ambienteValido &&
+
+            CONFIG.checkout.registroHabilitado === true &&
+
+            etapaAtual === "pagamento" &&
+
+            !enviando &&
+
+            !concluido &&
+
+            Date.now() >= aguardarAte &&
+
+            (resultadoIncerto
+
+                ? solicitacaoPendente !== null
+
+                : Boolean(dadosCliente) &&
+
+                  $("aceite-termos").checked &&
+
+                  carrinhoValido &&
+
+                  itens.length > 0) &&
+
+            tokenValido()
+
+        );
+
+    }
+
+    function invalidarToken() {
+
+        tokenCaptcha = null;
+
+        tokenGeradoEm = 0;
+
+        clearTimeout(temporizadorCaptcha);
+
+        atualizarBotaoConfirmar();
+
+    }
+
+    /* ==================================================
+       19. CARREGAR SCRIPT CLOUDFLARE
+       ================================================== */
+
+    function carregarTurnstile() {
+
+        if (
+            window.turnstile &&
+            typeof window.turnstile.render === "function"
+        ) {
+
+            return Promise.resolve(window.turnstile);
+
         }
+
+        if (promessaScript) {
+
+            return promessaScript;
+
+        }
+
+        promessaScript = new Promise((resolve, reject) => {
+
+            const script = document.createElement("script");
+
+            script.src = CONFIG.turnstile.scriptUrl;
+
+            script.async = true;
+
+            script.id = "cc-turnstile-script";
+
+            const timeout = setTimeout(() => {
+
+                script.remove();
+
+                reject(new Error("TURNSTILE_TIMEOUT"));
+
+            }, CONFIG.turnstile.timeoutCarregamentoMs);
+
+            script.onload = () => {
+
+                if (!window.turnstile?.ready) {
+
+                    clearTimeout(timeout);
+
+                    script.remove();
+
+                    reject(new Error("TURNSTILE_INDISPONIVEL"));
+
+                    return;
+
+                }
+
+                window.turnstile.ready(() => {
+
+                    clearTimeout(timeout);
+
+                    resolve(window.turnstile);
+
+                });
+
+            };
+
+            script.onerror = () => {
+
+                clearTimeout(timeout);
+
+                script.remove();
+
+                reject(new Error("TURNSTILE_FALHA"));
+
+            };
+
+            document.head.append(script);
+
+        }).catch(erro => {
+
+            promessaScript = null;
+
+            throw erro;
+
+        });
+
+        return promessaScript;
+
+    }
+
+    /* ==================================================
+       20. REMOVER E RENOVAR CAPTCHA
+       ================================================== */
+
+    function removerCaptcha() {
+
+        geracaoWidget++;
+
+        invalidarToken();
+
+        if (
+            widgetId !== null &&
+            window.turnstile
+        ) {
+
+            try {
+
+                window.turnstile.remove(widgetId);
+
+            } catch {
+                // O token local ja foi invalidado.
+            }
+
+        }
+
+        widgetId = null;
+
+        $("turnstile-widget").replaceChildren();
+
+    }
+
+    async function prepararCaptcha() {
+
+        if (
+            !ambienteValido ||
+            enviando ||
+            concluido ||
+            etapaAtual !== "pagamento"
+        ) {
+
+            return;
+
+        }
+
+        removerCaptcha();
+
+        const geracao = geracaoWidget;
+
+        $("btn-renovar-captcha").hidden = true;
+
+        definirStatusCaptcha(
+
+            "carregando",
+
+            "Carregando verificação de segurança..."
+
+        );
+
+        try {
+
+            const api = await carregarTurnstile();
+
+            if (
+                geracao !== geracaoWidget ||
+                etapaAtual !== "pagamento" ||
+                concluido
+            ) {
+
+                return;
+
+            }
+
+            definirStatusCaptcha(
+
+                "aguardando",
+
+                "Conclua a verificação de segurança."
+
+            );
+
+            const largura = $("turnstile-widget").clientWidth;
+
+            widgetId = api.render("#turnstile-widget", {
+
+                sitekey: CONFIG.turnstile.siteKey,
+
+                action: CONFIG.turnstile.action,
+
+                theme: CONFIG.turnstile.tema,
+
+                language: "pt-BR",
+
+                size: largura < 300
+
+                    ? "compact"
+
+                    : CONFIG.turnstile.tamanho,
+
+                appearance: "always",
+
+                execution: "render",
+
+                retry: "never",
+
+                "refresh-expired": "manual",
+
+                "refresh-timeout": "manual",
+
+                "response-field": false,
+
+                callback: token => {
+
+                    if (
+                        geracao !== geracaoWidget ||
+                        concluido ||
+                        enviando ||
+                        etapaAtual !== "pagamento"
+                    ) {
+
+                        return;
+
+                    }
+
+                    if (
+                        typeof token !== "string" ||
+                        !token.length ||
+                        token.length > 2048
+                    ) {
+
+                        falhaCaptcha(
+
+                            "Não foi possível validar a verificação."
+
+                        );
+
+                        return;
+
+                    }
+
+                    tokenCaptcha = token;
+
+                    tokenGeradoEm = Date.now();
+
+                    $("btn-renovar-captcha").hidden = true;
+
+                    definirStatusCaptcha(
+
+                        "sucesso",
+
+                        "Verificação concluída. Você pode registrar sua solicitação."
+
+                    );
+
+                    atualizarBotaoConfirmar();
+
+                    clearTimeout(temporizadorCaptcha);
+
+                    temporizadorCaptcha = setTimeout(() => {
+
+                        if (
+                            geracao === geracaoWidget &&
+                            !enviando &&
+                            !concluido
+                        ) {
+
+                            expirarCaptcha();
+
+                        }
+
+                    }, CONFIG.turnstile.validadeTokenMs);
+
+                },
+
+                "expired-callback": () => {
+
+                    if (
+                        geracao === geracaoWidget &&
+                        !enviando &&
+                        !concluido
+                    ) {
+
+                        expirarCaptcha();
+
+                    }
+
+                },
+
+                "timeout-callback": () => {
+
+                    if (
+                        geracao === geracaoWidget &&
+                        !enviando &&
+                        !concluido
+                    ) {
+
+                        falhaCaptcha(
+
+                            "O tempo da verificação terminou. Renove para continuar."
+
+                        );
+
+                    }
+
+                },
+
+                "error-callback": () => {
+
+                    if (
+                        geracao === geracaoWidget &&
+                        !enviando &&
+                        !concluido
+                    ) {
+
+                        falhaCaptcha(
+
+                            "Não foi possível concluir a verificação. Tente novamente."
+
+                        );
+
+                    }
+
+                },
+
+                "unsupported-callback": () => {
+
+                    if (geracao === geracaoWidget) {
+
+                        falhaCaptcha(
+
+                            "Navegador incompatível. Atualize o navegador ou fale pelo WhatsApp."
+
+                        );
+
+                    }
+
+                }
+
+            });
+
+        } catch {
+
+            if (geracao === geracaoWidget) {
+
+                falhaCaptcha(
+
+                    "Não foi possível carregar a verificação de segurança."
+
+                );
+
+            }
+
+        }
+
+    }
+
+    function falhaCaptcha(mensagem) {
+
+        invalidarToken();
+
+        definirStatusCaptcha("erro", mensagem);
+
+        $("btn-renovar-captcha").hidden = false;
+
+    }
+
+    function expirarCaptcha() {
+
+        invalidarToken();
+
+        definirStatusCaptcha(
+
+            "expirado",
+
+            "Sua verificação expirou. Renove para continuar."
+
+        );
+
+        $("btn-renovar-captcha").hidden = false;
+
+    }
+
+    /* ==================================================
+       21. FORMALIZACAO
+       ================================================== */
+
+    function abrirPagamento() {
+
+        if (
+            !ambienteValido ||
+            concluido ||
+            enviando ||
+            resultadoIncerto ||
+            etapaAtual !== "revisao"
+        ) {
+
+            return;
+
+        }
+
+        limparErro();
+
+        if (!conferirCarrinhoAtual()) {
+
+            return;
+
+        }
+
+        if (
+            !dadosCliente ||
+            !$("aceite-termos").checked
+        ) {
+
+            mostrarErro(
+
+                "Aceite necessário",
+
+                "Leia e aceite os termos antes de continuar."
+
+            );
+
+            return;
+
+        }
+
+        definirTexto("valor-pagamento", moeda(0));
+
+        $("metodos-pagamento").hidden = true;
+
+        $("metodos-pagamento").disabled = true;
+
+        $("aviso-analise-previa").hidden = !itens.some(
+
+            item =>
+
+                item.consultaPrevia ||
+
+                ["diagnostico", "mensal", "variavel", "orcamento"]
+
+                    .includes(item.tipo)
+
+        );
+
+        definirTexto(
+
+            "mensagem-pagamento",
+
+            "Conclua a verificação de segurança e registre sua solicitação. Nenhuma cobrança será realizada nesta etapa."
+
+        );
+
+        $("mensagem-pagamento").dataset.status = "info";
 
         $("btn-confirmar").disabled = true;
 
-        $("btn-ir-pagamento").disabled = true;
+        definirTexto(
+
+            "btn-confirmar",
+
+            "Registrar solicitação"
+
+        );
+
+        mostrarEtapa("pagamento");
+
+        atualizarStatus(
+
+            "Formalize sua solicitação para receber o protocolo."
+
+        );
+
+        prepararCaptcha();
+
+    }
+
+    /* ==================================================
+       22. PREPARAR DADOS PARA O SERVIDOR
+
+       Nenhum preco ou autorizacao financeira
+       e enviado pelo navegador.
+       ================================================== */
+
+    function montarSolicitacao() {
+
+        const cliente = {
+
+            ...dadosCliente
+
+        };
+
+        if (!["pj", "mei"].includes(cliente.perfil)) {
+
+            delete cliente.razao_social;
+
+            delete cliente.cnpj;
+
+        }
+
+        const servicos = itens.map(item => {
+
+            const registro = {
+
+                codigo: item.codigo,
+
+                documentos: [...item.documentos],
+
+                documentosDisponiveis: [
+
+                    ...item.documentosDisponiveis
+
+                ]
+
+            };
+
+            if (item.codigo === "mensal") {
+
+                registro.dadosSimulacao = {
+
+                    ...item.dadosSimulacao
+
+                };
+
+            }
+
+            return registro;
+
+        });
+
+        servicos.sort(
+
+            (a, b) => a.codigo.localeCompare(b.codigo)
+
+        );
+
+        return {
+
+            cliente,
+
+            itens: servicos,
+
+            aceite_termos: true,
+
+            versao_termos: CONFIG.checkout.versaoTermos
+
+        };
+
+    }
+
+    /* ==================================================
+       23. IDEMPOTENCIA
+
+       A mesma solicitacao utiliza a mesma chave
+       nas tentativas de reenvio durante esta pagina.
+
+       Nenhum dado pessoal e salvo no navegador.
+       ================================================== */
+
+    function prepararSolicitacao() {
+
+        if (resultadoIncerto && solicitacaoPendente) {
+
+            return solicitacaoPendente;
+
+        }
+
+        const dados = montarSolicitacao();
+
+        const assinatura = JSON.stringify(dados);
+
+        if (
+            !chaveIdempotencia ||
+            assinaturaSolicitacao !== assinatura
+        ) {
+
+            chaveIdempotencia = crypto.randomUUID();
+
+            assinaturaSolicitacao = assinatura;
+
+        }
+
+        solicitacaoPendente = {
+
+            chave_idempotencia: chaveIdempotencia,
+
+            ...dados
+
+        };
+
+        return solicitacaoPendente;
+
+    }
+
+    /* ==================================================
+       24. CONTROLE DE ENVIO
+       ================================================== */
+
+    function bloquearInterface(ativo) {
+
+        enviando = ativo;
+
+        $("btn-voltar-revisao").disabled =
+
+            ativo || resultadoIncerto || concluido;
+
+        $("btn-voltar-cadastro").disabled =
+
+            ativo || resultadoIncerto || concluido;
+
+        $("btn-renovar-captcha").disabled = ativo;
+
+        $("btn-confirmar").setAttribute(
+
+            "aria-busy",
+
+            String(ativo)
+
+        );
+
+        definirTexto(
+
+            "btn-confirmar",
+
+            ativo
+
+                ? "Registrando solicitação..."
+
+                : resultadoIncerto
+
+                    ? "Verificar registro novamente"
+
+                    : "Registrar solicitação"
+
+        );
+
+        carregamento(
+
+            ativo,
+
+            "Registrando sua solicitação com segurança..."
+
+        );
+
+        atualizarBotaoConfirmar();
+
+    }
+
+    /* ==================================================
+       25. VALIDAR RESPOSTA DO SERVIDOR
+       ================================================== */
+
+    function validarResposta(data) {
+
+        if (
+            !data ||
+            typeof data !== "object" ||
+            Array.isArray(data) ||
+            data.sucesso !== true ||
+            data.versao !== CONFIG.checkout.versaoApi ||
+            data.ambiente !== "teste" ||
+            typeof data.pedido_existente !== "boolean" ||
+            typeof data.protocolo !== "string" ||
+            !/^CC-\d{8}-[A-F0-9]{32}$/.test(data.protocolo) ||
+            data.status !== "solicitado" ||
+            data.pagamento_autorizado !== false ||
+            data.valor_autorizado_centavos !== 0 ||
+            data.moeda !== "BRL"
+        ) {
+
+            return false;
+
+        }
+
+        for (const campo of [
+
+            "valor_avulso_centavos",
+
+            "valor_mensal_base_centavos"
+
+        ]) {
+
+            const valor = data[campo];
+
+            if (
+
+                valor !== null &&
+
+                !(Number.isSafeInteger(valor) && valor >= 0)
+
+            ) {
+
+                return false;
+
+            }
+
+        }
+
+        return true;
+
+    }
+
+    /* ==================================================
+       26. TRATAMENTO DOS ERROS DA API
+       ================================================== */
+
+    function tratarFalhaServidor(resposta, dados) {
+
+        const codigo = dados?.codigo;
+
+        if (resposta.status === 429) {
+
+            const segundos = Number(
+
+                resposta.headers.get("Retry-After") || "900"
+
+            );
+
+            const espera = Number.isFinite(segundos)
+
+                ? Math.max(60, Math.min(segundos, 3600))
+
+                : 900;
+
+            aguardarAte = Date.now() + espera * 1000;
+
+            setTimeout(
+
+                atualizarBotaoConfirmar,
+
+                espera * 1000 + 100
+
+            );
+
+            mostrarErro(
+
+                "Limite de solicitações",
+
+                "Aguarde aproximadamente " +
+
+                Math.ceil(espera / 60) +
+
+                " minuto(s) ou fale pelo WhatsApp."
+
+            );
+
+            return;
+
+        }
+
+        if (codigo === "CAPTCHA_INVALIDO") {
+
+            mostrarErro(
+
+                "Verificação inválida",
+
+                "Renove a verificação antes de tentar novamente."
+
+            );
+
+            return;
+
+        }
 
         mostrarErro(
-            "Pagamento indisponível",
-            "A cobrança depende de autorização do servidor. Nenhum pagamento foi iniciado."
+
+            "Registro não confirmado",
+
+            "Não foi possível confirmar a solicitação. Tente novamente com os mesmos dados ou fale com o escritório."
+
         );
 
     }
 
     /* ==================================================
-       23. ATENDIMENTO PELO WHATSAPP
+       27. REGISTRAR SOLICITACAO NO SUPABASE
        ================================================== */
 
-    function configurarWhatsApp() {
+    async function registrarSolicitacao() {
 
-        const total = calcularTotais();
+        if (
+            !ambienteValido ||
+            concluido ||
+            enviando ||
+            etapaAtual !== "pagamento" ||
+            Date.now() < aguardarAte
+        ) {
 
-        const linhas = [
-
-            "Olá! Gostaria de atendimento da Casa Contábil.",
-
-            "",
-
-            "Serviços de meu interesse:"
-
-        ];
-
-        if (!itens.length) {
-
-            linhas.push(
-                "Gostaria de conhecer os serviços disponíveis."
-            );
+            return;
 
         }
 
-        for (const item of itens) {
+        limparErro();
 
-            linhas.push(
-                "- " + item.nome +
-                ": " + descricaoPreco(item)
-            );
+        if (!conferirCarrinhoAtual()) {
 
-        }
-
-        if (itens.length) {
-
-            linhas.push(
-
-                "",
-
-                "Resumo estimado:",
-
-                "Avulsos: " + moeda(total.avulso),
-
-                "Diagnósticos: " +
-                    moeda(total.diagnostico),
-
-                "Sob análise: " +
-                    moeda(total.analise),
-
-                "Mensalidade estimada: " +
-                    moeda(total.mensal),
-
-                "",
-
-                "Gostaria de confirmar as condições e receber orientações."
-
-            );
+            return;
 
         }
 
-        /*
-         * Nenhum dado pessoal preenchido no formulário
-         * é incluído automaticamente na URL.
-         */
+        if (
 
-        const mensagem = linhas.join("\n");
+            !resultadoIncerto &&
 
-        const url =
-            "https://wa.me/" +
-            WHATSAPP +
-            "?text=" +
-            encodeURIComponent(mensagem);
+            (!dadosCliente || !$("aceite-termos").checked)
 
-        $("link-whatsapp").href = url;
+        ) {
 
-        $("link-whatsapp-confirmacao").href = url;
+            mostrarErro(
+
+                "Solicitação incompleta",
+
+                "Confira os dados e o aceite dos termos."
+
+            );
+
+            return;
+
+        }
+
+        if (!tokenValido()) {
+
+            expirarCaptcha();
+
+            return;
+
+        }
+
+        let corpo;
+
+        try {
+
+            corpo = {
+
+                ...prepararSolicitacao(),
+
+                turnstile_token: tokenCaptcha
+
+            };
+
+        } catch {
+
+            mostrarErro(
+
+                "Não foi possível preparar a solicitação",
+
+                "Utilize um navegador atualizado ou fale pelo WhatsApp."
+
+            );
+
+            return;
+
+        }
+
+        const conteudo = JSON.stringify(corpo);
+
+        if (
+
+            new TextEncoder().encode(conteudo).length > 65536
+
+        ) {
+
+            mostrarErro(
+
+                "Solicitação muito extensa",
+
+                "Reduza a quantidade de serviços e documentos."
+
+            );
+
+            return;
+
+        }
+
+        const jaEraIncerto = resultadoIncerto;
+
+        bloquearInterface(true);
+
+        invalidarToken();
+
+        definirStatusCaptcha(
+
+            "carregando",
+
+            "Validando a solicitação no servidor..."
+
+        );
+
+        const controller = new AbortController();
+
+        const timeout = setTimeout(
+
+            () => controller.abort(),
+
+            CONFIG.checkout.timeoutRequisicaoMs
+
+        );
+
+        try {
+
+            const resposta = await fetch(
+
+                CONFIG.endpoints.solicitacao,
+
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type": "application/json",
+
+                        "Accept": "application/json"
+
+                    },
+
+                    body: conteudo,
+
+                    signal: controller.signal,
+
+                    credentials: "omit",
+
+                    cache: "no-store",
+
+                    redirect: "error"
+
+                }
+
+            );
+
+            const dados = await resposta.json();
+
+            if (
+
+                [200, 201].includes(resposta.status) &&
+
+                validarResposta(dados)
+
+            ) {
+
+                apresentarConfirmacao(dados);
+
+                return;
+
+            }
+
+            /*
+             * Erros confirmadamente anteriores ao
+             * registro permitem nova revisao.
+             * Respostas ambiguas preservam a chave.
+             */
+
+            const rejeicaoAnteriorAoRegistro =
+
+                [400, 403, 429].includes(resposta.status) &&
+
+                dados?.sucesso === false &&
+
+                [
+
+                    "CAPTCHA_INVALIDO",
+
+                    "ACESSO_PUBLICO_INVALIDO"
+
+                ].includes(dados.codigo);
+
+            resultadoIncerto =
+
+                jaEraIncerto ||
+
+                !rejeicaoAnteriorAoRegistro;
+
+            tratarFalhaServidor(resposta, dados);
+
+        } catch {
+
+            /*
+             * Uma falha de rede nao significa que o
+             * banco deixou de registrar o pedido.
+             */
+
+            resultadoIncerto = true;
+
+            mostrarErro(
+
+                "Não foi possível confirmar o registro",
+
+                "A conexão foi interrompida. Não crie outro pedido. Renove a verificação para repetir a mesma solicitação."
+
+            );
+
+        } finally {
+
+            clearTimeout(timeout);
+
+            bloquearInterface(false);
+
+            if (!concluido) {
+
+                prepararCaptcha();
+
+            }
+
+        }
 
     }
 
     /* ==================================================
-       24. CARRINHO VAZIO OU INVALIDO
+       28. LIMPAR CARRINHO CONCLUIDO
+
+       Nao apagar um carrinho que foi alterado
+       em outra aba durante o registro.
        ================================================== */
 
-    function apresentarCarrinhoVazio() {
+    function limparCarrinhoConfirmado() {
 
-        itens = [];
+        if (
+            CONFIG.checkout.limparCarrinhoAposConfirmacao !== true
+        ) {
 
-        dadosCliente = null;
+            return;
+
+        }
+
+        for (const tipo of ["localStorage", "sessionStorage"]) {
+
+            try {
+
+                const armazenamento = window[tipo];
+
+                const bruto = armazenamento.getItem(
+
+                    CHAVE_CARRINHO
+
+                );
+
+                if (bruto === null) {
+
+                    continue;
+
+                }
+
+                const lista = JSON.parse(bruto);
+
+                if (
+                    !Array.isArray(lista) ||
+                    lista.length > CONFIG.checkout.limiteServicos
+                ) {
+
+                    continue;
+
+                }
+
+                const normalizados = lista.map(validarItem);
+
+                if (
+
+                    identificarCarrinho(normalizados) ===
+
+                    assinaturaCarrinho
+
+                ) {
+
+                    armazenamento.removeItem(CHAVE_CARRINHO);
+
+                }
+
+            } catch {
+
+                // A falha de limpeza nao cancela o pedido.
+
+            }
+
+        }
+
+    }
+
+    /* ==================================================
+       29. CONFIRMACAO DO REGISTRO
+       ================================================== */
+
+    function apresentarConfirmacao(dados) {
+
+        concluido = true;
+
+        resultadoIncerto = false;
+
+        protocolo = dados.protocolo;
+
+        removerCaptcha();
+
+        limparErro();
+
+        definirTexto(
+
+            "confirmacao-titulo",
+
+            "Solicitação registrada!"
+
+        );
+
+        definirTexto(
+
+            "confirmacao-mensagem",
+
+            dados.pedido_existente
+
+                ? "Localizamos sua solicitação já registrada. Nenhum pedido duplicado foi criado."
+
+                : "Sua solicitação foi recebida pela Casa Contábil. Aguarde a análise profissional."
+
+        );
+
+        definirTexto(
+
+            "confirmacao-protocolo",
+
+            protocolo
+
+        );
+
+        definirTexto(
+
+            "confirmacao-status",
+
+            "Aguardando análise"
+
+        );
+
+        definirTexto(
+
+            "confirmacao-financeiro",
+
+            "Sem cobrança — R$ 0,00 autorizado"
+
+        );
+
+        definirTexto(
+
+            "confirmacao-feedback",
+
+            "Guarde seu protocolo para acompanhar o atendimento."
+
+        );
+
+        $("btn-copiar-protocolo").disabled = false;
+
+        $("btn-ir-pagamento").hidden = true;
+
+        $("btn-ir-pagamento").disabled = true;
+
+        $("btn-acompanhar-pagamento").hidden = true;
+
+        $("btn-confirmar").disabled = true;
 
         $("btn-revisar").disabled = true;
 
         $("btn-pagamento").disabled = true;
 
-        $("btn-confirmar").disabled = true;
+        $("btn-voltar-revisao").disabled = true;
 
-        $("aceite-termos").checked = false;
-
-        renderizarLateral();
+        $("btn-voltar-cadastro").disabled = true;
 
         configurarWhatsApp();
 
-        mostrarEtapa(
-            "carrinho-vazio",
-            false
-        );
+        limparCarrinhoConfirmado();
+
+        /*
+         * Limpeza dos dados pessoais da memoria e
+         * dos elementos de formulario e revisao.
+         */
+
+        dadosCliente = null;
+
+        solicitacaoPendente = null;
+
+        assinaturaSolicitacao = null;
+
+        chaveIdempotencia = null;
+
+        $("form-checkout").reset();
+
+        $("aceite-termos").checked = false;
+
+        $("resumo-cliente").replaceChildren();
+
+        mostrarEtapa("confirmacao");
 
         atualizarStatus(
-            "Selecione os serviços que deseja contratar."
-        );
 
-    }
+            "Solicitação registrada com sucesso.",
 
-    function apresentarCarrinhoInvalido() {
+            "sucesso"
 
-        carrinhoValido = false;
-
-        apresentarCarrinhoVazio();
-
-        mostrarErro(
-
-            "Não foi possível recuperar os serviços",
-
-            "Volte à central de serviços e refaça sua seleção."
-
-        );
-
-        atualizarStatus(
-            "O carrinho precisa ser revisado.",
-            "erro"
         );
 
     }
 
     /* ==================================================
-       25. CONFIGURACAO DOS EVENTOS
+       30. COPIAR PROTOCOLO
+       ================================================== */
+
+    async function copiarProtocolo() {
+
+        if (!concluido || !protocolo) {
+
+            return;
+
+        }
+
+        try {
+
+            await navigator.clipboard.writeText(protocolo);
+
+            definirTexto(
+
+                "confirmacao-feedback",
+
+                "Protocolo copiado com sucesso."
+
+            );
+
+            $("confirmacao-feedback").dataset.status =
+
+                "sucesso";
+
+        } catch {
+
+            definirTexto(
+
+                "confirmacao-feedback",
+
+                "Selecione e copie manualmente o protocolo exibido."
+
+            );
+
+            $("confirmacao-feedback").dataset.status =
+
+                "erro";
+
+        }
+
+    }
+
+    /* ==================================================
+       31. BLOQUEIO FINANCEIRO
+       ================================================== */
+
+    function bloquearPagamento(evento) {
+
+        evento?.preventDefault();
+
+        $("btn-ir-pagamento").disabled = true;
+
+        mostrarErro(
+
+            "Pagamento indisponível",
+
+            "Nenhuma cobrança está autorizada neste ambiente."
+
+        );
+
+    }
+
+    /* ==================================================
+       32. CONFIGURAR EVENTOS
        ================================================== */
 
     function configurarEventos() {
 
         $("form-checkout").addEventListener(
-            "submit",
-            revisar
+
+            "submit", revisar
+
         );
 
         $("perfil").addEventListener(
-            "change",
-            atualizarPerfil
+
+            "change", atualizarPerfil
+
         );
 
         $("aceite-termos").addEventListener(
-            "change",
-            atualizarAceite
+
+            "change", atualizarAceite
+
         );
 
         $("btn-voltar-cadastro").addEventListener(
-            "click",
-            voltarCadastro
+
+            "click", voltarCadastro
+
         );
 
         $("btn-pagamento").addEventListener(
-            "click",
-            abrirPagamento
+
+            "click", abrirPagamento
+
         );
 
         $("btn-voltar-revisao").addEventListener(
-            "click",
-            voltarRevisao
+
+            "click", voltarRevisao
+
         );
 
         $("btn-confirmar").addEventListener(
-            "click",
-            bloquearPagamento
+
+            "click", registrarSolicitacao
+
+        );
+
+        $("btn-renovar-captcha").addEventListener(
+
+            "click", prepararCaptcha
+
+        );
+
+        $("btn-copiar-protocolo").addEventListener(
+
+            "click", copiarProtocolo
+
         );
 
         $("btn-ir-pagamento").addEventListener(
-            "click",
-            bloquearPagamento
+
+            "click", bloquearPagamento
+
         );
 
-        /* LIMPEZA DE ERROS AO DIGITAR */
-
         $("form-checkout").addEventListener(
+
             "input",
+
             evento => {
+
+                if (
+                    enviando ||
+                    concluido ||
+                    resultadoIncerto
+                ) {
+
+                    return;
+
+                }
 
                 const campo = evento.target;
 
                 if (
-                    typeof campo.setCustomValidity ===
-                    "function"
+
+                    typeof campo.setCustomValidity === "function"
+
                 ) {
 
                     campo.setCustomValidity("");
 
-                    campo.removeAttribute(
-                        "aria-invalid"
-                    );
+                    campo.removeAttribute("aria-invalid");
 
                 }
-
-                limparErro();
 
                 dadosCliente = null;
 
@@ -2028,77 +3447,119 @@
 
                 $("btn-pagamento").disabled = true;
 
-            }
-        );
+                limparErro();
 
-        /* FORMATACAO DO TELEFONE */
+            }
+
+        );
 
         $("whatsapp").addEventListener(
+
             "blur",
+
             () => {
 
-                $("whatsapp").value =
-                    formatarWhatsApp(
-                        $("whatsapp").value
-                    );
+                $("whatsapp").value = formatarWhatsApp(
+
+                    $("whatsapp").value
+
+                );
 
             }
-        );
 
-        /* FORMATACAO DO CNPJ */
+        );
 
         $("cnpj").addEventListener(
+
             "blur",
+
             () => {
 
-                $("cnpj").value =
-                    formatarCNPJ(
-                        $("cnpj").value
-                    );
+                $("cnpj").value = formatarCNPJ(
+
+                    $("cnpj").value
+
+                );
 
             }
+
         );
 
-        /* ALTERACAO DO CARRINHO EM OUTRA ABA */
+        window.addEventListener("storage", evento => {
 
-        window.addEventListener(
-            "storage",
-            evento => {
+            if (
 
-                if (
+                !enviando &&
+
+                !concluido &&
+
+                !resultadoIncerto &&
+
+                (
+
                     evento.key === CHAVE_CARRINHO ||
+
                     evento.key === null
-                ) {
+
+                )
+
+            ) {
+
+                conferirCarrinhoAtual();
+
+            }
+
+        });
+
+        window.addEventListener("pageshow", evento => {
+
+            if (
+
+                evento.persisted &&
+
+                !enviando &&
+
+                !concluido
+
+            ) {
+
+                if (!resultadoIncerto) {
 
                     conferirCarrinhoAtual();
 
                 }
 
-            }
-        );
+                if (etapaAtual === "pagamento") {
 
-        /* RETORNO PELO HISTORICO DO NAVEGADOR */
-
-        window.addEventListener(
-            "pageshow",
-            evento => {
-
-                if (
-                    inicializado &&
-                    evento.persisted
-                ) {
-
-                    conferirCarrinhoAtual();
+                    prepararCaptcha();
 
                 }
 
             }
-        );
+
+        });
+
+        /*
+         * Evita abandonar um registro sem confirmacao.
+         * O navegador controla a mensagem apresentada.
+         */
+
+        window.addEventListener("beforeunload", evento => {
+
+            if (enviando || resultadoIncerto) {
+
+                evento.preventDefault();
+
+                evento.returnValue = "";
+
+            }
+
+        });
 
     }
 
     /* ==================================================
-       26. VALIDACAO DA INTERFACE
+       33. VALIDAR INTERFACE
        ================================================== */
 
     function validarInterface() {
@@ -2108,87 +3569,147 @@
             "checkout-status",
 
             "checkout-erro",
+
             "checkout-erro-titulo",
+
             "checkout-erro-descricao",
 
             "checkout-carregamento",
+
             "checkout-carregamento-texto",
 
             "etapa-carrinho-vazio",
+
             "etapa-cadastro",
+
             "etapa-revisao",
+
             "etapa-pagamento",
+
             "etapa-confirmacao",
 
             "progresso-cadastro",
+
             "progresso-revisao",
+
             "progresso-pagamento",
+
             "progresso-confirmacao",
 
             "form-checkout",
 
             "perfil",
+
             "nome",
+
             "email",
+
             "whatsapp",
+
             "cidade_uf",
 
             "dados-empresa",
+
             "razao_social",
+
             "cnpj",
+
             "observacoes",
 
             "btn-revisar",
 
             "resumo-cliente",
+
             "resumo-servicos",
+
             "resumo-financeiro",
+
             "resumo-documentos",
 
             "aceite-termos",
 
             "btn-voltar-cadastro",
+
             "btn-pagamento",
 
             "valor-pagamento",
+
             "mensagem-pagamento",
+
             "metodos-pagamento",
+
             "aviso-analise-previa",
 
             "btn-voltar-revisao",
+
             "btn-confirmar",
 
+            "confirmacao-titulo",
+
+            "confirmacao-mensagem",
+
+            "confirmacao-protocolo",
+
+            "confirmacao-status",
+
+            "confirmacao-financeiro",
+
+            "confirmacao-feedback",
+
             "btn-copiar-protocolo",
+
             "btn-ir-pagamento",
+
             "btn-acompanhar-pagamento",
 
             "checkout-itens",
 
             "total-avulso",
+
             "total-diagnostico",
+
             "total-sob-analise",
+
             "total-mensal",
+
             "total-pagavel",
 
             "link-whatsapp",
-            "link-whatsapp-confirmacao"
+
+            "link-whatsapp-confirmacao",
+
+            "area-turnstile",
+
+            "turnstile-widget",
+
+            "turnstile-status",
+
+            "btn-renovar-captcha"
 
         ];
 
         const ausentes = obrigatorios.filter(
+
             id => !$(id)
+
         );
 
         if (ausentes.length) {
 
             console.error(
+
                 "Checkout: elementos HTML ausentes.",
+
                 ausentes
+
             );
 
             definirTexto(
+
                 "checkout-status",
-                "Interface temporariamente indisponível. Atualize a página."
+
+                "Interface indisponível. Atualize a página."
+
             );
 
             return false;
@@ -2200,77 +3721,142 @@
     }
 
     /* ==================================================
-       27. INICIALIZACAO DO CHECKOUT
+       34. VALIDAR AMBIENTE
+       ================================================== */
+
+    function validarAmbiente() {
+
+        if (
+
+            !CONFIG ||
+
+            CONFIG.versao !== "2.4.0" ||
+
+            CONFIG.ambiente !== "teste" ||
+
+            CONFIG.homologacao !== true ||
+
+            CONFIG.producao !== false ||
+
+            CONFIG.pagamento?.habilitado !== false ||
+
+            CONFIG.pagamento?.producaoHabilitada !== false ||
+
+            CONFIG.seguranca?.permitirPagamentoReal !== false ||
+
+            CONFIG.checkout?.registroHabilitado !== true ||
+
+            CONFIG.checkout?.permitirCobrancaAutomatica !== false ||
+
+            CONFIG.checkout?.exigirCaptcha !== true ||
+
+            CONFIG.checkout?.versaoApi !== "2.0.0" ||
+
+            CONFIG.turnstile?.habilitado !== true ||
+
+            CONFIG.turnstile?.validarNoServidor !== true ||
+
+            CONFIG.turnstile?.action !== "checkout_registro" ||
+
+            CONFIG.turnstile?.hostname !== location.hostname ||
+
+            CONFIG.turnstile?.scriptUrl !==
+
+                "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" ||
+
+            location.origin !== "https://devdrs.github.io" ||
+
+            location.pathname !== "/casa.contabil-testes/checkout.html" ||
+
+            CONFIG.endpoints?.solicitacao !==
+
+                "https://fxpvnvhwmlmazxqbcgyj.supabase.co/functions/v1/smart-responder"
+
+        ) {
+
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+    /* ==================================================
+       35. INICIALIZACAO
        ================================================== */
 
     function iniciar() {
 
         if (inicializado) {
-            return;
-        }
 
-        /*
-         * Impede envio nativo do formulário
-         * mesmo se a inicialização falhar.
-         */
+            return;
+
+        }
 
         const formulario = $("form-checkout");
 
         if (formulario) {
 
             formulario.addEventListener(
+
                 "submit",
+
                 evento => evento.preventDefault()
+
             );
 
         }
 
+        for (const id of [
+
+            "btn-revisar",
+
+            "btn-pagamento",
+
+            "btn-confirmar",
+
+            "btn-copiar-protocolo",
+
+            "btn-ir-pagamento"
+
+        ]) {
+
+            if ($(id)) {
+
+                $(id).disabled = true;
+
+            }
+
+        }
+
         if (!validarInterface()) {
+
             return;
+
         }
 
         inicializado = true;
-
-        $("btn-revisar").disabled = true;
-
-        $("btn-pagamento").disabled = true;
-
-        $("btn-confirmar").disabled = true;
-
-        $("btn-copiar-protocolo").disabled = true;
-
-        $("btn-ir-pagamento").disabled = true;
 
         $("btn-ir-pagamento").hidden = true;
 
         $("btn-acompanhar-pagamento").hidden = true;
 
-        $("metodos-pagamento").disabled = true;
-
         $("metodos-pagamento").hidden = true;
 
+        $("metodos-pagamento").disabled = true;
+
+        $("btn-renovar-captcha").hidden = true;
+
         $("aceite-termos").checked = false;
-
-        dadosCliente = null;
-
-        configurarEventos();
-
-        atualizarPerfil();
 
         limparErro();
 
         carregamento(false);
 
-        /* VALIDACAO DO AMBIENTE */
+        ambienteValido = validarAmbiente();
 
-        if (
-            !CONFIG ||
-            CONFIG.ambiente !== "teste" ||
-            CONFIG.pagamento?.habilitado !== false ||
-            CONFIG.pagamento?.producaoHabilitado === true ||
-            CONFIG.pagamento?.producaoHabilitada !== false ||
-            CONFIG.seguranca?.permitirPagamentoReal !== false
-        ) {
+        if (!ambienteValido) {
 
             mostrarErro(
 
@@ -2281,22 +3867,26 @@
             );
 
             atualizarStatus(
+
                 "Checkout bloqueado por segurança.",
+
                 "erro"
+
             );
 
             return;
 
         }
 
-        /* RECUPERACAO DO PEDIDO */
+        configurarEventos();
+
+        atualizarPerfil();
 
         try {
 
             itens = carregarCarrinho();
 
-            assinaturaCarrinho =
-                identificarCarrinho(itens);
+            assinaturaCarrinho = identificarCarrinho(itens);
 
             carrinhoValido = true;
 
@@ -2320,42 +3910,48 @@
 
         }
 
-        mostrarEtapa(
-            "cadastro",
-            false
-        );
+        mostrarEtapa("cadastro", false);
 
         atualizarBotaoRevisao();
 
-        const quantidade = itens.length;
-
         atualizarStatus(
 
-            quantidade === 1
+            itens.length +
 
-                ? "1 serviço selecionado. Preencha seus dados para continuar."
+            (itens.length === 1
 
-                : quantidade +
-                    " serviços selecionados. Preencha seus dados para continuar."
+                ? " serviço selecionado."
+
+                : " serviços selecionados.") +
+
+            " Preencha seus dados para continuar."
 
         );
 
         console.info(
-            "Casa Contábil — Checkout v2.1.0 inicializado."
+
+            "Casa Contábil — Checkout v" + VERSAO +
+
+            " inicializado em homologação."
+
         );
 
     }
 
     /* ==================================================
-       28. EXECUCAO
+       36. EXECUCAO
        ================================================== */
 
     if (document.readyState === "loading") {
 
         document.addEventListener(
+
             "DOMContentLoaded",
+
             iniciar,
+
             { once: true }
+
         );
 
     } else {
@@ -2370,26 +3966,25 @@
    FIM - CHECKOUT.JS
 
    CASA CONTABIL
-   VERSAO: 2.1.0
+   VERSAO: 3.0.0
 
    IMPLEMENTADO:
    - Recuperacao do carrinho
-   - Validacao estrutural dos servicos
-   - Resumo financeiro estimado
-   - Cadastro do cliente
-   - Validacao de telefone e CNPJ
-   - Revisao dos servicos
-   - Revisao dos documentos
+   - Validacao de dados
+   - Revisao comercial
+   - Validacao documental
    - Aceite dos termos
-   - Navegacao entre etapas
+   - Cloudflare Turnstile
+   - Controle de expiracao
+   - Idempotencia durante a pagina
+   - Comunicacao smart-responder
+   - Protocolo retornado pelo servidor
+   - Tratamento de falhas de conexao
+   - Controle de envios simultaneos
+   - Confirmacao visual
+   - Copia do protocolo
    - Atendimento pelo WhatsApp
 
-   PENDENTE:
-   - Registro efetivo no Supabase
-   - Validacao comercial pelo servidor
-   - Protocolo individual
-   - Autorizacao financeira
-   - Encaminhamento ao Mercado Pago
+   PAGAMENTOS REAIS: DESATIVADOS
 
-   PAGAMENTOS REAIS DESATIVADOS
    ================================================== */
