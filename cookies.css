@@ -1,1 +1,236 @@
 
+/* ==================================================
+   CASA CONTABIL
+   GERENCIAMENTO DE COOKIES — V1.6
+   ARQUIVO: cookies.css
+   ================================================== */
+
+#cc-cookie-banner,
+#cc-cookie-preferencias,
+#cc-cookie-gerenciar {
+    font-family: Inter, Arial, sans-serif;
+    box-sizing: border-box;
+}
+
+#cc-cookie-banner *,
+#cc-cookie-preferencias * {
+    box-sizing: border-box;
+}
+
+#cc-cookie-banner[hidden],
+#cc-cookie-preferencias[hidden],
+#cc-cookie-gerenciar[hidden] {
+    display: none !important;
+}
+
+/* BANNER PRINCIPAL */
+
+#cc-cookie-banner {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    right: 20px;
+    z-index: 10000;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+    background: #0A2540;
+    color: #FFFFFF;
+    border: 1px solid #B8935B;
+    border-radius: 14px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, .25);
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+}
+
+.cc-cookie-titulo {
+    margin: 0 0 12px;
+    font-size: 19px;
+    font-weight: 700;
+    color: #FFFFFF;
+}
+
+.cc-cookie-texto {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #E2E8F0;
+}
+
+.cc-cookie-link {
+    color: #E2C99F !important;
+    text-decoration: underline;
+    font-size: 13px;
+}
+
+.cc-cookie-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+/* BOTOES */
+
+.cc-cookie-btn {
+    min-height: 44px;
+    padding: 12px 18px;
+    border: 1px solid #B8935B;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s;
+}
+
+.cc-cookie-btn-principal {
+    background: #B8935B;
+    color: #0A2540;
+}
+
+.cc-cookie-btn-principal:hover {
+    background: #D2B482;
+}
+
+.cc-cookie-btn-secundario {
+    background: transparent;
+    color: #FFFFFF;
+}
+
+.cc-cookie-btn-secundario:hover {
+    background: #173B5D;
+}
+
+.cc-cookie-btn:focus-visible,
+.cc-cookie-link:focus-visible,
+#cc-cookie-gerenciar:focus-visible,
+.cc-cookie-opcao input:focus-visible {
+    outline: 3px solid #E2C99F;
+    outline-offset: 3px;
+}
+
+/* PAINEL DE PREFERENCIAS */
+
+#cc-cookie-preferencias {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 32px);
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    z-index: 10002;
+    padding: 26px;
+    border: 1px solid #B8935B;
+    border-radius: 14px;
+    background: #0A2540;
+    color: #FFFFFF;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .55);
+}
+
+.cc-cookie-opcao {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+.cc-cookie-opcao strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #FFFFFF;
+    font-size: 14px;
+}
+
+.cc-cookie-opcao p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #CBD5E1;
+}
+
+.cc-cookie-opcao input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: #B8935B;
+    cursor: pointer;
+}
+
+.cc-cookie-obrigatorio {
+    color: #E2C99F;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* BOTAO PERMANENTE DE PRIVACIDADE */
+
+#cc-cookie-gerenciar {
+    position: fixed;
+    bottom: 22px;
+    left: 20px;
+    z-index: 999;
+    padding: 10px 14px;
+    background: #0A2540;
+    color: #FFFFFF;
+    border: 1px solid #B8935B;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,.15);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 600px) {
+
+    #cc-cookie-banner {
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        padding: 18px;
+    }
+
+    .cc-cookie-titulo {
+        font-size: 17px;
+    }
+
+    .cc-cookie-texto {
+        font-size: 13px;
+    }
+
+    .cc-cookie-acoes {
+        flex-direction: column;
+    }
+
+    .cc-cookie-btn {
+        width: 100%;
+    }
+
+    #cc-cookie-preferencias {
+        padding: 20px;
+    }
+
+    #cc-cookie-gerenciar {
+        bottom: 14px;
+        left: 14px;
+        font-size: 11px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cc-cookie-btn {
+        transition: none;
+    }
+
+}
+
+/* FIM DO ARQUIVO COOKIES.CSS */
+
