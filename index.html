@@ -1,8 +1,30 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
+
+    <!-- GOOGLE TAG MANAGER -->
+
+    <script>
+    (function(w,d,s,l,i){
+        w[l]=w[l]||[];
+        w[l].push({
+            'gtm.start': new Date().getTime(),
+            event:'gtm.js'
+        });
+        var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),
+            dl=l!='dataLayer'?'&l='+l:'';
+
+        j.async=true;
+        j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;
+
+        f.parentNode.insertBefore(j,f);
+
+    })(window,document,'script','dataLayer','GTM-TPCDC789');
+    </script>
+
+    <!-- END GOOGLE TAG MANAGER -->
 
     <meta charset="UTF-8">
 
@@ -18,7 +40,7 @@
 
     <meta name="theme-color" content="#0A2540">
 
-    <meta name="robots" content="noindex, nofollow">
+    <meta name="robots" content="index, follow">
 
     <!-- REDES SOCIAIS -->
 
@@ -139,6 +161,19 @@
 </head>
 
 <body>
+
+<!-- GOOGLE TAG MANAGER (NOSCRIPT) -->
+
+<noscript>
+    <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-TPCDC789"
+        height="0"
+        width="0"
+        style="display:none;visibility:hidden">
+    </iframe>
+</noscript>
+
+<!-- END GOOGLE TAG MANAGER (NOSCRIPT) -->
 
 <!-- ==============================================
      01. CABECALHO E NAVEGACAO
@@ -900,6 +935,8 @@
 
 </section>
 
+<!-- FIM DA PARTE 2 -->
+<!-- FIM DA PARTE 1 -->
 <!-- ==============================================
      06. SIMULADOR DE HONORARIOS
      ============================================== -->
@@ -1218,7 +1255,8 @@
 
 </section>
 
-<!-- ==============================================
+<!-- FIM DA PARTE 3 -->
+    <!-- ==============================================
      08. COMO FUNCIONA A CONTRATACAO
      ============================================== -->
 
@@ -1667,6 +1705,7 @@
 
 </section>
 
+<!-- FIM DA PARTE 4 -->
 <!-- ==============================================
      13. PERGUNTAS FREQUENTES
      ============================================== -->
@@ -2313,6 +2352,7 @@
 
 </a>
 
+<!-- FIM DA PARTE 5 -->
 <!-- ==============================================
      17. JAVASCRIPT DA PAGINA PRINCIPAL
      ============================================== -->
@@ -2708,12 +2748,417 @@
     atualizarCarrinho();
 
     console.info(
-        "Casa Contábil — Página institucional 1.4"
+        "Casa Contábil — Página institucional 1.5"
     );
 
 })();
 
 </script>
+
+<!-- ==============================================
+     18. GOOGLE ADS E GOOGLE TAG MANAGER
+     RASTREAMENTO COMERCIAL
+     ============================================== -->
+
+<script>
+
+(function () {
+
+    "use strict";
+
+    // ==========================================
+    // INICIALIZACAO DA CAMADA DE DADOS
+    // ==========================================
+
+    window.dataLayer =
+        window.dataLayer || [];
+
+    // Evita registrar o mesmo listener duas vezes.
+
+    if (window.ccRastreamentoInicializado) {
+
+        return;
+
+    }
+
+    window.ccRastreamentoInicializado = true;
+
+    // ==========================================
+    // FUNCAO DE REGISTRO DE EVENTOS
+    // ==========================================
+
+    function registrarEvento(
+        nomeEvento,
+        canal,
+        localizacao
+    ) {
+
+        try {
+
+            window.dataLayer.push({
+
+                event: nomeEvento,
+
+                canal: canal,
+
+                localizacao_botao: localizacao,
+
+                pagina: window.location.pathname
+
+            });
+
+        } catch (erro) {
+
+            console.warn(
+                "Casa Contábil: falha no registro do evento."
+            );
+
+        }
+
+    }
+
+    // ==========================================
+    // IDENTIFICAR LOCALIZACAO DO BOTAO
+    // ==========================================
+
+    function identificarLocalizacao(link) {
+
+        if (
+            link.classList.contains(
+                "cc-atendimento-flutuante"
+            )
+        ) {
+
+            return "whatsapp_flutuante";
+
+        }
+
+        const secao = link.closest(
+            "section[id], header[id], footer[id]"
+        );
+
+        if (secao && secao.id) {
+
+            return secao.id;
+
+        }
+
+        return "pagina_inicial";
+
+    }
+
+    // ==========================================
+    // MONITORAMENTO DOS CLIQUES
+    // ==========================================
+
+    document.addEventListener(
+
+        "click",
+
+        function (evento) {
+
+            const elemento = evento.target;
+
+            if (!(elemento instanceof Element)) {
+
+                return;
+
+            }
+
+            const link = elemento.closest(
+                "a[href]"
+            );
+
+            if (!link) {
+
+                return;
+
+            }
+
+            const href =
+                link.getAttribute("href") || "";
+
+            let destino;
+
+            try {
+
+                destino = new URL(
+                    href,
+                    window.location.href
+                );
+
+            } catch (erro) {
+
+                return;
+
+            }
+
+            const localizacao =
+                identificarLocalizacao(link);
+
+            // ==================================
+            // 01. CLIQUES NO WHATSAPP
+            // ==================================
+
+            if (
+
+                destino.hostname === "wa.me" ||
+
+                destino.hostname === "api.whatsapp.com" ||
+
+                destino.hostname === "web.whatsapp.com"
+
+            ) {
+
+                registrarEvento(
+
+                    "cc_whatsapp_click",
+
+                    "whatsapp",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 02. CLIQUES NO TELEFONE
+            // ==================================
+
+            if (destino.protocol === "tel:") {
+
+                registrarEvento(
+
+                    "cc_telefone_click",
+
+                    "telefone",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 03. CLIQUES NO EMAIL
+            // ==================================
+
+            if (destino.protocol === "mailto:") {
+
+                registrarEvento(
+
+                    "cc_email_click",
+
+                    "email",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 04. CLIQUES NO INSTAGRAM
+            // ==================================
+
+            if (
+
+                destino.hostname === "instagram.com" ||
+
+                destino.hostname === "www.instagram.com"
+
+            ) {
+
+                registrarEvento(
+
+                    "cc_instagram_click",
+
+                    "instagram",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 05. SIMULADOR DE HONORARIOS
+            // ==================================
+
+            if (
+
+                destino.origin === window.location.origin &&
+
+                destino.pathname.endsWith(
+                    "/atendimento.html"
+                ) &&
+
+                destino.hash === "#regime"
+
+            ) {
+
+                registrarEvento(
+
+                    "cc_simulador_click",
+
+                    "simulador",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 06. ACESSO AO CARRINHO
+            // ==================================
+
+            if (
+
+                destino.origin === window.location.origin &&
+
+                destino.pathname.endsWith(
+                    "/atendimento.html"
+                ) &&
+
+                destino.hash === "#meu-carrinho"
+
+            ) {
+
+                registrarEvento(
+
+                    "cc_carrinho_click",
+
+                    "carrinho",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 07. ACESSO AO CATALOGO
+            // ==================================
+
+            if (
+
+                destino.origin === window.location.origin &&
+
+                destino.pathname.endsWith(
+                    "/atendimento.html"
+                ) &&
+
+                destino.hash === "#catalogo"
+
+            ) {
+
+                registrarEvento(
+
+                    "cc_catalogo_click",
+
+                    "catalogo",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 08. SOLICITACAO DE REUNIAO
+            // ==================================
+
+            if (
+
+                destino.origin === window.location.origin &&
+
+                destino.pathname === window.location.pathname &&
+
+                destino.hash === "#agendamento"
+
+            ) {
+
+                registrarEvento(
+
+                    "cc_agendamento_click",
+
+                    "agendamento",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+            // ==================================
+            // 09. CENTRAL DE AUTOATENDIMENTO
+            // ==================================
+
+            if (
+
+                destino.origin === window.location.origin &&
+
+                destino.pathname.endsWith(
+                    "/atendimento.html"
+                )
+
+            ) {
+
+                registrarEvento(
+
+                    "cc_autoatendimento_click",
+
+                    "autoatendimento",
+
+                    localizacao
+
+                );
+
+                return;
+
+            }
+
+        },
+
+        true
+
+    );
+
+    // ==========================================
+    // CONFIRMACAO DA INICIALIZACAO
+    // ==========================================
+
+    console.info(
+
+        "Casa Contábil — Rastreamento comercial inicializado."
+
+    );
+
+})();
+
+</script>
+
+<!-- ==============================================
+     FIM DA PARTE 6
+     ============================================== -->
 
 </body>
 
@@ -2721,5 +3166,7 @@
 
 <!-- ==============================================
      FIM DO ARQUIVO INDEX.HTML
-     CASA CONTABIL — VERSAO 1.4
+     CASA CONTABIL — VERSAO 1.5
+     INTEGRACAO GOOGLE TAG MANAGER
+     CONTAINER GTM-TPCDC789
      ============================================== -->
