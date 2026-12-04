@@ -1,302 +1,768 @@
 
 /* ===================================================
-   CASA CONTÁBIL
-   COMPLEMENTO COMERCIAL — VERSÃO 1.4
-   Carregar depois do style.css
+   CASA CONTABIL
+   COMERCIAL.CSS
+   VERSAO 3.0.0
+
+   PADRONIZACAO VISUAL COMERCIAL
+
+   Carregar depois de style.css
+   Compativel com header.css
+   =================================================== */
+
+/* ===================================================
+   01. IDENTIDADE VISUAL
    =================================================== */
 
 .cc-shop {
+
+    --cc-navy: #0A2540;
+    --cc-gold: #B8935B;
+    --cc-white: #FFFFFF;
+    --cc-background: #FFFFFF;
+    --cc-surface: #F8FAFC;
+    --cc-border: #E2E8F0;
+    --cc-text: #0A2540;
+    --cc-muted: #64748B;
+    --cc-danger: #B42318;
     --cc-whatsapp: #187C45;
-    padding-bottom: 90px;
+
+    box-sizing: border-box;
+
+    width: calc(100% - 48px);
+    max-width: 1320px;
+
+    margin: 0 auto;
+    padding: 48px 24px 90px;
+
+    background: transparent;
+
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    color: var(--cc-text);
+
+}
+
+body:has(> .cc-shop) {
+
+    background: #FFFFFF;
+
+}
+
+body:has(> .site-header):has(> .cc-shop) {
+
+    padding-top: var(--header-h, 80px);
+
+}
+
+.cc-shop *,
+.cc-shop *::before,
+.cc-shop *::after {
+
+    box-sizing: border-box;
+
+}
+
+.cc-shop h1 {
+
+    color: var(--cc-navy);
+
+    font-size: clamp(1.8rem, 3vw, 2.6rem);
+
+    line-height: 1.25;
+
+    margin-bottom: 16px;
+
+}
+
+.cc-shop h2 {
+
+    color: var(--cc-navy);
+
+    line-height: 1.35;
+
+}
+
+.cc-shop section {
+
+    scroll-margin-top:
+        calc(var(--header-h, 80px) + 24px);
+
 }
 
 /* ===================================================
-   01. NAVEGAÇÃO COMERCIAL
+   02. NAVEGACAO COMERCIAL
+   Compatibilidade com paginas anteriores
    =================================================== */
 
 .cc-shop .cc-nav-comercial,
 .cc-shop .cc-carrinho-acoes,
 .cc-shop .cc-catalogo-acoes {
+
     display: flex;
+
     flex-wrap: wrap;
+
     gap: 12px;
+
     margin: 20px 0;
+
     align-items: center;
+
 }
 
 .cc-shop .cc-nav-comercial {
+
     padding-bottom: 16px;
-    border-bottom: 1px solid var(--cc-border);
+
+    border-bottom:
+        1px solid var(--cc-border);
+
 }
 
 .cc-shop .cc-nav-comercial a {
+
     display: inline-flex;
+
     align-items: center;
     justify-content: center;
+
     min-height: 44px;
+
     padding: 10px 16px;
-    background: #0A2540;
-    color: white;
-    border-radius: 8px;
+
+    background: transparent;
+
+    color: var(--cc-navy);
+
+    border-radius: 0;
+
     font-weight: 600;
+
     font-size: 14px;
+
+    text-decoration: none;
+
+}
+
+.cc-shop .cc-nav-comercial a:hover {
+
+    color: var(--cc-gold);
+
 }
 
 /* ===================================================
-   02. CATÁLOGO DE SERVIÇOS
+   03. CATALOGO DE SERVICOS
    =================================================== */
 
 .cc-shop #catalogo {
+
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+
+    grid-template-columns:
+        repeat(4, minmax(0, 1fr));
+
+    gap: 20px;
+
 }
 
 .cc-shop #catalogo article {
+
     min-width: 0;
+
     overflow-wrap: anywhere;
+
+    background: var(--cc-white);
+
+    border: 1px solid var(--cc-border);
+
+    border-radius: 12px;
+
+    padding: 20px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+
+}
+
+.cc-shop #catalogo article:hover {
+
+    border-color: var(--cc-gold);
+
+    box-shadow:
+        0 6px 20px rgba(10, 37, 64, 0.07);
+
 }
 
 .cc-shop .cc-catalogo-acoes {
+
     justify-content: center;
+
 }
 
 .cc-shop .cc-catalogo-acoes button {
-    background: white;
-    color: #0A2540;
-    border: 1px solid #B8935B;
+
+    background: var(--cc-white);
+
+    color: var(--cc-navy);
+
+    border: 1px solid var(--cc-gold);
+
     width: auto;
+
+    min-height: 44px;
+
+    border-radius: 8px;
+
 }
 
 /* ===================================================
-   03. CARRINHO DE SERVIÇOS
+   04. CARRINHO DE SERVICOS
    =================================================== */
 
+.cc-shop #carrinho {
+
+    display: grid;
+
+    gap: 12px;
+
+    margin: 20px 0;
+
+}
+
 .cc-shop .cc-carrinho-acoes button {
+
     width: auto;
+
+    min-height: 44px;
+
+    border-radius: 8px;
+
 }
 
 .cc-shop #limpar-carrinho:not(:disabled) {
-    background: white;
-    color: #B42318;
+
+    background: var(--cc-white);
+
+    color: var(--cc-danger);
+
     border: 1px solid #D9A5A5;
+
 }
 
-.cc-shop #continuar:not(:disabled) {
-    background: #B8935B;
-    color: #0A2540;
+.cc-shop #limpar-carrinho:not(:disabled):hover {
+
+    background: #FFF5F5;
+
+}
+
+.cc-shop #total {
+
+    background: var(--cc-navy);
+
+    color: var(--cc-white);
+
+    border: none;
+
+    border-radius: 12px;
+
+    padding: 24px;
+
+    margin: 20px 0;
+
+}
+
+.cc-shop #total p,
+.cc-shop #total strong,
+.cc-shop #total small {
+
+    color: var(--cc-white);
+
 }
 
 .cc-shop #total p {
-    color: #FFFFFF;
+
+    line-height: 1.65;
+
+}
+
+.cc-shop #continuar:not(:disabled) {
+
+    background: var(--cc-gold);
+
+    color: var(--cc-navy);
+
+    font-weight: 700;
+
+    min-height: 52px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    transition:
+        background 0.2s ease;
+
+}
+
+.cc-shop #continuar:not(:disabled):hover {
+
+    background: #C9A772;
+
+}
+
+.cc-shop button:disabled {
+
+    cursor: not-allowed;
+
+    opacity: 0.55;
+
 }
 
 /* ===================================================
-   04. FORMAS DE PAGAMENTO
+   05. FORMAS DE PAGAMENTO
+
+   Preservadas para integracao financeira futura.
+   Este CSS nao habilita pagamentos.
    =================================================== */
 
 .cc-shop #metodos-pagamento {
+
     border: 0;
+
     padding: 0;
+
     margin: 24px 0;
+
     min-width: 0;
+
 }
 
 .cc-shop #metodos-pagamento legend {
+
     font-weight: 700;
+
     margin-bottom: 16px;
-    color: #0A2540;
+
+    color: var(--cc-navy);
+
 }
 
 .cc-shop .cc-metodo {
+
     display: flex;
+
     flex-direction: row;
+
     align-items: center;
+
     gap: 16px;
+
     padding: 18px;
+
     margin-bottom: 12px;
-    border: 2px solid #E2E8F0;
+
+    border: 2px solid var(--cc-border);
+
     border-radius: 12px;
-    background: white;
+
+    background: var(--cc-white);
+
     cursor: pointer;
+
     min-height: 90px;
+
 }
 
 .cc-shop .cc-metodo:hover,
 .cc-shop .cc-metodo:has(input:checked) {
-    border-color: #B8935B;
+
+    border-color: var(--cc-gold);
+
 }
 
 .cc-shop .cc-metodo:has(input:checked) {
+
     background: #FCF8F0;
-    box-shadow: 0 0 0 1px #B8935B;
+
+    box-shadow:
+        0 0 0 1px var(--cc-gold);
+
 }
 
 .cc-shop .cc-metodo:focus-within {
-    outline: 2px solid #0A2540;
+
+    outline: 2px solid var(--cc-navy);
+
     outline-offset: 3px;
+
 }
 
 .cc-shop .cc-metodo input[type="radio"] {
+
     appearance: auto;
+
     width: 20px !important;
+
     height: 20px !important;
+
     min-height: 0 !important;
+
     padding: 0 !important;
+
     margin: 0 !important;
+
     flex: 0 0 20px;
-    accent-color: #0A2540;
+
+    accent-color: var(--cc-navy);
+
 }
 
-/* Ícones dos meios de pagamento */
+/* ICONES DOS MEIOS DE PAGAMENTO */
 
 .cc-shop .cc-metodo-icone {
+
     display: grid;
+
     place-items: center;
+
     width: 48px;
+
     height: 48px;
+
     flex: 0 0 48px;
-    background: #0A2540;
-    color: white;
+
+    background: var(--cc-navy);
+
+    color: var(--cc-white);
+
     border-radius: 9px;
+
 }
 
 .cc-shop .cc-metodo-icone svg {
+
     width: 26px;
+
     height: 26px;
+
     fill: none;
+
     stroke: currentColor;
+
     stroke-width: 1.6;
+
 }
 
 .cc-shop .cc-metodo-info {
+
     flex: 1;
+
     min-width: 0;
+
 }
 
 .cc-shop .cc-metodo-info strong,
 .cc-shop .cc-metodo-info small {
+
     display: block;
+
 }
 
 .cc-shop .cc-metodo-info small {
+
     color: #475569;
+
     font-weight: 400;
+
 }
 
 /* ===================================================
-   05. CHECKBOXES E DOCUMENTAÇÃO
+   06. CHECKBOXES E ACEITES
+
+   Preservados para termos, contratos e formularios.
    =================================================== */
 
 .cc-shop .cc-check {
+
     display: flex;
+
     flex-direction: row;
+
     align-items: flex-start;
+
     gap: 10px;
+
     margin: 16px 0;
+
 }
 
 .cc-shop .cc-check input[type="checkbox"] {
+
     width: 18px;
+
     height: 18px;
+
     flex: 0 0 18px;
+
     margin: 3px 0 0;
+
+    accent-color: var(--cc-navy);
+
 }
 
 /* ===================================================
-   06. ATENDIMENTO PELO WHATSAPP
+   07. ATENDIMENTO E SUPORTE
+
+   WhatsApp preservado na area de suporte.
+   Nao sera utilizado no novo cabecalho.
    =================================================== */
 
 .cc-shop a.cc-whatsapp-btn {
+
     display: inline-flex;
+
     align-items: center;
+
     justify-content: center;
-    background: var(--cc-whatsapp);
-    color: white !important;
+
+    background: var(--cc-navy);
+
+    color: var(--cc-white) !important;
+
     border-radius: 9px;
+
     padding: 12px 20px;
+
     min-height: 48px;
+
     font-weight: 700;
+
     text-decoration: none;
+
 }
 
 .cc-shop a.cc-whatsapp-btn:hover {
-    background: #126238;
+
+    background: #163B5C;
+
 }
 
 .cc-shop a.cc-whatsapp-flutuante {
+
     position: fixed;
+
     right: 16px;
+
     bottom: 16px;
+
     z-index: 1000;
+
     margin: 0;
-    box-shadow: 0 4px 18px #0003;
+
+    box-shadow:
+        0 4px 18px rgba(0, 0, 0, 0.2);
+
 }
 
 .cc-shop .cc-suporte {
-    background: #F8FAFC;
+
+    background: var(--cc-surface);
+
     border: 1px solid var(--cc-border);
+
     border-radius: 12px;
-    padding: 20px;
+
+    padding: 24px;
+
     margin: 28px 0;
+
 }
 
 /* ===================================================
-   07. FORMULÁRIO DE CONTRATAÇÃO
+   08. FORMULARIOS DE CONTRATACAO
    =================================================== */
 
 .cc-shop #form-checkout input,
 .cc-shop #form-checkout select,
 .cc-shop #form-checkout textarea {
+
     margin-bottom: 14px;
+
 }
 
-/* Controle de elementos ocultos */
+.cc-shop input:not([type="checkbox"]):not([type="radio"]),
+.cc-shop select,
+.cc-shop textarea {
 
-.cc-shop [hidden] {
-    display: none !important;
+    max-width: 100%;
+
+}
+
+.cc-shop input:focus-visible,
+.cc-shop select:focus-visible,
+.cc-shop textarea:focus-visible,
+.cc-shop button:focus-visible,
+.cc-shop a:focus-visible {
+
+    outline: 2px solid var(--cc-gold);
+
+    outline-offset: 3px;
+
 }
 
 /* ===================================================
-   08. RESPONSIVIDADE — TABLETS
+   09. CONTROLE DE VISIBILIDADE
+   =================================================== */
+
+.cc-shop [hidden] {
+
+    display: none !important;
+
+}
+
+/* ===================================================
+   10. RESPONSIVIDADE - COMPUTADORES
+   =================================================== */
+
+@media (max-width: 1200px) {
+
+    .cc-shop {
+
+        width: calc(100% - 32px);
+
+        padding: 36px 16px 80px;
+
+    }
+
+    .cc-shop #catalogo {
+
+        gap: 16px;
+
+    }
+
+}
+
+/* ===================================================
+   11. RESPONSIVIDADE - TABLETS
    =================================================== */
 
 @media (max-width: 950px) {
 
     .cc-shop #catalogo {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+
     }
 
 }
 
 /* ===================================================
-   09. RESPONSIVIDADE — CELULARES
+   12. RESPONSIVIDADE - CELULARES
    =================================================== */
 
 @media (max-width: 560px) {
 
+    .cc-shop {
+
+        width: 100%;
+
+        margin: 0 auto;
+
+        padding: 28px 16px 80px;
+
+    }
+
+    .cc-shop h1 {
+
+        font-size: 1.65rem;
+
+    }
+
     .cc-shop #catalogo {
+
         grid-template-columns: 1fr;
+
+        gap: 14px;
+
+    }
+
+    .cc-shop #catalogo article {
+
+        padding: 18px;
+
     }
 
     .cc-shop .cc-carrinho-acoes button {
+
         width: 100%;
+
+    }
+
+    .cc-shop #continuar {
+
+        width: 100%;
+
+    }
+
+    .cc-shop #total {
+
+        padding: 20px;
+
     }
 
     .cc-shop .cc-metodo {
+
         gap: 10px;
+
         padding: 12px;
+
     }
 
     .cc-shop .cc-metodo-icone {
+
         width: 38px;
+
         height: 38px;
+
         flex-basis: 38px;
+
+    }
+
+    .cc-shop .cc-suporte {
+
+        padding: 18px;
+
     }
 
 }
 
 /* ===================================================
-   FIM DO ARQUIVO COMERCIAL.CSS
-   CASA CONTÁBIL — VERSÃO 1.4
+   13. ACESSIBILIDADE
+   =================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .cc-shop *,
+    .cc-shop *::before,
+    .cc-shop *::after {
+
+        transition: none !important;
+
+        animation: none !important;
+
+        scroll-behavior: auto !important;
+
+    }
+
+}
+
+/* ===================================================
+   FIM DO ARQUIVO
+   COMERCIAL.CSS V3.0.0
+   CASA CONTABIL
    =================================================== */
