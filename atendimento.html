@@ -4,6 +4,12 @@
 
 <head>
 
+    <!-- ==========================================
+         CASA CONTABIL
+         ATENDIMENTO.HTML
+         VERSAO 3.0.0
+         ========================================== -->
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -18,15 +24,23 @@
 
     <title>Central de Serviços | Casa Contábil</title>
 
-    <!-- ESTILOS -->
+    <!-- ==========================================
+         ESTILOS COMPARTILHADOS
+         ========================================== -->
 
     <link rel="stylesheet" href="style.css">
 
     <link rel="stylesheet" href="comercial.css">
 
-    <!-- JAVASCRIPT -->
+    <link rel="stylesheet" href="header.css">
+
+    <!-- ==========================================
+         JAVASCRIPT
+         ========================================== -->
 
     <script defer src="precos.js"></script>
+
+    <script defer src="header.js"></script>
 
     <script defer src="atendimento.js"></script>
 
@@ -34,55 +48,125 @@
 
 <body>
 
+<!-- ==============================================
+     01. CABECALHO PRINCIPAL
+     ============================================== -->
+
+<header class="site-header" id="topo">
+
+    <div class="header-inner">
+
+        <!-- IDENTIDADE VISUAL -->
+
+        <a href="index.html"
+           class="brand"
+           aria-label="Casa Contábil - Página inicial">
+
+            <span class="brand-mark">CC</span>
+
+            <span class="brand-name">
+                Casa Contábil
+            </span>
+
+        </a>
+
+        <!-- NAVEGACAO PRINCIPAL -->
+
+        <nav class="main-nav"
+             id="main-nav"
+             aria-label="Navegação principal">
+
+            <a href="index.html">
+                Início
+            </a>
+
+            <a href="#servicos">
+                Serviços
+            </a>
+
+            <a href="index.html#segmentos">
+                Segmentos
+            </a>
+
+            <a href="#honorarios">
+                Honorários
+            </a>
+
+            <a href="index.html#sobre">
+                Sobre
+            </a>
+
+            <a href="index.html#contato">
+                Contato
+            </a>
+
+            <a href="atendimento.html"
+               aria-current="page">
+
+                Autoatendimento
+
+            </a>
+
+            <!-- AREA DO USUARIO -->
+
+            <a href="login.html"
+               class="nav-user-link"
+               aria-label="Acessar minha conta">
+
+                Área do cliente
+
+            </a>
+
+            <!-- CARRINHO -->
+
+            <a href="#meu-carrinho"
+               class="nav-cart-link">
+
+                Meu carrinho
+
+                <span id="quantidade-carrinho"
+                      class="nav-cart-count"
+                      aria-live="polite">0</span>
+
+            </a>
+
+        </nav>
+
+        <!-- CONTRATACAO -->
+
+        <a class="btn btn-gold header-cta"
+           href="#finalizacao">
+
+            Contratar serviços
+
+        </a>
+
+        <!-- MENU MOBILE -->
+
+        <button class="nav-toggle"
+                id="navToggle"
+                type="button"
+                aria-label="Abrir menu"
+                aria-expanded="false"
+                aria-controls="main-nav">
+
+            <span></span>
+            <span></span>
+            <span></span>
+
+        </button>
+
+    </div>
+
+</header>
+
+<!-- ==============================================
+     02. CENTRAL DE SERVICOS
+     ============================================== -->
+
 <main class="cc-shop">
 
-    <!-- ==========================================
-         01. NAVEGAÇÃO COMERCIAL
-         ========================================== -->
-
-    <nav class="cc-nav-comercial"
-         aria-label="Navegação comercial">
-
-        <a href="index.html">
-
-            Página inicial
-
-        </a>
-
-        <a href="#servicos">
-
-            Serviços
-
-        </a>
-
-        <a href="#honorarios">
-
-            Honorários mensais
-
-        </a>
-
-        <a href="#meu-carrinho">
-
-            Meu carrinho
-            (<span id="quantidade-carrinho"
-                   aria-live="polite">0</span>)
-
-        </a>
-
-        <a href="https://wa.me/5569993842735"
-           class="cc-whatsapp-btn"
-           target="_blank"
-           rel="noopener noreferrer">
-
-            Atendimento pelo WhatsApp
-
-        </a>
-
-    </nav>
-
-    <!-- ==========================================
-         02. APRESENTAÇÃO
-         ========================================== -->
+    <!-- APRESENTACAO -->
 
     <header>
 
@@ -90,20 +174,22 @@
 
         <p>
 
-            Encontre os serviços que sua empresa precisa,
-            simule seus honorários, confira a documentação
-            necessária e prepare sua contratação.
+            Encontre os serviços que sua empresa
+            precisa, simule seus honorários e
+            prepare sua contratação.
 
         </p>
 
         <p>
 
-            Selecione um ou mais serviços para montar
-            seu pedido personalizado.
+            Selecione um ou mais serviços para
+            montar seu pedido personalizado.
 
         </p>
 
     </header>
+
+    <!-- JAVASCRIPT DESABILITADO -->
 
     <noscript>
 
@@ -111,14 +197,14 @@
 
             Para utilizar nossa central de serviços,
             habilite o JavaScript no seu navegador
-            ou entre em contato pelo WhatsApp.
+            ou entre em contato com a Casa Contábil.
 
         </p>
 
     </noscript>
 
     <!-- ==========================================
-         03. CATÁLOGO DE SERVIÇOS
+         03. CATALOGO DE SERVICOS
          ========================================== -->
 
     <section id="servicos"
@@ -133,14 +219,17 @@
         <p>
 
             Escolha os serviços desejados.
-            Alguns atendimentos exigem análise técnica
-            antes da contratação definitiva.
+            Alguns atendimentos exigem análise
+            técnica antes da contratação definitiva.
 
         </p>
 
-        <div id="catalogo" class="cc-grid"></div>
+        <!-- CATALOGO DINAMICO -->
 
-        <!-- CONTROLE DE EXIBIÇÃO DO CATÁLOGO -->
+        <div id="catalogo"
+             class="cc-grid"></div>
+
+        <!-- CONTROLE DE EXIBICAO -->
 
         <div class="cc-catalogo-acoes">
 
@@ -166,7 +255,7 @@
     </section>
 
     <!-- ==========================================
-         04. SIMULADOR DE HONORÁRIOS MENSAIS
+         04. SIMULADOR DE HONORARIOS MENSAIS
          ========================================== -->
 
     <section id="honorarios"
@@ -180,14 +269,14 @@
 
         <p>
 
-            Simule o valor estimado da contabilidade
-            mensal de sua empresa.
+            Simule o valor estimado da
+            contabilidade mensal de sua empresa.
 
         </p>
 
         <div class="cc-grid">
 
-            <!-- REGIME TRIBUTÁRIO -->
+            <!-- REGIME TRIBUTARIO -->
 
             <label for="regime">
 
@@ -197,7 +286,7 @@
 
             </label>
 
-            <!-- FATURAMENTO -->
+            <!-- FATURAMENTO ANUAL -->
 
             <label for="faixa">
 
@@ -235,7 +324,7 @@
 
         </div>
 
-        <!-- RESULTADO DA SIMULAÇÃO -->
+        <!-- RESULTADO DA SIMULACAO -->
 
         <p id="estimativa"
            aria-live="polite"></p>
@@ -243,11 +332,13 @@
         <p>
 
             Os valores apresentados são estimativas.
-            A proposta definitiva dependerá da análise
-            das atividades, obrigações e necessidades
-            da empresa.
+            A proposta definitiva dependerá da
+            análise das atividades, obrigações
+            e necessidades da empresa.
 
         </p>
+
+        <!-- ADICIONAR HONORARIO -->
 
         <button id="mensal"
                 type="button"
@@ -260,7 +351,7 @@
     </section>
 
     <!-- ==========================================
-         05. CARRINHO DE SERVIÇOS
+         05. CARRINHO DE SERVICOS
          ========================================== -->
 
     <section id="meu-carrinho"
@@ -274,8 +365,8 @@
 
         <p>
 
-            Confira os serviços selecionados antes
-            de continuar para a contratação.
+            Confira os serviços selecionados
+            antes de continuar para a contratação.
 
         </p>
 
@@ -285,7 +376,7 @@
            role="status"
            aria-live="polite"></p>
 
-        <!-- SERVIÇOS SELECIONADOS -->
+        <!-- ITENS SELECIONADOS -->
 
         <div id="carrinho"></div>
 
@@ -297,14 +388,6 @@
         <!-- CONTROLES DO CARRINHO -->
 
         <div class="cc-carrinho-acoes">
-
-            <button id="salvar-carrinho"
-                    type="button"
-                    disabled>
-
-                Salvar e voltar ao início
-
-            </button>
 
             <button id="limpar-carrinho"
                     type="button"
@@ -318,49 +401,16 @@
 
         <p>
 
-            Seu carrinho poderá ser recuperado neste
-            navegador para que você continue a contratação
-            posteriormente.
+            Seu carrinho é salvo automaticamente
+            neste navegador, permitindo continuar
+            a contratação posteriormente.
 
         </p>
 
     </section>
 
     <!-- ==========================================
-         06. DOCUMENTAÇÃO NECESSÁRIA
-         ========================================== -->
-
-    <section id="documentacao"
-             aria-labelledby="titulo-documentacao">
-
-        <h2 id="titulo-documentacao">
-
-            Documentação inicial
-
-        </h2>
-
-        <p>
-
-            Confira os documentos necessários para
-            os serviços selecionados e marque aqueles
-            que você já possui.
-
-        </p>
-
-        <div id="docs"></div>
-
-        <p>
-
-            Não é necessário enviar documentos pessoais
-            nesta etapa. A Casa Contábil orientará sobre
-            o envio seguro quando necessário.
-
-        </p>
-
-    </section>
-
-    <!-- ==========================================
-         07. FINALIZAÇÃO DA CONTRATAÇÃO
+         06. FINALIZACAO DA CONTRATACAO
          ========================================== -->
 
     <section id="finalizacao"
@@ -375,8 +425,8 @@
         <p>
 
             Após selecionar os serviços desejados,
-            prossiga para informar seus dados e
-            revisar o pedido.
+            prossiga para informar seus dados
+            e revisar o pedido.
 
         </p>
 
@@ -391,8 +441,17 @@
         <p>
 
             Os serviços que exigem consulta prévia
-            serão submetidos à análise técnica antes
-            da aprovação do orçamento definitivo.
+            serão submetidos à análise técnica
+            antes da aprovação do orçamento definitivo.
+
+        </p>
+
+        <p>
+
+            Após o registro da solicitação, nossa
+            equipe orientará sobre os próximos
+            passos e solicitará os documentos
+            necessários por um canal seguro.
 
         </p>
 
@@ -415,6 +474,37 @@
     </section>
 
     <!-- ==========================================
+         07. COMPATIBILIDADE TEMPORARIA
+
+         Elementos exigidos pela versao anterior
+         do atendimento.js.
+
+         Permanecem ocultos ate a atualizacao
+         definitiva do JavaScript.
+
+         Nao representam funcionalidades visiveis
+         para o cliente.
+         ========================================== -->
+
+    <div id="compatibilidade-atendimento"
+         hidden
+         inert
+         aria-hidden="true">
+
+        <div id="docs"></div>
+
+        <button id="salvar-carrinho"
+                type="button"
+                disabled
+                tabindex="-1">
+
+            Salvar carrinho
+
+        </button>
+
+    </div>
+
+    <!-- ==========================================
          08. CENTRAL DE ATENDIMENTO
          ========================================== -->
 
@@ -430,17 +520,17 @@
         <p>
 
             A Casa Contábil está disponível para
-            esclarecer suas dúvidas, orientar sobre
-            documentos, analisar serviços e apresentar
-            soluções adequadas às suas necessidades.
+            esclarecer suas dúvidas, analisar
+            serviços e apresentar soluções
+            adequadas às suas necessidades.
 
         </p>
 
         <p>
 
             Atendimento para pessoas físicas,
-            empresas, microempreendedores individuais
-            e produtores rurais.
+            empresas, microempreendedores
+            individuais e produtores rurais.
 
         </p>
 
@@ -463,7 +553,7 @@
     </section>
 
     <!-- ==========================================
-         09. RODAPÉ INSTITUCIONAL
+         09. RODAPE INSTITUCIONAL
          ========================================== -->
 
     <footer>
@@ -472,7 +562,8 @@
 
         <p>
 
-            Serviços contábeis e consultoria empresarial.
+            Serviços contábeis e consultoria
+            empresarial.
 
         </p>
 
@@ -484,7 +575,8 @@
 
         <p>
 
-            Registro profissional: CRC RO-011266/O-5
+            Registro profissional:
+            CRC RO-011266/O-5
 
         </p>
 
@@ -502,11 +594,19 @@
 
         </p>
 
+        <!-- LINKS INSTITUCIONAIS -->
+
         <div class="cc-nav-comercial">
 
             <a href="index.html">
 
                 Página inicial
+
+            </a>
+
+            <a href="login.html">
+
+                Área do cliente
 
             </a>
 
@@ -526,53 +626,20 @@
 
         <p>
 
-            Casa Contábil — Todos os direitos reservados.
+            Casa Contábil — Todos os direitos
+            reservados.
 
         </p>
 
     </footer>
 
-    <!-- ==========================================
-         10. BOTÃO FLUTUANTE DE ATENDIMENTO
-         ========================================== -->
-
-    <a href="https://wa.me/5569993842735"
-       class="cc-whatsapp-btn cc-whatsapp-flutuante"
-       aria-label="Atendimento da Casa Contábil pelo WhatsApp"
-       target="_blank"
-       rel="noopener noreferrer">
-
-        <svg xmlns="http://www.w3.org/2000/svg"
-             width="22"
-             height="22"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.8"
-             stroke-linecap="round"
-             stroke-linejoin="round"
-             aria-hidden="true">
-
-            <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8
-                     8.5 8.5 0 0 1-7.6 4.7
-                     8.4 8.4 0 0 1-3.8-.9
-                     L3 21l1.9-5.7
-                     a8.4 8.4 0 0 1-.9-3.8
-                     8.5 8.5 0 0 1 4.7-7.6
-                     8.4 8.4 0 0 1 3.8-.9h.5
-                     a8.5 8.5 0 0 1 8 8z"/>
-
-            <path d="M8 12h8"/>
-
-            <path d="M8 8h5"/>
-
-        </svg>
-
-        &nbsp; Atendimento
-
-    </a>
-
 </main>
+
+<!-- ==============================================
+     FIM DO ATENDIMENTO.HTML
+     VERSAO 3.0.0
+     CASA CONTABIL
+     ============================================== -->
 
 </body>
 
