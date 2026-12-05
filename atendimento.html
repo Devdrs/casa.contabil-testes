@@ -4,39 +4,129 @@
 
 <head>
 
-    <!-- ==========================================
+    <!-- ==================================================
          CASA CONTABIL
-         ATENDIMENTO.HTML
-         VERSAO 3.0.0
-         ========================================== -->
+         ARQUIVO: atendimento.html
+         VERSAO: 3.1.0
+
+         CENTRAL DE SERVICOS
+         AUTOATENDIMENTO
+         HONORARIOS
+         CARRINHO COMERCIAL
+
+         PLANEJAMENTO OBRIGATORIO:
+
+         PARTE 02:
+         Preparar o banco de dados para precificacao,
+         versionamento de tabelas, centros de custos,
+         promocoes e historico comercial.
+
+         PARTE 06:
+         Implementar o painel administrativo de
+         Precificacao e Controladoria.
+
+         O administrador devera conseguir:
+
+         - Cadastrar e editar servicos.
+         - Ativar e inativar servicos.
+         - Alterar precos.
+         - Criar tabelas anuais de honorarios.
+         - Programar reajustes.
+         - Gerenciar descontos e promocoes.
+         - Controlar custos e margens.
+         - Consultar historico de alteracoes.
+         - Publicar novas tabelas comerciais.
+
+         O Supabase sera a fonte oficial dos precos.
+
+         Alteracoes comerciais nao poderao modificar
+         retroativamente contratos ou cobrancas existentes.
+
+         Nenhum pagamento sera autorizado pelo HTML.
+         ================================================== -->
 
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <meta name="description"
-          content="Central de contratação de serviços contábeis da Casa Contábil. Consulte serviços, simule honorários e prepare sua contratação.">
+    <meta
+        name="description"
+        content="Conheça os serviços da Casa Contábil, simule honorários e prepare sua contratação online."
+    >
 
-    <meta name="robots" content="noindex, nofollow">
+    <meta
+        name="robots"
+        content="noindex, nofollow"
+    >
 
-    <meta name="theme-color" content="#0A2540">
+    <meta
+        name="theme-color"
+        content="#0A2540"
+    >
 
-    <title>Central de Serviços | Casa Contábil</title>
+    <meta
+        name="referrer"
+        content="strict-origin-when-cross-origin"
+    >
 
-    <!-- ==========================================
-         ESTILOS COMPARTILHADOS
-         ========================================== -->
+    <title>
+        Central de Serviços | Casa Contábil
+    </title>
 
-    <link rel="stylesheet" href="style.css">
+    <!-- ==================================================
+         FONTES
+         ================================================== -->
 
-    <link rel="stylesheet" href="comercial.css">
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
 
-    <link rel="stylesheet" href="header.css">
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
 
-    <!-- ==========================================
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- ==================================================
+         ESTILOS
+         ================================================== -->
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="comercial.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="header.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="cookies.css"
+    >
+
+    <!-- ==================================================
          JAVASCRIPT
-         ========================================== -->
+
+         A ordem dos arquivos deve ser preservada.
+         ================================================== -->
+
+    <script defer src="config.js"></script>
 
     <script defer src="precos.js"></script>
 
@@ -44,602 +134,1797 @@
 
     <script defer src="atendimento.js"></script>
 
+    <script defer src="cookies.js"></script>
+
 </head>
 
-<body>
+<body class="cc-atendimento">
 
-<!-- ==============================================
-     01. CABECALHO PRINCIPAL
-     ============================================== -->
+    <!-- ==================================================
+         01. ACESSIBILIDADE
+         ================================================== -->
 
-<header class="site-header" id="topo">
+    <a
+        class="cc-skip-link"
+        href="#conteudo-principal"
+    >
 
-    <div class="header-inner">
+        Ir para o conteúdo principal
 
-        <!-- IDENTIDADE VISUAL -->
+    </a>
 
-        <a href="index.html"
-           class="brand"
-           aria-label="Casa Contábil - Página inicial">
+    <!-- ==================================================
+         02. CABECALHO INSTITUCIONAL
+         ================================================== -->
 
-            <span class="brand-mark">CC</span>
+    <header
+        class="site-header"
+        id="topo"
+    >
 
-            <span class="brand-name">
-                Casa Contábil
-            </span>
+        <div class="header-inner">
 
-        </a>
+            <a
+                href="index.html"
+                class="brand"
+                aria-label="Casa Contábil — Página inicial"
+            >
 
-        <!-- NAVEGACAO PRINCIPAL -->
+                <span
+                    class="brand-mark"
+                    aria-hidden="true"
+                >
 
-        <nav class="main-nav"
-             id="main-nav"
-             aria-label="Navegação principal">
+                    CC
 
-            <a href="index.html">
-                Início
-            </a>
+                </span>
 
-            <a href="#servicos">
-                Serviços
-            </a>
+                <span class="brand-name">
 
-            <a href="index.html#segmentos">
-                Segmentos
-            </a>
+                    Casa Contábil
 
-            <a href="#honorarios">
-                Honorários
-            </a>
-
-            <a href="index.html#sobre">
-                Sobre
-            </a>
-
-            <a href="index.html#contato">
-                Contato
-            </a>
-
-            <a href="atendimento.html"
-               aria-current="page">
-
-                Autoatendimento
+                </span>
 
             </a>
 
-            <!-- AREA DO USUARIO -->
+            <nav
+                class="main-nav"
+                id="main-nav"
+                aria-label="Navegação principal"
+            >
 
-            <a href="login.html"
-               class="nav-user-link"
-               aria-label="Acessar minha conta">
+                <a href="index.html#hero">
 
-                Área do cliente
+                    Início
+
+                </a>
+
+                <a href="index.html#servicos">
+
+                    Serviços
+
+                </a>
+
+                <a href="index.html#segmentos">
+
+                    Segmentos
+
+                </a>
+
+                <a href="#honorarios">
+
+                    Honorários
+
+                </a>
+
+                <a href="index.html#sobre">
+
+                    Sobre
+
+                </a>
+
+                <a href="index.html#contato">
+
+                    Contato
+
+                </a>
+
+                <a
+                    href="atendimento.html"
+                    aria-current="page"
+                >
+
+                    Autoatendimento
+
+                </a>
+
+                <a
+                    href="login.html"
+                    class="nav-user-link"
+                    aria-label="Acessar minha conta"
+                >
+
+                    Área do cliente
+
+                </a>
+
+                <a
+                    href="#meu-carrinho"
+                    class="nav-cart-link"
+                >
+
+                    Meu carrinho
+
+                    <span
+                        id="quantidade-carrinho"
+                        class="nav-cart-count"
+                        data-cart-count
+                        aria-live="polite"
+                        aria-atomic="true"
+                        hidden
+                    >
+
+                        0
+
+                    </span>
+
+                </a>
+
+            </nav>
+
+            <a
+                href="#finalizacao"
+                class="btn btn-gold header-cta"
+            >
+
+                Contratar serviços
 
             </a>
 
-            <!-- CARRINHO -->
-
-            <a href="#meu-carrinho"
-               class="nav-cart-link">
-
-                Meu carrinho
-
-                <span id="quantidade-carrinho"
-                      class="nav-cart-count"
-                      aria-live="polite">0</span>
-
-            </a>
-
-        </nav>
-
-        <!-- CONTRATACAO -->
-
-        <a class="btn btn-gold header-cta"
-           href="#finalizacao">
-
-            Contratar serviços
-
-        </a>
-
-        <!-- MENU MOBILE -->
-
-        <button class="nav-toggle"
-                id="navToggle"
+            <button
                 type="button"
-                aria-label="Abrir menu"
+                class="nav-toggle"
+                id="navToggle"
+                aria-label="Abrir menu de navegação"
+                aria-controls="main-nav"
                 aria-expanded="false"
-                aria-controls="main-nav">
+            >
 
-            <span></span>
-            <span></span>
-            <span></span>
+                <span aria-hidden="true"></span>
 
-        </button>
+                <span aria-hidden="true"></span>
 
-    </div>
+                <span aria-hidden="true"></span>
 
-</header>
+            </button>
 
-<!-- ==============================================
-     02. CENTRAL DE SERVICOS
-     ============================================== -->
-
-<main class="cc-shop">
-
-    <!-- APRESENTACAO -->
-
-    <header>
-
-        <h1>Central de serviços contábeis</h1>
-
-        <p>
-
-            Encontre os serviços que sua empresa
-            precisa, simule seus honorários e
-            prepare sua contratação.
-
-        </p>
-
-        <p>
-
-            Selecione um ou mais serviços para
-            montar seu pedido personalizado.
-
-        </p>
+        </div>
 
     </header>
 
-    <!-- JAVASCRIPT DESABILITADO -->
+    <!-- ==================================================
+         03. CONTEUDO PRINCIPAL
+         ================================================== -->
 
-    <noscript>
+    <main
+        class="cc-shop"
+        id="conteudo-principal"
+        tabindex="-1"
+    >
 
-        <p class="cc-notice">
+        <!-- ==============================================
+             04. APRESENTACAO
+             ============================================== -->
 
-            Para utilizar nossa central de serviços,
-            habilite o JavaScript no seu navegador
-            ou entre em contato com a Casa Contábil.
+        <header class="cc-shop-header">
 
-        </p>
+            <span class="cc-eyebrow">
 
-    </noscript>
+                CASA CONTÁBIL | AUTOATENDIMENTO
 
-    <!-- ==========================================
-         03. CATALOGO DE SERVICOS
-         ========================================== -->
+            </span>
 
-    <section id="servicos"
-             aria-labelledby="titulo-servicos">
+            <h1>
 
-        <h2 id="titulo-servicos">
+                Central de serviços contábeis
 
-            Serviços avulsos
+            </h1>
 
-        </h2>
+            <p class="cc-shop-description">
 
-        <p>
+                Encontre os serviços que você precisa,
+                simule seus honorários e prepare sua
+                contratação de maneira organizada,
+                transparente e segura.
 
-            Escolha os serviços desejados.
-            Alguns atendimentos exigem análise
-            técnica antes da contratação definitiva.
+            </p>
 
-        </p>
+            <div class="cc-hero-actions">
 
-        <!-- CATALOGO DINAMICO -->
+                <a
+                    href="#servicos"
+                    class="cc-btn cc-btn-primary"
+                >
 
-        <div id="catalogo"
-             class="cc-grid"></div>
+                    Consultar serviços
 
-        <!-- CONTROLE DE EXIBICAO -->
+                </a>
 
-        <div class="cc-catalogo-acoes">
+                <a
+                    href="#honorarios"
+                    class="cc-btn cc-btn-secondary"
+                >
 
-            <button id="ver-mais"
+                    Simular honorários
+
+                </a>
+
+            </div>
+
+            <div class="cc-trust-bar">
+
+                <span>
+
+                    Atendimento profissional
+
+                </span>
+
+                <span>
+
+                    Contratação transparente
+
+                </span>
+
+                <span>
+
+                    Proteção de dados
+
+                </span>
+
+            </div>
+
+        </header>
+
+        <!-- ==============================================
+             05. JAVASCRIPT DESABILITADO
+             ============================================== -->
+
+        <noscript>
+
+            <section
+                class="cc-aviso"
+                aria-label="Aviso de funcionamento"
+            >
+
+                <h2>
+
+                    JavaScript necessário
+
+                </h2>
+
+                <p>
+
+                    Para consultar os serviços e utilizar
+                    o carrinho, habilite o JavaScript
+                    no seu navegador.
+
+                </p>
+
+                <p>
+
+                    Você também poderá solicitar atendimento
+                    diretamente pelo WhatsApp.
+
+                </p>
+
+                <a
+                    href="https://wa.me/5569993842735"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+
+                    Entrar em contato
+
+                </a>
+
+            </section>
+
+        </noscript>
+
+        <!-- ==============================================
+             06. COMUNICADO COMERCIAL
+
+             Area reservada para comunicados autorizados
+             pelo futuro painel administrativo.
+
+             Nao publicar promocoes diretamente no HTML.
+             ============================================== -->
+
+        <section
+            id="comunicado-comercial"
+            class="cc-comunicado-comercial"
+            aria-labelledby="titulo-comunicado"
+            hidden
+        >
+
+            <h2 id="titulo-comunicado">
+
+                Informações comerciais
+
+            </h2>
+
+            <div
+                id="conteudo-comunicado"
+                aria-live="polite"
+            ></div>
+
+        </section>
+
+        <!-- ==============================================
+             07. CAMPANHAS COMERCIAIS
+
+             INTEGRACAO FUTURA:
+
+             - Campanha ativa no servidor.
+             - Periodo de vigencia.
+             - Servicos elegiveis.
+             - Limite de utilizacoes.
+             - Validacao da margem minima.
+             - Condicoes profissionais e comerciais.
+
+             Manter oculto ate a implementacao da API.
+             ============================================== -->
+
+        <section
+            id="campanhas-comerciais"
+            class="cc-campanhas"
+            aria-labelledby="titulo-campanhas"
+            hidden
+        >
+
+            <header class="cc-section-header">
+
+                <h2 id="titulo-campanhas">
+
+                    Condições comerciais
+
+                </h2>
+
+                <p>
+
+                    Consulte as condições vigentes
+                    para os serviços elegíveis.
+
+                </p>
+
+            </header>
+
+            <div
+                id="lista-campanhas"
+                class="cc-grid"
+            ></div>
+
+        </section>
+
+        <!-- ==============================================
+             08. CATALOGO DE SERVICOS
+             ============================================== -->
+
+        <section
+            id="servicos"
+            class="cc-section"
+            aria-labelledby="titulo-servicos"
+        >
+
+            <header class="cc-section-header">
+
+                <span class="cc-eyebrow">
+
+                    SOLUÇÕES CONTÁBEIS
+
+                </span>
+
+                <h2 id="titulo-servicos">
+
+                    Escolha seus serviços
+
+                </h2>
+
+                <p>
+
+                    Selecione os serviços desejados
+                    para adicioná-los ao carrinho.
+
+                    Alguns serviços necessitam de análise
+                    profissional antes da definição do
+                    orçamento e da contratação.
+
+                </p>
+
+            </header>
+
+            <!-- ==========================================
+                 CONTROLE FUTURO DO CATALOGO
+
+                 O JavaScript atual utiliza o catalogo local.
+
+                 A futura API devera fornecer:
+
+                 codigo;
+                 nome;
+                 descricao;
+                 modalidade;
+                 preco vigente;
+                 versao da tabela;
+                 disponibilidade;
+                 condicoes comerciais;
+                 habilitacao profissional;
+                 necessidade de analise;
+                 escopo do servico.
+
+                 Custos e margens internas nao devem
+                 ser enviados ao catalogo publico.
+                 ========================================== -->
+
+            <div
+                id="catalogo"
+                class="cc-grid"
+                aria-label="Catálogo de serviços contábeis"
+            >
+
+                <p class="cc-catalogo-carregando">
+
+                    Carregando serviços...
+
+                </p>
+
+            </div>
+
+            <div class="cc-catalogo-controles">
+
+                <button
                     type="button"
-                    aria-controls="catalogo">
-
-                + Ver mais serviços
-
-            </button>
-
-            <button id="ver-menos"
-                    type="button"
+                    id="ver-mais"
+                    class="cc-btn cc-btn-secondary"
                     aria-controls="catalogo"
-                    hidden>
+                >
 
-                − Recolher serviços
+                    Ver mais serviços
 
-            </button>
+                </button>
 
-        </div>
-
-    </section>
-
-    <!-- ==========================================
-         04. SIMULADOR DE HONORARIOS MENSAIS
-         ========================================== -->
-
-    <section id="honorarios"
-             aria-labelledby="titulo-honorarios">
-
-        <h2 id="titulo-honorarios">
-
-            Honorários mensais
-
-        </h2>
-
-        <p>
-
-            Simule o valor estimado da
-            contabilidade mensal de sua empresa.
-
-        </p>
-
-        <div class="cc-grid">
-
-            <!-- REGIME TRIBUTARIO -->
-
-            <label for="regime">
-
-                Regime tributário
-
-                <select id="regime"></select>
-
-            </label>
-
-            <!-- FATURAMENTO ANUAL -->
-
-            <label for="faixa">
-
-                Faturamento anual
-
-                <select id="faixa"></select>
-
-            </label>
-
-            <!-- ATIVIDADE EMPRESARIAL -->
-
-            <label for="setor">
-
-                Atividade empresarial
-
-                <select id="setor"></select>
-
-            </label>
-
-            <!-- DEPARTAMENTO PESSOAL -->
-
-            <label for="vinculos">
-
-                Quantidade de vínculos
-
-                <input id="vinculos"
-                       type="number"
-                       min="0"
-                       max="10000"
-                       step="1"
-                       inputmode="numeric"
-                       value="0">
-
-            </label>
-
-        </div>
-
-        <!-- RESULTADO DA SIMULACAO -->
-
-        <p id="estimativa"
-           aria-live="polite"></p>
-
-        <p>
-
-            Os valores apresentados são estimativas.
-            A proposta definitiva dependerá da
-            análise das atividades, obrigações
-            e necessidades da empresa.
-
-        </p>
-
-        <!-- ADICIONAR HONORARIO -->
-
-        <button id="mensal"
-                type="button"
-                disabled>
-
-            Adicionar orçamento mensal
-
-        </button>
-
-    </section>
-
-    <!-- ==========================================
-         05. CARRINHO DE SERVICOS
-         ========================================== -->
-
-    <section id="meu-carrinho"
-             aria-labelledby="titulo-carrinho">
-
-        <h2 id="titulo-carrinho">
-
-            Meu carrinho
-
-        </h2>
-
-        <p>
-
-            Confira os serviços selecionados
-            antes de continuar para a contratação.
-
-        </p>
-
-        <!-- STATUS DO CARRINHO -->
-
-        <p id="status-carrinho"
-           role="status"
-           aria-live="polite"></p>
-
-        <!-- ITENS SELECIONADOS -->
-
-        <div id="carrinho"></div>
-
-        <!-- RESUMO FINANCEIRO -->
-
-        <div id="total"
-             aria-live="polite"></div>
-
-        <!-- CONTROLES DO CARRINHO -->
-
-        <div class="cc-carrinho-acoes">
-
-            <button id="limpar-carrinho"
+                <button
                     type="button"
-                    disabled>
+                    id="ver-menos"
+                    class="cc-btn cc-btn-secondary"
+                    aria-controls="catalogo"
+                    hidden
+                    disabled
+                >
 
-                Limpar carrinho
+                    Ver menos serviços
 
-            </button>
+                </button>
+
+            </div>
+
+            <div class="cc-aviso-comercial">
+
+                <p>
+
+                    Os valores apresentados são referências
+                    comerciais e poderão depender do escopo,
+                    da complexidade e das condições
+                    específicas do serviço.
+
+                </p>
+
+                <p>
+
+                    Taxas públicas, emolumentos e despesas
+                    de terceiros, quando aplicáveis, serão
+                    informados na proposta comercial.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- ==============================================
+             09. SIMULADOR DE HONORARIOS
+             ============================================== -->
+
+        <section
+            id="honorarios"
+            class="cc-section cc-honorarios"
+            aria-labelledby="titulo-honorarios"
+        >
+
+            <header class="cc-section-header">
+
+                <span class="cc-eyebrow">
+
+                    CONTABILIDADE RECORRENTE
+
+                </span>
+
+                <h2 id="titulo-honorarios">
+
+                    Simule seus honorários mensais
+
+                </h2>
+
+                <p>
+
+                    Obtenha uma estimativa de honorários
+                    considerando as características
+                    da sua empresa.
+
+                </p>
+
+            </header>
+
+            <!-- ==========================================
+                 TABELAS ANUAIS DE HONORARIOS
+
+                 Atualmente:
+                 Dados fornecidos por precos.js.
+
+                 Futuramente:
+                 Tabela publicada pelo administrador.
+
+                 A tabela comercial vigente nao deve
+                 alterar contratos anteriores.
+
+                 O reajuste contratual depende das
+                 condicoes aceitas pelo cliente.
+                 ========================================== -->
+
+            <div
+                id="informacao-tabela-honorarios"
+                class="cc-tabela-informacao"
+                hidden
+            >
+
+                <span id="versao-tabela-honorarios"></span>
+
+                <span id="vigencia-tabela-honorarios"></span>
+
+            </div>
+
+            <div class="cc-simulador">
+
+                <fieldset class="cc-simulador-campos">
+
+                    <legend>
+
+                        Informações da empresa
+
+                    </legend>
+
+                    <div class="cc-form-grid">
+
+                        <div class="cc-field">
+
+                            <label for="regime">
+
+                                Regime tributário
+
+                            </label>
+
+                            <select
+                                id="regime"
+                                name="regime"
+                                aria-describedby="ajuda-regime"
+                                required
+                            >
+
+                                <option value="">
+
+                                    Selecione
+
+                                </option>
+
+                            </select>
+
+                            <small id="ajuda-regime">
+
+                                Informe o regime atual
+                                ou pretendido.
+
+                            </small>
+
+                        </div>
+
+                        <div class="cc-field">
+
+                            <label for="faixa">
+
+                                Faturamento anual
+
+                            </label>
+
+                            <select
+                                id="faixa"
+                                name="faixa"
+                                aria-describedby="ajuda-faixa"
+                                required
+                            >
+
+                                <option value="">
+
+                                    Selecione
+
+                                </option>
+
+                            </select>
+
+                            <small id="ajuda-faixa">
+
+                                Selecione a faixa
+                                comercial correspondente.
+
+                            </small>
+
+                        </div>
+
+                        <div class="cc-field">
+
+                            <label for="setor">
+
+                                Setor econômico
+
+                            </label>
+
+                            <select
+                                id="setor"
+                                name="setor"
+                                aria-describedby="ajuda-setor"
+                                required
+                            >
+
+                                <option value="">
+
+                                    Selecione
+
+                                </option>
+
+                            </select>
+
+                            <small id="ajuda-setor">
+
+                                Informe a atividade
+                                predominante da empresa.
+
+                            </small>
+
+                        </div>
+
+                        <div class="cc-field">
+
+                            <label for="vinculos">
+
+                                Quantidade de vínculos
+
+                            </label>
+
+                            <input
+                                type="number"
+                                id="vinculos"
+                                name="vinculos"
+                                min="0"
+                                max="10000"
+                                step="1"
+                                value="0"
+                                inputmode="numeric"
+                                aria-describedby="ajuda-vinculos"
+                                required
+                            >
+
+                            <small id="ajuda-vinculos">
+
+                                Informe os vínculos que
+                                demandam processamento
+                                de folha ou rotinas
+                                de departamento pessoal.
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </fieldset>
+
+                <!-- ======================================
+                     RESULTADO DA SIMULACAO
+                     ====================================== -->
+
+                <div class="cc-estimativa-box">
+
+                    <span class="cc-estimativa-label">
+
+                        Estimativa de honorários
+
+                    </span>
+
+                    <div
+                        id="estimativa"
+                        class="cc-estimativa-valor"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >
+
+                        Informe os dados para calcular
+                        os honorários.
+
+                    </div>
+
+                    <p>
+
+                        A estimativa será analisada pelo
+                        escritório antes da formalização
+                        da proposta e do contrato.
+
+                    </p>
+
+                    <button
+                        type="button"
+                        id="mensal"
+                        class="cc-btn cc-btn-primary"
+                        disabled
+                    >
+
+                        Adicionar contabilidade mensal
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <aside class="cc-aviso-comercial">
+
+                <h3>
+
+                    Precisa de uma proposta personalizada?
+
+                </h3>
+
+                <p>
+
+                    Empresas com características especiais,
+                    faturamento fora das faixas disponíveis
+                    ou operações de maior complexidade
+                    poderão solicitar uma avaliação
+                    individualizada.
+
+                </p>
+
+                <a
+                    href="https://wa.me/5569993842735"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="cc-link"
+                >
+
+                    Solicitar atendimento personalizado
+
+                </a>
+
+            </aside>
+
+        </section>
+
+        <!-- ==============================================
+             10. CARRINHO DE SERVICOS
+             ============================================== -->
+
+        <section
+            id="meu-carrinho"
+            class="cc-section cc-carrinho-section"
+            aria-labelledby="titulo-carrinho"
+        >
+
+            <header class="cc-section-header">
+
+                <span class="cc-eyebrow">
+
+                    SUA SELEÇÃO
+
+                </span>
+
+                <h2 id="titulo-carrinho">
+
+                    Meu carrinho
+
+                </h2>
+
+                <p>
+
+                    Confira os serviços selecionados
+                    antes de prosseguir.
+
+                    Sua seleção será salva automaticamente
+                    neste navegador, quando o armazenamento
+                    estiver disponível.
+
+                </p>
+
+            </header>
+
+            <div
+                id="status-carrinho"
+                class="cc-status-carrinho"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+            >
+
+                Preparando seu carrinho...
+
+            </div>
+
+            <div class="cc-carrinho-layout">
+
+                <!-- ======================================
+                     ITENS SELECIONADOS
+                     ====================================== -->
+
+                <div class="cc-carrinho-conteudo">
+
+                    <h3>
+
+                        Serviços selecionados
+
+                    </h3>
+
+                    <div
+                        id="carrinho"
+                        class="cc-carrinho-lista"
+                        aria-label="Serviços adicionados"
+                    >
+
+                        <p>
+
+                            Nenhum serviço selecionado.
+
+                        </p>
+
+                    </div>
+
+                    <div class="cc-carrinho-acoes">
+
+                        <a
+                            href="#servicos"
+                            class="cc-btn cc-btn-secondary"
+                        >
+
+                            Continuar selecionando
+
+                        </a>
+
+                        <button
+                            type="button"
+                            id="limpar-carrinho"
+                            class="cc-btn cc-btn-remover"
+                            disabled
+                        >
+
+                            Limpar carrinho
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- ======================================
+                     RESUMO FINANCEIRO
+                     ====================================== -->
+
+                <aside
+                    class="cc-carrinho-resumo"
+                    aria-labelledby="titulo-resumo"
+                >
+
+                    <h3 id="titulo-resumo">
+
+                        Resumo da seleção
+
+                    </h3>
+
+                    <div
+                        id="total"
+                        class="cc-total"
+                        aria-live="polite"
+                        aria-atomic="true"
+                    >
+
+                        <p>
+
+                            Total de referência: R$ 0,00
+
+                        </p>
+
+                    </div>
+
+                    <p class="cc-resumo-observacao">
+
+                        A inclusão de serviços no carrinho
+                        não constitui uma contratação
+                        definitiva nem uma obrigação
+                        financeira.
+
+                    </p>
+
+                </aside>
+
+            </div>
+
+            <!-- ==========================================
+                 CUPONS E DESCONTOS
+
+                 INTEGRACAO FUTURA COM PRECIFICACAO.
+
+                 O campo permanecera oculto e desabilitado
+                 ate que o servidor possa validar:
+
+                 - Vigencia.
+                 - Elegibilidade.
+                 - Limite de utilizacao.
+                 - Acumulacao.
+                 - Valor minimo.
+                 - Margem comercial.
+                 - Identidade do cliente.
+                 - Preco oficial.
+                 ========================================== -->
+
+            <div
+                id="area-cupom"
+                class="cc-cupom"
+                hidden
+            >
+
+                <label for="codigo-cupom">
+
+                    Código de condição comercial
+
+                </label>
+
+                <div class="cc-cupom-controles">
+
+                    <input
+                        type="text"
+                        id="codigo-cupom"
+                        name="codigo-cupom"
+                        maxlength="40"
+                        autocomplete="off"
+                        spellcheck="false"
+                        disabled
+                    >
+
+                    <button
+                        type="button"
+                        id="aplicar-cupom"
+                        class="cc-btn cc-btn-secondary"
+                        disabled
+                    >
+
+                        Aplicar
+
+                    </button>
+
+                </div>
+
+                <div
+                    id="status-cupom"
+                    role="status"
+                    aria-live="polite"
+                ></div>
+
+            </div>
+
+        </section>
+
+        <!-- ==============================================
+             11. COMO FUNCIONA A CONTRATACAO
+             ============================================== -->
+
+        <section
+            id="como-funciona"
+            class="cc-section"
+            aria-labelledby="titulo-como-funciona"
+        >
+
+            <header class="cc-section-header">
+
+                <h2 id="titulo-como-funciona">
+
+                    Como funciona a contratação?
+
+                </h2>
+
+                <p>
+
+                    Conheça as etapas do atendimento.
+
+                </p>
+
+            </header>
+
+            <ol class="cc-etapas">
+
+                <li class="cc-etapa">
+
+                    <span
+                        class="cc-etapa-numero"
+                        aria-hidden="true"
+                    >
+
+                        01
+
+                    </span>
+
+                    <div>
+
+                        <h3>
+
+                            Escolha dos serviços
+
+                        </h3>
+
+                        <p>
+
+                            Selecione os serviços
+                            ou simule seus honorários.
+
+                        </p>
+
+                    </div>
+
+                </li>
+
+                <li class="cc-etapa">
+
+                    <span
+                        class="cc-etapa-numero"
+                        aria-hidden="true"
+                    >
+
+                        02
+
+                    </span>
+
+                    <div>
+
+                        <h3>
+
+                            Identificação
+
+                        </h3>
+
+                        <p>
+
+                            Informe e confira os dados
+                            necessários ao atendimento.
+
+                        </p>
+
+                    </div>
+
+                </li>
+
+                <li class="cc-etapa">
+
+                    <span
+                        class="cc-etapa-numero"
+                        aria-hidden="true"
+                    >
+
+                        03
+
+                    </span>
+
+                    <div>
+
+                        <h3>
+
+                            Validação comercial
+
+                        </h3>
+
+                        <p>
+
+                            Os serviços serão avaliados
+                            conforme suas condições,
+                            escopo e necessidade de
+                            análise profissional.
+
+                        </p>
+
+                    </div>
+
+                </li>
+
+                <li class="cc-etapa">
+
+                    <span
+                        class="cc-etapa-numero"
+                        aria-hidden="true"
+                    >
+
+                        04
+
+                    </span>
+
+                    <div>
+
+                        <h3>
+
+                            Formalização e pagamento
+
+                        </h3>
+
+                        <p>
+
+                            A proposta, o contrato e as
+                            condições de pagamento serão
+                            disponibilizados conforme
+                            a modalidade do serviço.
+
+                        </p>
+
+                    </div>
+
+                </li>
+
+                <li class="cc-etapa">
+
+                    <span
+                        class="cc-etapa-numero"
+                        aria-hidden="true"
+                    >
+
+                        05
+
+                    </span>
+
+                    <div>
+
+                        <h3>
+
+                            Execução e acompanhamento
+
+                        </h3>
+
+                        <p>
+
+                            O escritório solicitará os
+                            documentos necessários e
+                            orientará sobre a execução
+                            do serviço contratado.
+
+                        </p>
+
+                    </div>
+
+                </li>
+
+            </ol>
+
+        </section>
+
+        <!-- ==============================================
+             12. DOCUMENTOS E SEGURANCA
+
+             Nao solicitar documentos nesta pagina.
+
+             O checklist sera gerado pelo servidor
+             e disponibilizado ao administrador.
+             ============================================== -->
+
+        <section
+            id="seguranca-documental"
+            class="cc-section cc-documentacao-info"
+            aria-labelledby="titulo-documentacao"
+        >
+
+            <header class="cc-section-header">
+
+                <h2 id="titulo-documentacao">
+
+                    Documentos e informações pessoais
+
+                </h2>
+
+            </header>
+
+            <p>
+
+                Não é necessário enviar documentos
+                durante a seleção dos serviços.
+
+                Após a análise da solicitação, a Casa
+                Contábil informará quais documentos
+                serão necessários e como encaminhá-los.
+
+            </p>
+
+            <p>
+
+                Nunca informe senhas bancárias,
+                códigos de autenticação ou dados
+                completos de cartão neste formulário.
+
+            </p>
+
+            <a
+                href="privacidade.html"
+                class="cc-link"
+            >
+
+                Consulte nossa política de privacidade
+
+            </a>
+
+        </section>
+
+        <!-- ==============================================
+             13. AREA DO CLIENTE
+
+             Manter a apresentacao das funcionalidades
+             futuras oculta ate sua implementacao.
+
+             O login existente continua disponivel
+             pelo cabecalho.
+             ============================================== -->
+
+        <section
+            id="area-cliente-info"
+            class="cc-section cc-area-cliente"
+            aria-labelledby="titulo-area-cliente"
+            hidden
+        >
+
+            <header class="cc-section-header">
+
+                <h2 id="titulo-area-cliente">
+
+                    Acompanhe tudo pela sua conta
+
+                </h2>
+
+                <p>
+
+                    Consulte seus serviços e documentos
+                    em um ambiente individualizado.
+
+                </p>
+
+            </header>
+
+            <div class="cc-grid cc-beneficios-cliente">
+
+                <article class="cc-card">
+
+                    <h3>
+
+                        Meus serviços
+
+                    </h3>
+
+                    <p>
+
+                        Acompanhe solicitações,
+                        propostas e serviços contratados.
+
+                    </p>
+
+                </article>
+
+                <article class="cc-card">
+
+                    <h3>
+
+                        Meus pagamentos
+
+                    </h3>
+
+                    <p>
+
+                        Consulte cobranças, vencimentos
+                        e pagamentos confirmados.
+
+                    </p>
+
+                </article>
+
+                <article class="cc-card">
+
+                    <h3>
+
+                        Recibos e notas fiscais
+
+                    </h3>
+
+                    <p>
+
+                        Acesse os documentos financeiros
+                        e fiscais efetivamente emitidos.
+
+                    </p>
+
+                </article>
+
+                <article class="cc-card">
+
+                    <h3>
+
+                        Contratos e documentos
+
+                    </h3>
+
+                    <p>
+
+                        Consulte contratos e encaminhe
+                        os documentos solicitados.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+            <a
+                href="login.html"
+                class="cc-btn cc-btn-primary"
+            >
+
+                Acessar minha conta
+
+            </a>
+
+        </section>
+
+        <!-- ==============================================
+             14. FINALIZACAO
+             ============================================== -->
+
+        <section
+            id="finalizacao"
+            class="cc-section cc-finalizacao"
+            aria-labelledby="titulo-finalizacao"
+        >
+
+            <div class="cc-finalizacao-conteudo">
+
+                <span class="cc-eyebrow">
+
+                    PRÓXIMA ETAPA
+
+                </span>
+
+                <h2 id="titulo-finalizacao">
+
+                    Tudo pronto para continuar?
+
+                </h2>
+
+                <p>
+
+                    Prossiga para a identificação e
+                    revisão da sua solicitação.
+
+                    Você poderá conferir as informações
+                    antes de concluir o registro.
+
+                </p>
+
+                <div class="cc-finalizacao-acoes">
+
+                    <button
+                        type="button"
+                        id="continuar"
+                        class="cc-btn cc-btn-primary"
+                        aria-describedby="aviso-finalizacao"
+                        disabled
+                    >
+
+                        Continuar para contratação
+
+                    </button>
+
+                    <a
+                        href="#meu-carrinho"
+                        class="cc-btn cc-btn-secondary"
+                    >
+
+                        Revisar meu carrinho
+
+                    </a>
+
+                </div>
+
+                <p
+                    id="aviso-finalizacao"
+                    class="cc-finalizacao-aviso"
+                >
+
+                    Nenhum pagamento será realizado
+                    automaticamente ao clicar em continuar.
+
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- ==============================================
+             15. DUVIDAS FREQUENTES
+             ============================================== -->
+
+        <section
+            id="duvidas"
+            class="cc-section cc-faq"
+            aria-labelledby="titulo-duvidas"
+        >
+
+            <header class="cc-section-header">
+
+                <h2 id="titulo-duvidas">
+
+                    Dúvidas frequentes
+
+                </h2>
+
+            </header>
+
+            <details class="cc-faq-item">
+
+                <summary>
+
+                    O valor apresentado é definitivo?
+
+                </summary>
+
+                <p>
+
+                    Os valores apresentados são referências
+                    comerciais. Dependendo do serviço,
+                    poderá ser necessária uma análise
+                    profissional para definição do
+                    orçamento definitivo.
+
+                </p>
+
+            </details>
+
+            <details class="cc-faq-item">
+
+                <summary>
+
+                    Preciso enviar documentos agora?
+
+                </summary>
+
+                <p>
+
+                    Não. O escritório informará os
+                    documentos necessários após
+                    avaliar sua solicitação.
+
+                </p>
+
+            </details>
+
+            <details class="cc-faq-item">
+
+                <summary>
+
+                    Adicionar um serviço gera uma cobrança?
+
+                </summary>
+
+                <p>
+
+                    Não. A inclusão de serviços no carrinho
+                    representa apenas uma seleção comercial.
+
+                    A cobrança depende da formalização
+                    das condições aplicáveis.
+
+                </p>
+
+            </details>
+
+            <details class="cc-faq-item">
+
+                <summary>
+
+                    Como serão definidos os honorários mensais?
+
+                </summary>
+
+                <p>
+
+                    A simulação considera o regime,
+                    faturamento, setor econômico e
+                    quantidade de vínculos informados.
+
+                    O valor definitivo dependerá da
+                    proposta e do contrato de prestação
+                    de serviços.
+
+                </p>
+
+            </details>
+
+            <details class="cc-faq-item">
+
+                <summary>
+
+                    Como receberei meus documentos financeiros?
+
+                </summary>
+
+                <p>
+
+                    O escritório disponibilizará os
+                    comprovantes, recibos e documentos
+                    fiscais aplicáveis após a confirmação
+                    e emissão de cada documento.
+
+                    As orientações serão fornecidas
+                    durante o atendimento.
+
+                </p>
+
+            </details>
+
+            <details class="cc-faq-item">
+
+                <summary>
+
+                    Como solicitar cancelamento?
+
+                </summary>
+
+                <p>
+
+                    Entre em contato com a Casa Contábil
+                    pelos canais oficiais, informando
+                    o protocolo do atendimento.
+
+                    Serão observadas as condições
+                    contratuais e os direitos previstos
+                    na legislação aplicável.
+
+                </p>
+
+            </details>
+
+        </section>
+
+        <!-- ==============================================
+             16. SUPORTE COMERCIAL
+             ============================================== -->
+
+        <section
+            id="suporte"
+            class="cc-section cc-suporte"
+            aria-labelledby="titulo-suporte"
+        >
+
+            <h2 id="titulo-suporte">
+
+                Precisa de ajuda?
+
+            </h2>
+
+            <p>
+
+                Entre em contato com a Casa Contábil
+                para esclarecer dúvidas sobre serviços,
+                honorários ou contratação.
+
+            </p>
+
+            <div class="cc-suporte-acoes">
+
+                <a
+                    href="https://wa.me/5569993842735"
+                    class="cc-whatsapp-btn"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+
+                    Atendimento pelo WhatsApp
+
+                </a>
+
+                <a
+                    href="mailto:diogoreissilva11@gmail.com"
+                    class="cc-btn cc-btn-secondary"
+                >
+
+                    Enviar e-mail
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ==================================================
+         17. RODAPE INSTITUCIONAL
+         ================================================== -->
+
+    <footer class="site-footer cc-footer">
+
+        <div class="cc-footer-inner">
+
+            <div class="cc-footer-brand">
+
+                <a
+                    href="index.html"
+                    class="brand"
+                    aria-label="Casa Contábil — Página inicial"
+                >
+
+                    <span
+                        class="brand-mark"
+                        aria-hidden="true"
+                    >
+
+                        CC
+
+                    </span>
+
+                    <span class="brand-name">
+
+                        Casa Contábil
+
+                    </span>
+
+                </a>
+
+                <p>
+
+                    Soluções contábeis e empresariais.
+
+                </p>
+
+                <p>
+
+                    Ji-Paraná — Rondônia
+
+                </p>
+
+            </div>
+
+            <div class="cc-footer-contato">
+
+                <h3>
+
+                    Atendimento
+
+                </h3>
+
+                <a href="tel:+5569993842735">
+
+                    (69) 99384-2735
+
+                </a>
+
+                <a
+                    href="mailto:diogoreissilva11@gmail.com"
+                >
+
+                    diogoreissilva11@gmail.com
+
+                </a>
+
+                <a
+                    href="https://www.instagram.com/casa.contabil/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+
+                    @casa.contabil
+
+                </a>
+
+            </div>
+
+            <nav
+                class="cc-footer-links"
+                aria-label="Informações institucionais"
+            >
+
+                <h3>
+
+                    Informações
+
+                </h3>
+
+                <a href="index.html">
+
+                    Página inicial
+
+                </a>
+
+                <a href="termos.html">
+
+                    Termos de contratação
+
+                </a>
+
+                <a href="privacidade.html">
+
+                    Política de privacidade
+
+                </a>
+
+                <a href="login.html">
+
+                    Área do cliente
+
+                </a>
+
+            </nav>
 
         </div>
 
-        <p>
+        <div class="cc-footer-bottom">
 
-            Seu carrinho é salvo automaticamente
-            neste navegador, permitindo continuar
-            a contratação posteriormente.
+            <p>
 
-        </p>
+                Casa Contábil — Todos os direitos reservados.
 
-    </section>
+            </p>
 
-    <!-- ==========================================
-         06. FINALIZACAO DA CONTRATACAO
-         ========================================== -->
+            <p>
 
-    <section id="finalizacao"
-             aria-labelledby="titulo-finalizacao">
+                Responsável profissional:
+                CRC RO-011266/O-5.
 
-        <h2 id="titulo-finalizacao">
-
-            Finalizar contratação
-
-        </h2>
-
-        <p>
-
-            Após selecionar os serviços desejados,
-            prossiga para informar seus dados
-            e revisar o pedido.
-
-        </p>
-
-        <button id="continuar"
-                type="button"
-                disabled>
-
-            Continuar para contratação
-
-        </button>
-
-        <p>
-
-            Os serviços que exigem consulta prévia
-            serão submetidos à análise técnica
-            antes da aprovação do orçamento definitivo.
-
-        </p>
-
-        <p>
-
-            Após o registro da solicitação, nossa
-            equipe orientará sobre os próximos
-            passos e solicitará os documentos
-            necessários por um canal seguro.
-
-        </p>
-
-        <div class="cc-nav-comercial">
-
-            <a href="#servicos">
-
-                Adicionar mais serviços
-
-            </a>
-
-            <a href="index.html">
-
-                Voltar à página inicial
-
-            </a>
+            </p>
 
         </div>
-
-    </section>
-
-    <!-- ==========================================
-         07. COMPATIBILIDADE TEMPORARIA
-
-         Elementos exigidos pela versao anterior
-         do atendimento.js.
-
-         Permanecem ocultos ate a atualizacao
-         definitiva do JavaScript.
-
-         Nao representam funcionalidades visiveis
-         para o cliente.
-         ========================================== -->
-
-    <div id="compatibilidade-atendimento"
-         hidden
-         inert
-         aria-hidden="true">
-
-        <div id="docs"></div>
-
-        <button id="salvar-carrinho"
-                type="button"
-                disabled
-                tabindex="-1">
-
-            Salvar carrinho
-
-        </button>
-
-    </div>
-
-    <!-- ==========================================
-         08. CENTRAL DE ATENDIMENTO
-         ========================================== -->
-
-    <section class="cc-panel cc-suporte"
-             aria-labelledby="titulo-atendimento">
-
-        <h2 id="titulo-atendimento">
-
-            Precisa de atendimento?
-
-        </h2>
-
-        <p>
-
-            A Casa Contábil está disponível para
-            esclarecer suas dúvidas, analisar
-            serviços e apresentar soluções
-            adequadas às suas necessidades.
-
-        </p>
-
-        <p>
-
-            Atendimento para pessoas físicas,
-            empresas, microempreendedores
-            individuais e produtores rurais.
-
-        </p>
-
-        <a id="link-whatsapp"
-           class="cc-whatsapp-btn"
-           href="https://wa.me/5569993842735"
-           target="_blank"
-           rel="noopener noreferrer">
-
-            Atendimento pelo WhatsApp
-
-        </a>
-
-        <p>
-
-            Telefone: (69) 99384-2735
-
-        </p>
-
-    </section>
-
-    <!-- ==========================================
-         09. RODAPE INSTITUCIONAL
-         ========================================== -->
-
-    <footer>
-
-        <h3>Casa Contábil</h3>
-
-        <p>
-
-            Serviços contábeis e consultoria
-            empresarial.
-
-        </p>
-
-        <p>
-
-            Ji-Paraná — Rondônia
-
-        </p>
-
-        <p>
-
-            Registro profissional:
-            CRC RO-011266/O-5
-
-        </p>
-
-        <p>
-
-            Instagram:
-
-            <a href="https://www.instagram.com/casa.contabil/"
-               target="_blank"
-               rel="noopener noreferrer">
-
-                @casa.contabil
-
-            </a>
-
-        </p>
-
-        <!-- LINKS INSTITUCIONAIS -->
-
-        <div class="cc-nav-comercial">
-
-            <a href="index.html">
-
-                Página inicial
-
-            </a>
-
-            <a href="login.html">
-
-                Área do cliente
-
-            </a>
-
-            <a href="termos.html">
-
-                Termos de contratação
-
-            </a>
-
-            <a href="privacidade.html">
-
-                Aviso de privacidade
-
-            </a>
-
-        </div>
-
-        <p>
-
-            Casa Contábil — Todos os direitos
-            reservados.
-
-        </p>
 
     </footer>
 
-</main>
+    <!-- ==================================================
+         18. NOTAS DE INTEGRACAO
 
-<!-- ==============================================
-     FIM DO ATENDIMENTO.HTML
-     VERSAO 3.0.0
-     CASA CONTABIL
-     ============================================== -->
+         NAO INSERIR NESTE ARQUIVO:
+
+         - Credenciais administrativas.
+         - Tokens financeiros.
+         - Chaves privadas do Supabase.
+         - Dados pessoais de clientes.
+         - Precos oficiais fixados manualmente.
+         - Regras de autorizacao financeira.
+
+         O HTML representa somente a interface.
+
+         A futura precificacao devera consultar
+         exclusivamente tabelas publicadas pelo servidor.
+
+         A criacao de cobrancas dependera de validacao
+         comercial, autenticacao e autorizacao financeira.
+
+         Os documentos fiscais serao disponibilizados
+         somente apos confirmacao da emissao.
+
+         FIM DO ARQUIVO
+         VERSAO: 3.1.0
+         ================================================== -->
 
 </body>
 
