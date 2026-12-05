@@ -1,42 +1,81 @@
 
+/* ==========================================================
+   CASA CONTABIL
+   ARQUIVO: atendimento.js
+   VERSAO: 3.1.0
+
+   CATALOGO COMERCIAL
+   SIMULACAO DE HONORARIOS
+   GERENCIAMENTO DO CARRINHO
+   INTEGRACAO COM CHECKOUT
+
+   Dependencias:
+   config.js
+   precos.js
+   atendimento.html
+   comercial.css
+   header.js
+
+   Os valores apresentados sao referencias comerciais.
+   Nenhum pagamento e autorizado por este arquivo.
+   ========================================================== */
+
 "use strict";
 
 (() => {
 
-    // ==================================================
-    // CASA CONTABIL
-    // ATENDIMENTO.JS
-    // VERSAO 3.0.0
-    //
-    // CATALOGO DE SERVICOS
-    // SIMULADOR DE HONORARIOS
-    // CARRINHO AUTOMATICO
-    // INTEGRACAO COM CHECKOUT
-    // ==================================================
+    /* ======================================================
+       01. CONFIGURACOES
+       ====================================================== */
 
-    const VERSAO = "3.0.0";
+    const VERSAO = "3.1.0";
+
+    const CONFIG = window.CC_CONFIG || null;
+
+    const PRECOS = window.CCPrecos || null;
 
     const CHAVE = "cc_carrinho_v2";
 
-    const SERVICOS_POR_PAGINA = 4;
+    const CHAVE_METADADOS =
+        "cc_carrinho_metadados_v1";
 
     const LIMITE_SERVICOS = 28;
 
+    const SERVICOS_POR_PAGINA = 4;
+
+    const LIMITE_VINCULOS = 10000;
+
+    const LIMITE_STORAGE = 262144;
+
     let limiteCatalogo = SERVICOS_POR_PAGINA;
 
-    let iniciado = false;
+    let iniciando = true;
 
-    const $ = id => document.getElementById(id);
+    let transferindo = false;
 
-    const money = centavos =>
-        new Intl.NumberFormat("pt-BR", {
+    let carrinhoPersistido = true;
+
+    let assinaturaPersistida = null;
+
+    const carrinho = new Map();
+
+    const $ = id =>
+        document.getElementById(id);
+
+    const formatador = new Intl.NumberFormat(
+
+        "pt-BR",
+
+        {
             style: "currency",
             currency: "BRL"
-        }).format(centavos / 100);
+        }
 
-    // ==================================================
-    // 01. FUNCOES AUXILIARES
-    // ==================================================
+    );
+
+    /* ======================================================
+       02. FUNCOES AUXILIARES
+       ====================================================== */
 
     function elemento(tag, texto = "") {
 
@@ -45,6 +84,7 @@
         e.textContent = texto;
 
         return e;
+
     }
 
     function botao(texto, acao) {
@@ -56,41 +96,118 @@
         b.addEventListener("click", acao);
 
         return b;
+
     }
 
-    function informarStatus(mensagem) {
+    function money(centavos) {
 
-        const status = $("status-carrinho");
+        if (
 
-        if (status) {
+            !Number.isSafeInteger(centavos) ||
 
-            status.textContent = mensagem;
+            centavos < 0
+
+        ) {
+
+            return "—";
+
         }
+
+        return formatador.format(centavos / 100);
+
     }
 
-    // ==================================================
-    // 02. ESTRUTURA DOS SERVICOS
-    //
-    // Valores expressos em centavos.
-    //
-    // A documentacao permanece no cadastro interno.
-    // Nao sera exibida durante a contratacao.
-    //
-    // Nenhum pagamento sera autorizado pelo navegador.
-    // ==================================================
+    function objetoValido(valor) {
+
+        return (
+
+            valor !== null &&
+
+            typeof valor === "object" &&
+
+            !Array.isArray(valor)
+
+        );
+
+    }
+
+    function congelar(objeto) {
+
+        if (
+
+            objeto === null ||
+
+            typeof objeto !== "object" ||
+
+            Object.isFrozen(objeto)
+
+        ) {
+
+            return objeto;
+
+        }
+
+        Object.values(objeto).forEach(congelar);
+
+        return Object.freeze(objeto);
+
+    }
+
+    function definirTexto(id, texto) {
+
+        const destino = $(id);
+
+        if (destino) {
+
+            destino.textContent = texto;
+
+        }
+
+    }
+
+    function definirStatus(texto) {
+
+        const destino = $("status-carrinho");
+
+        if (!destino) return;
+
+        destino.textContent = texto;
+
+        destino.setAttribute(
+
+            "aria-live",
+
+            "polite"
+
+        );
+
+    }
+
+    /* ======================================================
+       03. ESTRUTURA DOS SERVICOS
+       ====================================================== */
 
     function servico(
+
         codigo,
+
         nome,
+
         preco,
+
         tipo,
+
         consultaPrevia,
+
         documentos,
+
         motivo = "",
+
         ativo = true
+
     ) {
 
-        return {
+        return congelar({
 
             codigo,
 
@@ -113,1384 +230,969 @@
             escopoValidado: false,
 
             pagamentoAntecipado:
+
                 !consultaPrevia &&
+
                 ["fixo", "sessao"].includes(tipo)
-
-        };
-    }
-
-    // ==================================================
-    // 03. CATALOGO DE SERVICOS
-    // ==================================================
-
-    const CATALOGO = [
-
-        // ----------------------------------------------
-        // MICROEMPREENDEDOR INDIVIDUAL
-        // ----------------------------------------------
-
-        servico(
-            "mei-abertura",
-            "Formalização de MEI",
-            0,
-            "gratuito",
-            false,
-            [
-                "Atividade pretendida",
-                "Endereço pretendido",
-                "Informações cadastrais"
-            ]
-        ),
-
-        servico(
-            "mei-alteracao",
-            "Alteração de MEI",
-            40000,
-            "fixo",
-            false,
-            [
-                "CCMEI",
-                "Descrição da alteração"
-            ]
-        ),
-
-        servico(
-            "mei-baixa",
-            "Baixa de MEI",
-            60000,
-            "variavel",
-            true,
-            [
-                "CCMEI",
-                "Situação das obrigações",
-                "Informações sobre débitos"
-            ],
-            "Necessária análise das pendências."
-        ),
-
-        servico(
-            "dasn",
-            "Declaração anual DASN-SIMEI",
-            25000,
-            "fixo",
-            false,
-            [
-                "CNPJ",
-                "Receitas anuais",
-                "Informações sobre empregados",
-                "Ano da declaração"
-            ]
-        ),
-
-        // ----------------------------------------------
-        // PESSOA FISICA E PRODUTOR RURAL
-        // ----------------------------------------------
-
-        servico(
-            "dirpf",
-            "Declaração de Imposto de Renda PF",
-            30000,
-            "variavel",
-            true,
-            [
-                "Ano-exercício",
-                "Comprovantes de rendimentos",
-                "Informações de bens e direitos",
-                "Informações de dependentes"
-            ],
-            "O valor depende da complexidade da declaração."
-        ),
-
-        servico(
-            "ditr",
-            "Declaração de ITR",
-            35000,
-            "variavel",
-            true,
-            [
-                "CIB",
-                "Dados do imóvel rural",
-                "CCIR, quando aplicável",
-                "Informações sobre utilização da terra"
-            ],
-            "Necessária análise dos dados do imóvel rural."
-        ),
-
-        // ----------------------------------------------
-        // DOCUMENTOS FISCAIS E CERTIDOES
-        // ----------------------------------------------
-
-        servico(
-            "nfse",
-            "Emissão de NFS-e",
-            5000,
-            "fixo",
-            false,
-            [
-                "Dados da operação",
-                "Dados do tomador",
-                "Inscrição municipal, quando aplicável"
-            ]
-        ),
-
-        servico(
-            "nfe",
-            "Emissão de NF-e",
-            10000,
-            "variavel",
-            true,
-            [
-                "Dados da operação",
-                "Dados dos produtos",
-                "Inscrição estadual, quando aplicável"
-            ],
-            "Necessária análise da operação e tributação."
-        ),
-
-        servico(
-            "cnd",
-            "Emissão de certidão",
-            20000,
-            "fixo",
-            false,
-            [
-                "Identificação do contribuinte",
-                "Tipo de certidão solicitada"
-            ]
-        ),
-
-        // ----------------------------------------------
-        // CONSULTORIAS
-        // ----------------------------------------------
-
-        servico(
-            "consultoria",
-            "Consultoria contábil",
-            25000,
-            "sessao",
-            false,
-            [
-                "Descrição da demanda",
-                "Documentos relacionados ao assunto"
-            ]
-        ),
-
-        servico(
-            "tributaria",
-            "Consultoria tributária",
-            62500,
-            "sessao",
-            false,
-            [
-                "Regime tributário",
-                "Descrição da demanda",
-                "Informações fiscais"
-            ]
-        ),
-
-        servico(
-            "planejamento",
-            "Planejamento tributário",
-            76000,
-            "variavel",
-            true,
-            [
-                "Regime tributário",
-                "Faturamento",
-                "Atividades empresariais",
-                "Informações sobre despesas"
-            ],
-            "Necessária avaliação técnica."
-        ),
-
-        // ----------------------------------------------
-        // DEPARTAMENTO PESSOAL
-        // ----------------------------------------------
-
-        servico(
-            "rescisao",
-            "Cálculo de rescisão trabalhista",
-            10000,
-            "variavel",
-            true,
-            [
-                "Dados do vínculo empregatício",
-                "Histórico de remuneração",
-                "Motivo do desligamento",
-                "Convenção coletiva aplicável"
-            ],
-            "Necessária análise das condições trabalhistas."
-        ),
-
-        // ----------------------------------------------
-        // ABERTURA DE EMPRESAS
-        // ----------------------------------------------
-
-        servico(
-            "abertura-sn",
-            "Abertura de empresa - Simples Nacional",
-            80000,
-            "variavel",
-            true,
-            [
-                "Atividades pretendidas",
-                "Dados dos sócios",
-                "Endereço pretendido",
-                "Capital social"
-            ],
-            "Necessária análise de viabilidade."
-        ),
-
-        servico(
-            "abertura-lp",
-            "Abertura de empresa - Lucro Presumido",
-            95000,
-            "variavel",
-            true,
-            [
-                "Atividades pretendidas",
-                "Dados dos sócios",
-                "Endereço pretendido",
-                "Capital social"
-            ],
-            "Necessária análise societária e tributária."
-        ),
-
-        servico(
-            "abertura-lr",
-            "Abertura de empresa - Lucro Real",
-            120000,
-            "variavel",
-            true,
-            [
-                "Atividades pretendidas",
-                "Dados dos sócios",
-                "Endereço pretendido",
-                "Capital social",
-                "Projeção de faturamento"
-            ],
-            "Necessária análise contábil e fiscal."
-        ),
-
-        // ----------------------------------------------
-        // ALTERACAO E ENCERRAMENTO EMPRESARIAL
-        // ----------------------------------------------
-
-        servico(
-            "alteracao",
-            "Alteração empresarial",
-            60000,
-            "variavel",
-            true,
-            [
-                "Contrato social",
-                "CNPJ",
-                "Descrição da alteração"
-            ],
-            "Necessária análise dos atos empresariais."
-        ),
-
-        servico(
-            "baixa",
-            "Baixa empresarial",
-            80000,
-            "variavel",
-            true,
-            [
-                "Contrato social",
-                "CNPJ",
-                "Situação fiscal",
-                "Informações sobre obrigações pendentes"
-            ],
-            "Necessária análise das obrigações."
-        ),
-
-        // ----------------------------------------------
-        // CONTABILIDADE RECORRENTE
-        // ----------------------------------------------
-
-        servico(
-            "mensal",
-            "Contabilidade mensal",
-            40000,
-            "mensal",
-            true,
-            [
-                "CNPJ e ato constitutivo",
-                "Documentos fiscais",
-                "Informações de folha"
-            ],
-            "Honorários sujeitos à aprovação e contrato."
-        ),
-
-        // ----------------------------------------------
-        // REGULARIZACAO E DIAGNOSTICOS
-        // ----------------------------------------------
-
-        servico(
-            "regularizacao",
-            "Regularização empresarial",
-            35000,
-            "diagnostico",
-            true,
-            [
-                "CNPJ",
-                "Relatórios de pendências",
-                "Notificações recebidas"
-            ],
-            "Execução orçada separadamente."
-        ),
-
-        servico(
-            "recuperacao-creditos",
-            "Recuperação de créditos tributários",
-            50000,
-            "diagnostico",
-            true,
-            [
-                "Documentos fiscais",
-                "Apurações tributárias",
-                "Comprovantes de recolhimento"
-            ],
-            "Necessária análise dos créditos."
-        ),
-
-        servico(
-            "balanco-retroativo",
-            "Balanço patrimonial retroativo",
-            35000,
-            "diagnostico",
-            true,
-            [
-                "Balancetes existentes",
-                "Extratos bancários",
-                "Documentos contábeis"
-            ],
-            "Valor da execução sujeito à análise."
-        ),
-
-        servico(
-            "escrituracao-retroativa",
-            "Escrituração contábil retroativa",
-            40000,
-            "diagnostico",
-            true,
-            [
-                "Documentos contábeis",
-                "Documentos fiscais",
-                "Períodos pendentes"
-            ],
-            "Necessário avaliar o volume de documentos."
-        ),
-
-        servico(
-            "revisao-fiscal",
-            "Revisão fiscal",
-            62500,
-            "diagnostico",
-            true,
-            [
-                "Apurações fiscais",
-                "Declarações transmitidas",
-                "Documentos fiscais"
-            ],
-            "Necessária definição do escopo."
-        ),
-
-        servico(
-            "diagnostico-endividamento",
-            "Diagnóstico de endividamento",
-            35000,
-            "diagnostico",
-            true,
-            [
-                "Relação de dívidas",
-                "Contratos financeiros",
-                "Informações de receitas e despesas"
-            ],
-            "Necessária análise financeira."
-        ),
-
-        servico(
-            "reestruturacao",
-            "Reestruturação empresarial",
-            62500,
-            "diagnostico",
-            true,
-            [
-                "Contrato social",
-                "Demonstrações contábeis",
-                "Informações financeiras"
-            ],
-            "Necessária análise empresarial."
-        ),
-
-        // ----------------------------------------------
-        // SERVICOS TEMPORARIAMENTE INDISPONIVEIS
-        // ----------------------------------------------
-
-        servico(
-            "pericia",
-            "Perícia contábil",
-            50000,
-            "diagnostico",
-            true,
-            [
-                "Descrição da demanda",
-                "Documentos relacionados ao objeto da perícia"
-            ],
-            "Sujeito à habilitação profissional.",
-            false
-        ),
-
-        servico(
-            "auditoria",
-            "Auditoria contábil",
-            75000,
-            "diagnostico",
-            true,
-            [
-                "Demonstrações contábeis",
-                "Descrição do objeto da auditoria"
-            ],
-            "Sujeito à habilitação profissional.",
-            false
-        )
-
-    ];
-
-    // ==================================================
-    // 04. ESTADO DO CARRINHO
-    // ==================================================
-
-    const carrinho = new Map();
-
-    const tabelaMensal =
-        Array.isArray(window.PRECOS_MENSAIS)
-            ? window.PRECOS_MENSAIS
-            : [];
-
-    // ==================================================
-    // 05. SALVAMENTO AUTOMATICO
-    //
-    // Mantem o formato utilizado pelo checkout anterior.
-    //
-    // documentosDisponiveis permanece como lista vazia.
-    // O cliente nao precisa marcar documentos.
-    // ==================================================
-
-    function salvarCarrinho() {
-
-        const itens = Array.from(
-            carrinho.values()
-        ).map(item => ({
-
-            ...item,
-
-            quantidade: 1,
-
-            documentos: [...item.documentos],
-
-            documentosDisponiveis: []
-
-        }));
-
-        try {
-
-            localStorage.setItem(
-                CHAVE,
-                JSON.stringify(itens)
-            );
-
-            try {
-
-                sessionStorage.removeItem(CHAVE);
-
-            } catch {
-
-                // O carrinho principal ja foi salvo.
-
-            }
-
-            window.dispatchEvent(
-
-                new CustomEvent(
-                    "cc:carrinho-atualizado",
-                    {
-                        detail: {
-                            quantidade: itens.length
-                        }
-                    }
-                )
-
-            );
-
-            return true;
-
-        } catch (erro) {
-
-            console.error(
-                "Não foi possível salvar o carrinho.",
-                erro
-            );
-
-            return false;
-        }
-    }
-
-    // ==================================================
-    // 06. RECUPERACAO DO CARRINHO
-    // ==================================================
-
-    function restaurarCarrinho() {
-
-        carrinho.clear();
-
-        try {
-
-            const conteudo =
-                localStorage.getItem(CHAVE) ??
-                sessionStorage.getItem(CHAVE) ??
-                "[]";
-
-            const itens = JSON.parse(conteudo);
-
-            if (!Array.isArray(itens)) {
-
-                return;
-            }
-
-            for (
-                const salvo of itens.slice(
-                    0,
-                    LIMITE_SERVICOS
-                )
-            ) {
-
-                if (
-                    !salvo ||
-                    typeof salvo !== "object"
-                ) {
-
-                    continue;
-                }
-
-                const base = CATALOGO.find(
-
-                    s =>
-                        s.codigo === salvo.codigo &&
-                        s.ativo === true
-
-                );
-
-                if (!base) {
-
-                    continue;
-                }
-
-                // Reutiliza os dados do catalogo atual.
-                // Nao confia em precos antigos armazenados.
-
-                let item = {
-
-                    ...base,
-
-                    documentos: [...base.documentos],
-
-                    documentosDisponiveis: []
-
-                };
-
-                if (base.tipo === "mensal") {
-
-                    const d = salvo.dadosSimulacao;
-
-                    if (!d) {
-
-                        continue;
-                    }
-
-                    const valor = obterValorMensal(d);
-
-                    if (valor === null) {
-
-                        continue;
-                    }
-
-                    item = {
-
-                        ...item,
-
-                        preco: valor,
-
-                        nome:
-                            "Contabilidade mensal — " +
-                            d.regime,
-
-                        dadosSimulacao: {
-
-                            regime: d.regime,
-
-                            faixa: d.faixa,
-
-                            setor: d.setor,
-
-                            vinculos: d.vinculos
-
-                        }
-
-                    };
-                }
-
-                carrinho.set(
-                    item.codigo,
-                    item
-                );
-            }
-
-        } catch (erro) {
-
-            carrinho.clear();
-
-            console.error(
-                "Não foi possível recuperar o carrinho.",
-                erro
-            );
-        }
-    }
-
-    // ==================================================
-    // 07. ADICIONAR SERVICOS
-    // ==================================================
-
-    function adicionarServico(item) {
-
-        if (!item || !item.ativo) {
-
-            return;
-        }
-
-        if (
-            !carrinho.has(item.codigo) &&
-            carrinho.size >= LIMITE_SERVICOS
-        ) {
-
-            informarStatus(
-                "Limite de serviços atingido."
-            );
-
-            return;
-        }
-
-        carrinho.set(
-
-            item.codigo,
-
-            {
-
-                ...item,
-
-                quantidade: 1,
-
-                documentos: [...item.documentos],
-
-                documentosDisponiveis: []
-
-            }
-
-        );
-
-        renderizarCarrinho(true);
-    }
-
-    // ==================================================
-    // 08. REMOVER SERVICOS
-    // ==================================================
-
-    function removerServico(codigo) {
-
-        if (!carrinho.has(codigo)) {
-
-            return;
-        }
-
-        carrinho.delete(codigo);
-
-        renderizarCarrinho(true);
-    }
-
-    // ==================================================
-    // 09. REGRAS DE APRESENTACAO COMERCIAL
-    // ==================================================
-
-    function apresentarPreco(item) {
-
-        switch (item.tipo) {
-
-            case "gratuito":
-
-                return "Gratuito";
-
-            case "fixo":
-
-                return money(item.preco);
-
-            case "sessao":
-
-                return (
-                    money(item.preco) +
-                    " por sessão"
-                );
-
-            case "diagnostico":
-
-                return (
-                    money(item.preco) +
-                    " — diagnóstico inicial"
-                );
-
-            case "mensal":
-
-                return (
-                    money(item.preco) +
-                    " / mês — estimativa"
-                );
-
-            default:
-
-                return (
-                    "A partir de " +
-                    money(item.preco)
-                );
-
-        }
-    }
-
-    function potencialPagamentoDireto(item) {
-
-        return (
-
-            item.ativo === true &&
-
-            item.consultaPrevia === false &&
-
-            item.pagamentoAntecipado === true &&
-
-            ["fixo", "sessao"].includes(item.tipo) &&
-
-            item.preco > 0
-
-        );
-    }
-
-    function situacaoServico(item) {
-
-        if (!item.ativo) {
-
-            return "🔒 Temporariamente indisponível";
-        }
-
-        if (item.tipo === "gratuito") {
-
-            return "Sem cobrança";
-        }
-
-        if (item.consultaPrevia) {
-
-            return "🔒 Consulta prévia obrigatória";
-        }
-
-        if (potencialPagamentoDireto(item)) {
-
-            return "Serviço padronizado";
-        }
-
-        return "Sujeito à análise";
-    }
-
-    // ==================================================
-    // 10. RENDERIZACAO DO CATALOGO
-    // ==================================================
-
-    function renderizarCatalogo() {
-
-        const catalogo = $("catalogo");
-
-        catalogo.replaceChildren();
-
-        const servicosAvulsos = CATALOGO.filter(
-
-            item => item.codigo !== "mensal"
-
-        );
-
-        const visiveis = servicosAvulsos.slice(
-
-            0,
-
-            limiteCatalogo
-
-        );
-
-        for (const item of visiveis) {
-
-            const card = elemento("article");
-
-            card.dataset.codigo = item.codigo;
-
-            const preco = elemento(
-
-                "p",
-
-                apresentarPreco(item)
-
-            );
-
-            preco.style.fontWeight = "700";
-
-            preco.style.color = "#0A2540";
-
-            const status = elemento(
-
-                "p",
-
-                situacaoServico(item)
-
-            );
-
-            status.style.fontSize = "13px";
-
-            status.style.color =
-
-                item.consultaPrevia || !item.ativo
-
-                    ? "#92400E"
-
-                    : "#475569";
-
-            card.append(
-
-                elemento("h3", item.nome),
-
-                preco,
-
-                status
-
-            );
-
-            if (item.motivo) {
-
-                card.append(
-
-                    elemento("p", item.motivo)
-
-                );
-            }
-
-            if (item.tipo === "diagnostico") {
-
-                card.append(
-
-                    elemento(
-                        "p",
-                        "A execução será orçada separadamente."
-                    )
-
-                );
-            }
-
-            const selecionado =
-                carrinho.has(item.codigo);
-
-            const adicionar = botao(
-
-                !item.ativo
-
-                    ? "Indisponível"
-
-                    : selecionado
-
-                        ? "✓ Adicionado"
-
-                        : "+ Adicionar ao carrinho",
-
-                () => adicionarServico(item)
-
-            );
-
-            adicionar.disabled =
-
-                !item.ativo || selecionado;
-
-            adicionar.setAttribute(
-
-                "aria-label",
-
-                selecionado
-
-                    ? item.nome + " adicionado"
-
-                    : "Adicionar " + item.nome
-
-            );
-
-            card.append(adicionar);
-
-            catalogo.append(card);
-        }
-
-        $("ver-mais").hidden =
-
-            limiteCatalogo >= servicosAvulsos.length;
-
-        $("ver-menos").hidden =
-
-            limiteCatalogo <= SERVICOS_POR_PAGINA;
-
-        const restantes = Math.max(
-
-            0,
-
-            servicosAvulsos.length -
-                limiteCatalogo
-
-        );
-
-        $("ver-mais").textContent =
-
-            "+ Ver mais serviços (" +
-
-            restantes +
-
-            " restantes)";
-
-        $("ver-mais").setAttribute(
-
-            "aria-expanded",
-
-            String(
-                limiteCatalogo >
-                SERVICOS_POR_PAGINA
-            )
-
-        );
-    }
-
-    // ==================================================
-    // 11. CALCULO DOS TOTAIS
-    //
-    // Valores exclusivamente informativos.
-    // O servidor continua responsavel pela validacao.
-    // ==================================================
-
-    function calcularTotais() {
-
-        const t = {
-
-            direto: 0,
-
-            analise: 0,
-
-            diagnostico: 0,
-
-            mensal: 0,
-
-            avulso: 0,
-
-            pagamentoLiberado: 0,
-
-            gratuitos: 0
-
-        };
-
-        for (const item of carrinho.values()) {
-
-            if (!item.ativo) {
-
-                continue;
-            }
-
-            if (item.tipo === "gratuito") {
-
-                t.gratuitos++;
-
-            } else if (item.tipo === "mensal") {
-
-                t.mensal += item.preco;
-
-            } else if (
-                item.tipo === "diagnostico"
-            ) {
-
-                t.diagnostico += item.preco;
-
-            } else if (
-                potencialPagamentoDireto(item)
-            ) {
-
-                t.direto += item.preco;
-
-            } else {
-
-                t.analise += item.preco;
-
-            }
-        }
-
-        t.avulso =
-
-            t.direto +
-
-            t.analise +
-
-            t.diagnostico;
-
-        // Trava financeira preservada.
-
-        t.pagamentoLiberado = 0;
-
-        return t;
-    }
-
-    // ==================================================
-    // 12. CONTADOR E CONTROLES DO CARRINHO
-    // ==================================================
-
-    function atualizarControlesCarrinho() {
-
-        const quantidade = carrinho.size;
-
-        const contador =
-            $("quantidade-carrinho");
-
-        if (contador) {
-
-            contador.textContent =
-                String(quantidade);
-
-            contador.setAttribute(
-
-                "aria-label",
-
-                quantidade +
-                " serviços no carrinho"
-
-            );
-        }
-
-        document.querySelectorAll(
-            "[data-cart-count]"
-        ).forEach(elemento => {
-
-            elemento.textContent =
-                String(quantidade);
-
-            elemento.hidden =
-                quantidade === 0;
 
         });
 
-        $("limpar-carrinho").disabled =
-
-            quantidade === 0;
-
-        $("continuar").disabled =
-
-            quantidade === 0;
     }
 
-    // ==================================================
-    // 13. RENDERIZACAO DO CARRINHO
-    // ==================================================
+    /* ======================================================
+       04. CATALOGO COMERCIAL
 
-    function renderizarCarrinho(
-        persistir = false
-    ) {
+       Valores originais em centavos.
 
-        const lista = $("carrinho");
+       Os documentos permanecem como referencias
+       de compatibilidade com o checkout.
 
-        const resumo = $("total");
+       Nao sao exibidos nem solicitados nesta pagina.
+       ====================================================== */
 
-        lista.replaceChildren();
+    const CATALOGO = congelar([
 
-        resumo.replaceChildren();
+        servico(
 
-        if (!carrinho.size) {
+            "mei-abertura",
 
-            lista.append(
+            "Formalização de MEI",
 
-                elemento(
-                    "p",
-                    "Seu carrinho está vazio."
-                )
+            0,
+
+            "gratuito",
+
+            false,
+
+            [
+
+                "Atividade pretendida",
+
+                "Endereço pretendido",
+
+                "Informações cadastrais"
+
+            ]
+
+        ),
+
+        servico(
+
+            "mei-alteracao",
+
+            "Alteração de MEI",
+
+            40000,
+
+            "fixo",
+
+            false,
+
+            [
+
+                "CCMEI",
+
+                "Descrição da alteração"
+
+            ]
+
+        ),
+
+        servico(
+
+            "mei-baixa",
+
+            "Baixa de MEI",
+
+            60000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "CCMEI",
+
+                "Situação das obrigações",
+
+                "Informações sobre débitos"
+
+            ],
+
+            "Necessária análise das pendências."
+
+        ),
+
+        servico(
+
+            "dasn",
+
+            "Declaração anual DASN-SIMEI",
+
+            25000,
+
+            "fixo",
+
+            false,
+
+            [
+
+                "CNPJ",
+
+                "Receitas anuais",
+
+                "Informações sobre empregados",
+
+                "Ano da declaração"
+
+            ]
+
+        ),
+
+        servico(
+
+            "dirpf",
+
+            "Declaração de Imposto de Renda PF",
+
+            30000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Ano-exercício",
+
+                "Comprovantes de rendimentos",
+
+                "Informações de bens e direitos",
+
+                "Informações de dependentes"
+
+            ],
+
+            "O valor depende da complexidade da declaração."
+
+        ),
+
+        servico(
+
+            "ditr",
+
+            "Declaração de ITR",
+
+            35000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "CIB",
+
+                "Dados do imóvel rural",
+
+                "CCIR, quando aplicável",
+
+                "Informações sobre utilização da terra"
+
+            ],
+
+            "Necessária análise dos dados do imóvel rural."
+
+        ),
+
+        servico(
+
+            "nfse",
+
+            "Emissão de NFS-e",
+
+            5000,
+
+            "fixo",
+
+            false,
+
+            [
+
+                "Dados da operação",
+
+                "Dados do tomador",
+
+                "Inscrição municipal, quando aplicável"
+
+            ]
+
+        ),
+
+        servico(
+
+            "nfe",
+
+            "Emissão de NF-e",
+
+            10000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Dados da operação",
+
+                "Dados dos produtos",
+
+                "Inscrição estadual, quando aplicável"
+
+            ],
+
+            "Necessária análise da operação e tributação."
+
+        ),
+
+        servico(
+
+            "cnd",
+
+            "Emissão de certidão",
+
+            20000,
+
+            "fixo",
+
+            false,
+
+            [
+
+                "Identificação do contribuinte",
+
+                "Tipo de certidão solicitada"
+
+            ]
+
+        ),
+
+        servico(
+
+            "consultoria",
+
+            "Consultoria contábil",
+
+            25000,
+
+            "sessao",
+
+            false,
+
+            [
+
+                "Descrição da demanda",
+
+                "Documentos relacionados ao assunto"
+
+            ]
+
+        ),
+
+        servico(
+
+            "tributaria",
+
+            "Consultoria tributária",
+
+            62500,
+
+            "sessao",
+
+            false,
+
+            [
+
+                "Regime tributário",
+
+                "Descrição da demanda",
+
+                "Informações fiscais"
+
+            ]
+
+        ),
+
+        servico(
+
+            "planejamento",
+
+            "Planejamento tributário",
+
+            76000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Regime tributário",
+
+                "Faturamento",
+
+                "Atividades empresariais",
+
+                "Informações sobre despesas"
+
+            ],
+
+            "Necessária avaliação técnica."
+
+        ),
+
+        servico(
+
+            "rescisao",
+
+            "Cálculo de rescisão trabalhista",
+
+            10000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Dados do vínculo empregatício",
+
+                "Histórico de remuneração",
+
+                "Motivo do desligamento",
+
+                "Convenção coletiva aplicável"
+
+            ],
+
+            "Necessária análise das condições trabalhistas."
+
+        ),
+
+        servico(
+
+            "abertura-sn",
+
+            "Abertura de empresa - Simples Nacional",
+
+            80000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Atividades pretendidas",
+
+                "Dados dos sócios",
+
+                "Endereço pretendido",
+
+                "Capital social"
+
+            ],
+
+            "Necessária análise de viabilidade."
+
+        ),
+
+        servico(
+
+            "abertura-lp",
+
+            "Abertura de empresa - Lucro Presumido",
+
+            95000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Atividades pretendidas",
+
+                "Dados dos sócios",
+
+                "Endereço pretendido",
+
+                "Capital social"
+
+            ],
+
+            "Necessária análise societária e tributária."
+
+        ),
+
+        servico(
+
+            "abertura-lr",
+
+            "Abertura de empresa - Lucro Real",
+
+            120000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Atividades pretendidas",
+
+                "Dados dos sócios",
+
+                "Endereço pretendido",
+
+                "Capital social",
+
+                "Projeção de faturamento"
+
+            ],
+
+            "Necessária análise contábil e fiscal."
+
+        ),
+
+        servico(
+
+            "alteracao",
+
+            "Alteração empresarial",
+
+            60000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Contrato social",
+
+                "CNPJ",
+
+                "Descrição da alteração"
+
+            ],
+
+            "Necessária análise dos atos empresariais."
+
+        ),
+
+        servico(
+
+            "baixa",
+
+            "Baixa empresarial",
+
+            80000,
+
+            "variavel",
+
+            true,
+
+            [
+
+                "Contrato social",
+
+                "CNPJ",
+
+                "Situação fiscal",
+
+                "Informações sobre obrigações pendentes"
+
+            ],
+
+            "Necessária análise das obrigações."
+
+        ),
+
+        servico(
+
+            "mensal",
+
+            "Contabilidade mensal",
+
+            40000,
+
+            "mensal",
+
+            true,
+
+            [
+
+                "CNPJ e ato constitutivo",
+
+                "Documentos fiscais",
+
+                "Informações de folha"
+
+            ],
+
+            "Honorários sujeitos à aprovação e contrato."
+
+        ),
+
+        servico(
+
+            "regularizacao",
+
+            "Regularização empresarial",
+
+            35000,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "CNPJ",
+
+                "Relatórios de pendências",
+
+                "Notificações recebidas"
+
+            ],
+
+            "Execução orçada separadamente."
+
+        ),
+
+        servico(
+
+            "recuperacao-creditos",
+
+            "Recuperação de créditos tributários",
+
+            50000,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Documentos fiscais",
+
+                "Apurações tributárias",
+
+                "Comprovantes de recolhimento"
+
+            ],
+
+            "Necessária análise dos créditos."
+
+        ),
+
+        servico(
+
+            "balanco-retroativo",
+
+            "Balanço patrimonial retroativo",
+
+            35000,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Balancetes existentes",
+
+                "Extratos bancários",
+
+                "Documentos contábeis"
+
+            ],
+
+            "Valor da execução sujeito à análise."
+
+        ),
+
+        servico(
+
+            "escrituracao-retroativa",
+
+            "Escrituração contábil retroativa",
+
+            40000,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Documentos contábeis",
+
+                "Documentos fiscais",
+
+                "Períodos pendentes"
+
+            ],
+
+            "Necessário avaliar o volume de documentos."
+
+        ),
+
+        servico(
+
+            "revisao-fiscal",
+
+            "Revisão fiscal",
+
+            62500,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Apurações fiscais",
+
+                "Declarações transmitidas",
+
+                "Documentos fiscais"
+
+            ],
+
+            "Necessária definição do escopo."
+
+        ),
+
+        servico(
+
+            "diagnostico-endividamento",
+
+            "Diagnóstico de endividamento",
+
+            35000,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Relação de dívidas",
+
+                "Contratos financeiros",
+
+                "Informações de receitas e despesas"
+
+            ],
+
+            "Necessária análise financeira."
+
+        ),
+
+        servico(
+
+            "reestruturacao",
+
+            "Reestruturação empresarial",
+
+            62500,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Contrato social",
+
+                "Demonstrações contábeis",
+
+                "Descrição dos objetivos empresariais"
+
+            ],
+
+            "Necessária definição individual do projeto."
+
+        ),
+
+        servico(
+
+            "pericia",
+
+            "Perícia contábil",
+
+            50000,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Descrição da demanda",
+
+                "Documentos relacionados ao objeto da perícia"
+
+            ],
+
+            "Sujeito à habilitação profissional.",
+
+            false
+
+        ),
+
+        servico(
+
+            "auditoria",
+
+            "Auditoria contábil",
+
+            75000,
+
+            "diagnostico",
+
+            true,
+
+            [
+
+                "Demonstrações contábeis",
+
+                "Descrição do objeto da auditoria"
+
+            ],
+
+            "Sujeito à habilitação profissional.",
+
+            false
+
+        )
+
+    ]);
+
+    /* ======================================================
+       05. VALIDACAO DO CATALOGO
+       ====================================================== */
+
+    function validarCatalogo() {
+
+        const tipos = new Set([
+
+            "gratuito",
+
+            "fixo",
+
+            "variavel",
+
+            "sessao",
+
+            "diagnostico",
+
+            "mensal",
+
+            "orcamento"
+
+        ]);
+
+        const codigos = new Set();
+
+        if (CATALOGO.length !== LIMITE_SERVICOS) {
+
+            throw new Error(
+
+                "Quantidade de serviços inválida."
 
             );
 
-            resumo.hidden = true;
+        }
 
-        } else {
+        for (const item of CATALOGO) {
 
-            resumo.hidden = false;
+            if (
 
-            for (const item of carrinho.values()) {
+                !/^[a-z0-9-]{1,80}$/.test(item.codigo) ||
 
-                const linha = elemento("div");
+                codigos.has(item.codigo) ||
 
-                linha.className = "cc-line";
+                !tipos.has(item.tipo) ||
 
-                const info = elemento("div");
+                !Number.isSafeInteger(item.preco) ||
 
-                info.append(
+                item.preco < 0 ||
 
-                    elemento(
-                        "strong",
-                        item.nome
-                    ),
+                typeof item.nome !== "string" ||
 
-                    elemento(
-                        "p",
-                        apresentarPreco(item)
-                    ),
+                item.nome.length === 0 ||
 
-                    elemento(
-                        "p",
-                        situacaoServico(item)
-                    )
+                typeof item.ativo !== "boolean" ||
 
-                );
+                !Array.isArray(item.documentos) ||
 
-                const remover = botao(
+                item.quantidade !== 1 ||
 
-                    "Remover",
+                (
 
-                    () => removerServico(item.codigo)
+                    item.tipo === "gratuito" &&
 
-                );
+                    item.preco !== 0
 
-                remover.setAttribute(
-
-                    "aria-label",
-
-                    "Remover " + item.nome
-
-                );
-
-                linha.append(
-
-                    info,
-
-                    remover
-
-                );
-
-                lista.append(linha);
-            }
-
-            const t = calcularTotais();
-
-            resumo.append(
-
-                elemento(
-                    "p",
-                    "Serviços padronizados: " +
-                    money(t.direto)
-                ),
-
-                elemento(
-                    "p",
-                    "Serviços sob análise: " +
-                    money(t.analise)
-                ),
-
-                elemento(
-                    "p",
-                    "Diagnósticos iniciais: " +
-                    money(t.diagnostico)
-                ),
-
-                elemento(
-                    "strong",
-                    "Total avulso de referência: " +
-                    money(t.avulso)
-                ),
-
-                elemento(
-                    "p",
-                    "Honorários mensais estimados: " +
-                    money(t.mensal) +
-                    " / mês"
-                ),
-
-                elemento(
-                    "p",
-                    "Disponível para pagamento agora: " +
-                    money(t.pagamentoLiberado)
-                ),
-
-                elemento(
-                    "p",
-                    "Tributos, taxas públicas e despesas adicionais não inclusos."
                 )
 
-            );
+            ) {
 
-            if (t.gratuitos > 0) {
+                throw new Error(
 
-                resumo.append(
-
-                    elemento(
-                        "p",
-                        "Serviços gratuitos: " +
-                        t.gratuitos
-                    )
+                    "Catálogo comercial inválido."
 
                 );
+
             }
+
+            codigos.add(item.codigo);
+
         }
 
-        renderizarCatalogo();
-
-        atualizarControlesCarrinho();
-
-        // Persiste apenas quando existe alteracao.
-        // Evita regravacoes desnecessarias entre abas.
-
-        const salvo = persistir
-
-            ? salvarCarrinho()
-
-            : true;
-
-        informarStatus(
-
-            !salvo
-
-                ? "Não foi possível salvar o carrinho neste navegador."
-
-                : carrinho.size === 0
-
-                    ? "Nenhum serviço selecionado."
-
-                    : "Serviços selecionados: " +
-                        carrinho.size
-
-        );
     }
 
-    // ==================================================
-    // 14. SIMULADOR DE HONORARIOS
-    // ==================================================
+    const catalogoPorCodigo = new Map(
 
-    function preencherOpcoes(id, valores) {
+        CATALOGO.map(item => [
 
-        const select = $(id);
+            item.codigo,
 
-        const anterior = select.value;
+            item
 
-        select.replaceChildren();
+        ])
 
-        for (const valor of valores) {
+    );
 
-            const opcao =
-                document.createElement("option");
+    /* ======================================================
+       06. CENTRAL DE HONORARIOS
+       ====================================================== */
 
-            opcao.value = String(valor);
+    const tabelaMensal =
 
-            opcao.textContent = String(valor);
+        Array.isArray(window.PRECOS_MENSAIS)
 
-            select.append(opcao);
-        }
+            ? window.PRECOS_MENSAIS
 
-        if (
-            valores.some(
-                valor =>
-                    String(valor) === anterior
-            )
-        ) {
-
-            select.value = anterior;
-        }
-    }
+            : [];
 
     function obterValorMensal(dados) {
 
         if (
-            !dados ||
-            typeof dados !== "object"
+
+            !objetoValido(dados) ||
+
+            !Number.isSafeInteger(dados.vinculos) ||
+
+            dados.vinculos < 0 ||
+
+            dados.vinculos > LIMITE_VINCULOS ||
+
+            typeof dados.regime !== "string" ||
+
+            typeof dados.faixa !== "string" ||
+
+            typeof dados.setor !== "string"
+
         ) {
 
             return null;
+
         }
-
-        const {
-
-            regime,
-
-            faixa,
-
-            setor,
-
-            vinculos
-
-        } = dados;
 
         if (
 
-            typeof regime !== "string" ||
+            PRECOS &&
 
-            typeof faixa !== "string" ||
-
-            typeof setor !== "string"
+            typeof PRECOS.simularHonorarios === "function"
 
         ) {
 
-            return null;
+            try {
+
+                const resultado =
+
+                    PRECOS.simularHonorarios(dados);
+
+                if (
+
+                    !resultado ||
+
+                    resultado.sucesso !== true ||
+
+                    resultado.moeda !== "BRL" ||
+
+                    !Number.isSafeInteger(
+
+                        resultado.totalCentavos
+
+                    ) ||
+
+                    resultado.totalCentavos <= 0
+
+                ) {
+
+                    return null;
+
+                }
+
+                return resultado.totalCentavos;
+
+            } catch {
+
+                return null;
+
+            }
+
         }
 
-        const n = vinculos;
+        // Compatibilidade com a tabela anterior.
 
-        if (
+        const linha = tabelaMensal.find(item =>
 
-            !Number.isSafeInteger(n) ||
+            item.regime === dados.regime &&
 
-            n < 0 ||
+            item.faixa === dados.faixa &&
 
-            n > 10000
-
-        ) {
-
-            return null;
-        }
-
-        const linha = tabelaMensal.find(
-
-            r =>
-
-                r.regime === regime &&
-
-                r.faixa === faixa &&
-
-                r.setor === setor
+            item.setor === dados.setor
 
         );
 
-        if (!linha) {
+        if (!linha) return null;
 
-            return null;
-        }
+        const base = Math.round(
 
-        const valorBase = Number(linha.valor);
+            Number(linha.valor) * 100
+
+        );
 
         if (
-            !Number.isFinite(valorBase) ||
-            valorBase < 0
+
+            !Number.isSafeInteger(base) ||
+
+            base <= 0
+
         ) {
 
             return null;
+
         }
 
-        // Valores por vinculo em centavos.
-        // Tabela progressiva por quantidade de vinculos.
+        const n = dados.vinculos;
 
         const unitario =
 
@@ -1506,28 +1208,1445 @@
 
             8730;
 
-        const honorarioContabil =
-
-            Math.round(valorBase * 100);
-
-        const honorarioDepartamentoPessoal =
-
-            n * unitario;
-
-        const total =
-
-            honorarioContabil +
-
-            honorarioDepartamentoPessoal;
+        const total = base + n * unitario;
 
         return Number.isSafeInteger(total)
 
             ? total
 
             : null;
+
+    }
+
+    /* ======================================================
+       07. NORMALIZACAO DO CARRINHO
+
+       Nunca reutilizar precos ou autorizacoes
+       armazenados pelo navegador.
+       ====================================================== */
+
+    function normalizarItem(salvo) {
+
+        if (!objetoValido(salvo)) {
+
+            return null;
+
+        }
+
+        if (typeof salvo.codigo !== "string") {
+
+            return null;
+
+        }
+
+        const base = catalogoPorCodigo.get(
+
+            salvo.codigo
+
+        );
+
+        if (!base || !base.ativo) {
+
+            return null;
+
+        }
+
+        const item = {
+
+            ...base,
+
+            documentos: [...base.documentos],
+
+            documentosDisponiveis: [],
+
+            quantidade: 1,
+
+            escopoValidado: false
+
+        };
+
+        if (base.tipo === "mensal") {
+
+            const d = salvo.dadosSimulacao;
+
+            const valor = obterValorMensal(d);
+
+            if (valor === null) {
+
+                return null;
+
+            }
+
+            item.preco = valor;
+
+            item.nome =
+
+                "Contabilidade mensal — " +
+
+                d.regime;
+
+            item.dadosSimulacao = {
+
+                regime: d.regime,
+
+                faixa: d.faixa,
+
+                setor: d.setor,
+
+                vinculos: d.vinculos
+
+            };
+
+        }
+
+        return congelar(item);
+
+    }
+
+    function serializarCarrinho() {
+
+        return JSON.stringify(
+
+            Array.from(carrinho.values()).map(item => ({
+
+                ...item,
+
+                documentosDisponiveis: []
+
+            }))
+
+        );
+
+    }
+
+    /* ======================================================
+       08. LEITURA SEGURA DO ARMAZENAMENTO
+       ====================================================== */
+
+    function lerStorage(tipo, chave) {
+
+        try {
+
+            return window[tipo].getItem(chave);
+
+        } catch {
+
+            return null;
+
+        }
+
+    }
+
+    function interpretarCarrinho(conteudo) {
+
+        if (conteudo === null) {
+
+            return null;
+
+        }
+
+        if (
+
+            typeof conteudo !== "string" ||
+
+            conteudo.length > LIMITE_STORAGE
+
+        ) {
+
+            return null;
+
+        }
+
+        try {
+
+            const itens = JSON.parse(conteudo);
+
+            return Array.isArray(itens)
+
+                ? itens
+
+                : null;
+
+        } catch {
+
+            return null;
+
+        }
+
+    }
+
+    /* ======================================================
+       09. METADADOS LOCAIS DO CARRINHO
+
+       Nao armazenar CPF, CNPJ, email, telefone,
+       nome, senha ou token de autenticacao.
+
+       Nao enviar informacoes ao servidor nesta etapa.
+       ====================================================== */
+
+    function gerarIdentificador() {
+
+        try {
+
+            return crypto.randomUUID();
+
+        } catch {
+
+            return null;
+
+        }
+
+    }
+
+    function atualizarMetadados() {
+
+        try {
+
+            if (!carrinho.size) {
+
+                localStorage.removeItem(
+
+                    CHAVE_METADADOS
+
+                );
+
+                return;
+
+            }
+
+            let anterior = null;
+
+            const bruto = lerStorage(
+
+                "localStorage",
+
+                CHAVE_METADADOS
+
+            );
+
+            if (bruto && bruto.length <= 4096) {
+
+                try {
+
+                    anterior = JSON.parse(bruto);
+
+                } catch {
+
+                    anterior = null;
+
+                }
+
+            }
+
+            const agora = new Date().toISOString();
+
+            const uuidValido =
+
+                objetoValido(anterior) &&
+
+                typeof anterior.id === "string" &&
+
+                /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+
+                    anterior.id
+
+                );
+
+            const id = uuidValido
+
+                ? anterior.id
+
+                : gerarIdentificador();
+
+            if (!id) return;
+
+            const dataAnterior =
+
+                objetoValido(anterior) &&
+
+                typeof anterior.criadoEm === "string"
+
+                    ? Date.parse(anterior.criadoEm)
+
+                    : NaN;
+
+            const criadoEm =
+
+                uuidValido &&
+
+                Number.isFinite(dataAnterior) &&
+
+                dataAnterior <= Date.now()
+
+                    ? new Date(dataAnterior).toISOString()
+
+                    : agora;
+
+            const metadados = {
+
+                id,
+
+                versao: VERSAO,
+
+                criadoEm,
+
+                atualizadoEm: agora,
+
+                quantidadeServicos: carrinho.size,
+
+                origem: "autoatendimento"
+
+            };
+
+            localStorage.setItem(
+
+                CHAVE_METADADOS,
+
+                JSON.stringify(metadados)
+
+            );
+
+        } catch {
+
+            // Falha de metadados nao impede
+            // o funcionamento do carrinho.
+
+        }
+
+    }
+
+    /* ======================================================
+       10. SINCRONIZACAO DO CABECALHO
+       ====================================================== */
+
+    function atualizarContador() {
+
+        const quantidade = carrinho.size;
+
+        const contador = $("quantidade-carrinho");
+
+        if (contador) {
+
+            contador.textContent =
+
+                String(quantidade);
+
+        }
+
+        document.querySelectorAll(
+
+            "[data-cart-count]"
+
+        ).forEach(item => {
+
+            item.textContent = String(quantidade);
+
+            item.hidden = quantidade === 0;
+
+        });
+
+        document.dispatchEvent(
+
+            new CustomEvent(
+
+                "cc:carrinho-atualizado",
+
+                {
+
+                    bubbles: true,
+
+                    detail: {
+
+                        quantidade,
+
+                        persistido: carrinhoPersistido
+
+                    }
+
+                }
+
+            )
+
+        );
+
+    }
+
+    /* ======================================================
+       11. PERSISTENCIA AUTOMATICA
+       ====================================================== */
+
+    function salvarCarrinho() {
+
+        const conteudo = serializarCarrinho();
+
+        try {
+
+            localStorage.setItem(
+
+                CHAVE,
+
+                conteudo
+
+            );
+
+            if (
+
+                localStorage.getItem(CHAVE) !==
+
+                conteudo
+
+            ) {
+
+                throw new Error(
+
+                    "Persistência não confirmada."
+
+                );
+
+            }
+
+            try {
+
+                sessionStorage.removeItem(CHAVE);
+
+            } catch {
+
+                // O carrinho principal foi salvo.
+
+            }
+
+            const alterado =
+
+                assinaturaPersistida !== conteudo;
+
+            assinaturaPersistida = conteudo;
+
+            carrinhoPersistido = true;
+
+            if (alterado) {
+
+                atualizarMetadados();
+
+            }
+
+            atualizarContador();
+
+            return true;
+
+        } catch {
+
+            carrinhoPersistido = false;
+
+            atualizarContador();
+
+            definirStatus(
+
+                "Não foi possível salvar o carrinho. " +
+
+                "Verifique o armazenamento do navegador."
+
+            );
+
+            return false;
+
+        }
+
+    }
+
+    /* ======================================================
+       12. RESTAURACAO DO CARRINHO
+       ====================================================== */
+
+    function restaurarCarrinho() {
+
+        const principal = lerStorage(
+
+            "localStorage",
+
+            CHAVE
+
+        );
+
+        const legado = principal === null
+
+            ? lerStorage(
+
+                "sessionStorage",
+
+                CHAVE
+
+            )
+
+            : null;
+
+        const conteudo = principal ?? legado;
+
+        const itens = interpretarCarrinho(conteudo);
+
+        carrinho.clear();
+
+        let descartados = 0;
+
+        if (itens) {
+
+            descartados += Math.max(
+
+                0,
+
+                itens.length - LIMITE_SERVICOS
+
+            );
+
+            for (
+
+                const salvo of
+
+                itens.slice(0, LIMITE_SERVICOS)
+
+            ) {
+
+                const item = normalizarItem(salvo);
+
+                if (
+
+                    !item ||
+
+                    carrinho.has(item.codigo)
+
+                ) {
+
+                    descartados++;
+
+                    continue;
+
+                }
+
+                carrinho.set(item.codigo, item);
+
+            }
+
+        } else if (conteudo !== null) {
+
+            descartados++;
+
+        }
+
+        assinaturaPersistida = principal;
+
+        carrinhoPersistido =
+
+            principal === serializarCarrinho() ||
+
+            conteudo === null;
+
+        return descartados;
+
+    }
+
+    /* ======================================================
+       13. ADICIONAR SERVICOS
+       ====================================================== */
+
+    function adicionarServico(dados) {
+
+        if (transferindo) return;
+
+        const item = normalizarItem(dados);
+
+        if (!item) {
+
+            definirStatus(
+
+                "Serviço indisponível ou inválido."
+
+            );
+
+            return;
+
+        }
+
+        if (
+
+            carrinho.has(item.codigo) &&
+
+            item.tipo !== "mensal"
+
+        ) {
+
+            definirStatus(
+
+                "Este serviço já está no carrinho."
+
+            );
+
+            return;
+
+        }
+
+        if (
+
+            !carrinho.has(item.codigo) &&
+
+            carrinho.size >= LIMITE_SERVICOS
+
+        ) {
+
+            definirStatus(
+
+                "Limite de serviços atingido."
+
+            );
+
+            return;
+
+        }
+
+        carrinho.set(item.codigo, item);
+
+        const salvo = salvarCarrinho();
+
+        renderizarCarrinho();
+
+        renderizarCatalogo();
+
+        if (salvo) {
+
+            definirStatus(
+
+                item.nome +
+
+                " — carrinho atualizado."
+
+            );
+
+        }
+
+    }
+
+    /* ======================================================
+       14. REMOVER SERVICOS
+       ====================================================== */
+
+    function removerServico(codigo) {
+
+        if (transferindo) return;
+
+        if (!carrinho.has(codigo)) {
+
+            return;
+
+        }
+
+        carrinho.delete(codigo);
+
+        const salvo = salvarCarrinho();
+
+        renderizarCarrinho();
+
+        renderizarCatalogo();
+
+        if (salvo) {
+
+            definirStatus(
+
+                "Serviço removido do carrinho."
+
+            );
+
+        }
+
+    }
+
+    /* ======================================================
+       15. LIMPAR CARRINHO
+       ====================================================== */
+
+    function limparCarrinho() {
+
+        if (
+
+            transferindo ||
+
+            !carrinho.size
+
+        ) {
+
+            return;
+
+        }
+
+        const confirmado = window.confirm(
+
+            "Deseja remover todos os serviços do carrinho?"
+
+        );
+
+        if (!confirmado) return;
+
+        carrinho.clear();
+
+        const salvo = salvarCarrinho();
+
+        renderizarCarrinho();
+
+        renderizarCatalogo();
+
+        if (salvo) {
+
+            definirStatus(
+
+                "Carrinho limpo."
+
+            );
+
+        }
+
+    }
+
+    /* ======================================================
+       16. APRESENTACAO COMERCIAL
+       ====================================================== */
+
+    function apresentarPreco(item) {
+
+        switch (item.tipo) {
+
+            case "gratuito":
+
+                return "Gratuito";
+
+            case "mensal":
+
+                return money(item.preco) + " / mês";
+
+            case "variavel":
+
+                return "A partir de " + money(item.preco);
+
+            case "diagnostico":
+
+                return "Diagnóstico: " + money(item.preco);
+
+            case "sessao":
+
+                return money(item.preco) + " / sessão";
+
+            case "orcamento":
+
+                return "Sob orçamento";
+
+            default:
+
+                return money(item.preco);
+
+        }
+
+    }
+
+    function potencialPagamentoDireto(item) {
+
+        return (
+
+            item.ativo === true &&
+
+            item.consultaPrevia === false &&
+
+            item.pagamentoAntecipado === true &&
+
+            ["fixo", "sessao"].includes(item.tipo)
+
+        );
+
+    }
+
+    function situacaoServico(item) {
+
+        if (!item.ativo) {
+
+            return "Temporariamente indisponível";
+
+        }
+
+        if (item.tipo === "gratuito") {
+
+            return "Sem cobrança de honorários";
+
+        }
+
+        if (item.tipo === "mensal") {
+
+            return "Sujeito à proposta e contrato";
+
+        }
+
+        if (item.tipo === "diagnostico") {
+
+            return "Diagnóstico sujeito à análise";
+
+        }
+
+        if (potencialPagamentoDireto(item)) {
+
+            return "Preço de referência";
+
+        }
+
+        return "Sujeito à análise profissional";
+
+    }
+
+    /* ======================================================
+       17. RENDERIZACAO DO CATALOGO
+       ====================================================== */
+
+    function renderizarCatalogo() {
+
+        const destino = $("catalogo");
+
+        if (!destino) return;
+
+        const servicos = CATALOGO.filter(
+
+            item => item.tipo !== "mensal"
+
+        );
+
+        const visiveis = servicos.slice(
+
+            0,
+
+            limiteCatalogo
+
+        );
+
+        const fragmento =
+
+            document.createDocumentFragment();
+
+        for (const item of visiveis) {
+
+            const card = elemento("article");
+
+            card.className = "cc-card";
+
+            card.dataset.servico = item.codigo;
+
+            const titulo = elemento(
+
+                "h3",
+
+                item.nome
+
+            );
+
+            const preco = elemento(
+
+                "strong",
+
+                apresentarPreco(item)
+
+            );
+
+            preco.className = "cc-preco";
+
+            const status = elemento(
+
+                "p",
+
+                situacaoServico(item)
+
+            );
+
+            status.className = "cc-status";
+
+            card.append(
+
+                titulo,
+
+                preco,
+
+                status
+
+            );
+
+            if (item.motivo) {
+
+                const motivo = elemento(
+
+                    "p",
+
+                    item.motivo
+
+                );
+
+                motivo.className = "cc-motivo";
+
+                card.append(motivo);
+
+            }
+
+            const selecionado =
+
+                carrinho.has(item.codigo);
+
+            const adicionar = botao(
+
+                !item.ativo
+
+                    ? "Indisponível"
+
+                    : selecionado
+
+                        ? "Adicionado"
+
+                        : "Adicionar serviço",
+
+                () => adicionarServico({
+
+                    codigo: item.codigo
+
+                })
+
+            );
+
+            adicionar.className =
+
+                "cc-btn cc-btn-adicionar";
+
+            adicionar.disabled =
+
+                !item.ativo ||
+
+                selecionado ||
+
+                transferindo;
+
+            adicionar.setAttribute(
+
+                "aria-label",
+
+                item.nome +
+
+                " — " +
+
+                adicionar.textContent
+
+            );
+
+            card.append(adicionar);
+
+            fragmento.append(card);
+
+        }
+
+        destino.replaceChildren(fragmento);
+
+        const mais = $("ver-mais");
+
+        const menos = $("ver-menos");
+
+        const restantes = Math.max(
+
+            0,
+
+            servicos.length - limiteCatalogo
+
+        );
+
+        if (mais) {
+
+            mais.hidden = restantes === 0;
+
+            mais.disabled = restantes === 0;
+
+            mais.textContent =
+
+                "Ver mais serviços";
+
+        }
+
+        if (menos) {
+
+            menos.hidden =
+
+                limiteCatalogo <= SERVICOS_POR_PAGINA;
+
+            menos.disabled =
+
+                limiteCatalogo <= SERVICOS_POR_PAGINA;
+
+        }
+
+    }
+
+    /* ======================================================
+       18. TOTAIS COMERCIAIS
+
+       Nenhum valor local constitui divida,
+       contrato aprovado ou pagamento autorizado.
+       ====================================================== */
+
+    function calcularTotais() {
+
+        const totais = {
+
+            quantidade: carrinho.size,
+
+            gratuitos: 0,
+
+            avulso: 0,
+
+            analise: 0,
+
+            diagnostico: 0,
+
+            mensal: 0,
+
+            totalReferencia: 0,
+
+            pagavel: 0
+
+        };
+
+        for (const item of carrinho.values()) {
+
+            if (
+
+                !Number.isSafeInteger(item.preco) ||
+
+                item.preco < 0
+
+            ) {
+
+                throw new Error(
+
+                    "Valor comercial inválido."
+
+                );
+
+            }
+
+            switch (item.tipo) {
+
+                case "gratuito":
+
+                    totais.gratuitos++;
+
+                    break;
+
+                case "mensal":
+
+                    totais.mensal += item.preco;
+
+                    break;
+
+                case "diagnostico":
+
+                    totais.diagnostico += item.preco;
+
+                    break;
+
+                case "variavel":
+
+                case "orcamento":
+
+                    totais.analise += item.preco;
+
+                    break;
+
+                default:
+
+                    if (item.consultaPrevia) {
+
+                        totais.analise += item.preco;
+
+                    } else {
+
+                        totais.avulso += item.preco;
+
+                    }
+
+            }
+
+        }
+
+        totais.totalReferencia =
+
+            totais.avulso +
+
+            totais.analise +
+
+            totais.diagnostico;
+
+        return congelar(totais);
+
+    }
+
+    /* ======================================================
+       19. RENDERIZACAO DO RESUMO
+       ====================================================== */
+
+    function renderizarTotais() {
+
+        const destino = $("total");
+
+        if (!destino) return;
+
+        const totais = calcularTotais();
+
+        const linhas = [
+
+            [
+
+                "Serviços avulsos",
+
+                money(totais.avulso)
+
+            ],
+
+            [
+
+                "Serviços sujeitos à análise",
+
+                money(totais.analise)
+
+            ],
+
+            [
+
+                "Diagnósticos iniciais",
+
+                money(totais.diagnostico)
+
+            ],
+
+            [
+
+                "Total avulso de referência",
+
+                money(totais.totalReferencia)
+
+            ],
+
+            [
+
+                "Honorários mensais estimados",
+
+                money(totais.mensal) + " / mês"
+
+            ],
+
+            [
+
+                "Pagamento autorizado nesta etapa",
+
+                money(totais.pagavel)
+
+            ]
+
+        ];
+
+        const resumo = elemento("div");
+
+        resumo.className = "cc-resumo-totais";
+
+        for (const [titulo, valor] of linhas) {
+
+            const linha = elemento("div");
+
+            linha.className = "cc-total-linha";
+
+            linha.append(
+
+                elemento("span", titulo),
+
+                elemento("strong", valor)
+
+            );
+
+            resumo.append(linha);
+
+        }
+
+        const aviso = elemento(
+
+            "p",
+
+            "Os valores apresentados são referências. " +
+
+            "A contratação e eventual cobrança dependem " +
+
+            "da validação das condições do serviço."
+
+        );
+
+        aviso.className = "cc-aviso-financeiro";
+
+        resumo.append(aviso);
+
+        destino.replaceChildren(resumo);
+
+    }
+
+    /* ======================================================
+       20. RENDERIZACAO DO CARRINHO
+       ====================================================== */
+
+    function renderizarCarrinho() {
+
+        const destino = $("carrinho");
+
+        if (!destino) return;
+
+        const fragmento =
+
+            document.createDocumentFragment();
+
+        if (!carrinho.size) {
+
+            const vazio = elemento(
+
+                "p",
+
+                "Nenhum serviço selecionado."
+
+            );
+
+            vazio.className = "cc-carrinho-vazio";
+
+            fragmento.append(vazio);
+
+        } else {
+
+            for (const item of carrinho.values()) {
+
+                const linha = elemento("div");
+
+                linha.className = "cc-carrinho-item";
+
+                const info = elemento("div");
+
+                info.className = "cc-carrinho-info";
+
+                info.append(
+
+                    elemento("strong", item.nome),
+
+                    elemento("p", apresentarPreco(item)),
+
+                    elemento("small", situacaoServico(item))
+
+                );
+
+                const remover = botao(
+
+                    "Remover",
+
+                    () => removerServico(item.codigo)
+
+                );
+
+                remover.className = "cc-btn-remover";
+
+                remover.disabled = transferindo;
+
+                remover.setAttribute(
+
+                    "aria-label",
+
+                    "Remover " + item.nome
+
+                );
+
+                linha.append(info, remover);
+
+                fragmento.append(linha);
+
+            }
+
+        }
+
+        destino.replaceChildren(fragmento);
+
+        renderizarTotais();
+
+        atualizarContador();
+
+        atualizarControlesCarrinho();
+
+    }
+
+    /* ======================================================
+       21. CONTROLES DO CARRINHO
+       ====================================================== */
+
+    function atualizarControlesCarrinho() {
+
+        const continuar = $("continuar");
+
+        const limpar = $("limpar-carrinho");
+
+        if (continuar) {
+
+            continuar.disabled =
+
+                carrinho.size === 0 ||
+
+                transferindo;
+
+            continuar.setAttribute(
+
+                "aria-disabled",
+
+                String(continuar.disabled)
+
+            );
+
+        }
+
+        if (limpar) {
+
+            limpar.disabled =
+
+                carrinho.size === 0 ||
+
+                transferindo;
+
+        }
+
+    }
+
+    /* ======================================================
+       22. REMOCAO DO CHECKLIST ANTIGO
+       ====================================================== */
+
+    function ocultarControlesAntigos() {
+
+        for (
+
+            const id of [
+
+                "docs",
+
+                "salvar-carrinho",
+
+                "compatibilidade-atendimento"
+
+            ]
+
+        ) {
+
+            const destino = $(id);
+
+            if (!destino) continue;
+
+            destino.hidden = true;
+
+            destino.setAttribute(
+
+                "aria-hidden",
+
+                "true"
+
+            );
+
+            destino.setAttribute(
+
+                "inert",
+
+                ""
+
+            );
+
+            if (id === "docs") {
+
+                destino.replaceChildren();
+
+            }
+
+        }
+
+    }
+
+    /* ======================================================
+       23. PREENCHIMENTO DO SIMULADOR
+       ====================================================== */
+
+    function preencherOpcoes(id, valores) {
+
+        const destino = $(id);
+
+        if (!destino) return;
+
+        const anterior = destino.value;
+
+        const opcoes = [...new Set(valores)];
+
+        const fragmento =
+
+            document.createDocumentFragment();
+
+        const inicial = elemento(
+
+            "option",
+
+            "Selecione"
+
+        );
+
+        inicial.value = "";
+
+        fragmento.append(inicial);
+
+        for (const valor of opcoes) {
+
+            if (
+
+                typeof valor !== "string" ||
+
+                !valor.length
+
+            ) {
+
+                continue;
+
+            }
+
+            const opcao = elemento(
+
+                "option",
+
+                valor
+
+            );
+
+            opcao.value = valor;
+
+            fragmento.append(opcao);
+
+        }
+
+        destino.replaceChildren(fragmento);
+
+        if (opcoes.includes(anterior)) {
+
+            destino.value = anterior;
+
+        }
+
     }
 
     function dadosSimulacao() {
+
+        const texto = $("vinculos").value.trim();
+
+        const vinculos =
+
+            /^\d{1,5}$/.test(texto)
+
+                ? Number(texto)
+
+                : NaN;
 
         return {
 
@@ -1537,17 +2656,10 @@
 
             setor: $("setor").value,
 
-            vinculos:
-
-                $("vinculos").value.trim() === ""
-
-                    ? NaN
-
-                    : Number(
-                        $("vinculos").value
-                    )
+            vinculos
 
         };
+
     }
 
     function calcularMensal() {
@@ -1560,114 +2672,141 @@
 
         $("mensal").disabled =
 
-            valor === null;
+            valor === null || transferindo;
 
-        $("estimativa").textContent =
+        definirTexto(
+
+            "estimativa",
 
             valor === null
 
-                ? "Não foi possível calcular. Necessária consulta."
+                ? "Informe os dados para calcular os honorários."
 
                 : "Honorário mensal estimado: " +
 
                     money(valor) +
 
-                    " / mês — sujeito à aprovação do contador.";
+                    " / mês. Sujeito à proposta e contrato."
+
+        );
 
         return valor;
+
+    }
+
+    function sincronizarSetores() {
+
+        const regime = $("regime").value;
+
+        const faixa = $("faixa").value;
+
+        const setores = tabelaMensal.filter(
+
+            item =>
+
+                item.regime === regime &&
+
+                item.faixa === faixa
+
+        ).map(item => item.setor);
+
+        preencherOpcoes(
+
+            "setor",
+
+            setores
+
+        );
+
+        calcularMensal();
+
     }
 
     function sincronizarFaixas() {
 
         const regime = $("regime").value;
 
+        const faixas = tabelaMensal.filter(
+
+            item => item.regime === regime
+
+        ).map(item => item.faixa);
+
         preencherOpcoes(
 
             "faixa",
 
-            [...new Set(
+            faixas
 
-                tabelaMensal
+        );
 
-                    .filter(
-                        r => r.regime === regime
-                    )
+        sincronizarSetores();
 
-                    .map(
-                        r => r.faixa
-                    )
+    }
 
-            )]
+    function restaurarSimulador() {
+
+        const item = carrinho.get("mensal");
+
+        if (!item?.dadosSimulacao) {
+
+            return;
+
+        }
+
+        const dados = item.dadosSimulacao;
+
+        $("regime").value = dados.regime;
+
+        sincronizarFaixas();
+
+        $("faixa").value = dados.faixa;
+
+        sincronizarSetores();
+
+        $("setor").value = dados.setor;
+
+        $("vinculos").value = String(
+
+            dados.vinculos
 
         );
 
         calcularMensal();
+
     }
-
-    // ==================================================
-    // 15. RESTAURACAO DO SIMULADOR
-    // ==================================================
-
-    function restaurarSimulador() {
-
-        const salvo =
-
-            carrinho.get("mensal")
-                ?.dadosSimulacao;
-
-        if (!salvo) {
-
-            return;
-        }
-
-        $("regime").value = salvo.regime;
-
-        sincronizarFaixas();
-
-        $("faixa").value = salvo.faixa;
-
-        $("setor").value = salvo.setor;
-
-        $("vinculos").value =
-
-            String(salvo.vinculos);
-
-        calcularMensal();
-    }
-
-    // ==================================================
-    // 16. INICIALIZACAO DO SIMULADOR
-    // ==================================================
 
     function inicializarSimulador() {
+
+        const regimes = tabelaMensal.map(
+
+            item => item.regime
+
+        );
 
         preencherOpcoes(
 
             "regime",
 
-            [...new Set(
-
-                tabelaMensal.map(
-                    r => r.regime
-                )
-
-            )]
+            regimes
 
         );
 
-        preencherOpcoes(
+        $("vinculos").min = "0";
 
-            "setor",
+        $("vinculos").max = String(
 
-            [...new Set(
-
-                tabelaMensal.map(
-                    r => r.setor
-                )
-
-            )]
+            LIMITE_VINCULOS
 
         );
+
+        $("vinculos").step = "1";
+
+        if (!$("vinculos").value.trim()) {
+
+            $("vinculos").value = "0";
+
+        }
 
         $("regime").addEventListener(
 
@@ -1677,26 +2816,29 @@
 
         );
 
-        for (
-            const id of [
+        $("faixa").addEventListener(
 
-                "faixa",
+            "change",
 
-                "setor",
+            sincronizarSetores
 
-                "vinculos"
+        );
 
-            ]
-        ) {
+        $("setor").addEventListener(
 
-            $(id).addEventListener(
+            "change",
 
-                "input",
+            calcularMensal
 
-                calcularMensal
+        );
 
-            );
-        }
+        $("vinculos").addEventListener(
+
+            "input",
+
+            calcularMensal
+
+        );
 
         $("mensal").addEventListener(
 
@@ -1704,41 +2846,26 @@
 
             () => {
 
-                const valor = calcularMensal();
+                const dados = dadosSimulacao();
+
+                const valor = obterValorMensal(dados);
 
                 if (valor === null) {
 
-                    return;
-                }
-
-                const d = dadosSimulacao();
-
-                const base = CATALOGO.find(
-
-                    s => s.codigo === "mensal"
-
-                );
-
-                if (!base || !base.ativo) {
+                    calcularMensal();
 
                     return;
+
                 }
 
                 adicionarServico({
 
-                    ...base,
+                    codigo: "mensal",
 
-                    preco: valor,
-
-                    nome:
-
-                        "Contabilidade mensal — " +
-
-                        d.regime,
-
-                    dadosSimulacao: d
+                    dadosSimulacao: dados
 
                 });
+
             }
 
         );
@@ -1746,67 +2873,30 @@
         sincronizarFaixas();
 
         restaurarSimulador();
+
     }
 
-    // ==================================================
-    // 17. LIMPEZA DO CARRINHO
-    // ==================================================
+    /* ======================================================
+       24. CONTROLES COMERCIAIS
+       ====================================================== */
 
-    function limparCarrinho() {
+    function configurarControles() {
 
-        if (!carrinho.size) {
-
-            return;
-        }
-
-        const confirmado = window.confirm(
-
-            "Deseja remover todos os serviços do carrinho?"
-
-        );
-
-        if (!confirmado) {
-
-            return;
-        }
-
-        carrinho.clear();
-
-        $("vinculos").value = "0";
-
-        if ($("regime").options.length) {
-
-            $("regime").selectedIndex = 0;
-        }
-
-        if ($("setor").options.length) {
-
-            $("setor").selectedIndex = 0;
-        }
-
-        sincronizarFaixas();
-
-        renderizarCarrinho(true);
-    }
-
-    // ==================================================
-    // 18. CONTROLES COMERCIAIS
-    //
-    // Botao salvar-carrinho removido.
-    // Checklist documental removido.
-    // ==================================================
-
-    function configurarControlesComerciais() {
-
-        $("ver-mais").addEventListener(
+        $("ver-mais")?.addEventListener(
 
             "click",
 
             () => {
 
-                limiteCatalogo +=
+                limiteCatalogo = Math.min(
 
-                    SERVICOS_POR_PAGINA;
+                    limiteCatalogo +
+
+                        SERVICOS_POR_PAGINA,
+
+                    CATALOGO.length
+
+                );
 
                 renderizarCatalogo();
 
@@ -1814,94 +2904,317 @@
 
         );
 
-        $("ver-menos").addEventListener(
+        $("ver-menos")?.addEventListener(
 
             "click",
 
             () => {
 
-                limiteCatalogo =
+                limiteCatalogo = Math.max(
 
-                    SERVICOS_POR_PAGINA;
+                    SERVICOS_POR_PAGINA,
+
+                    limiteCatalogo -
+
+                        SERVICOS_POR_PAGINA
+
+                );
 
                 renderizarCatalogo();
 
-                $("catalogo").scrollIntoView({
-
-                    behavior: "smooth",
-
-                    block: "start"
-
-                });
             }
 
         );
 
-        $("limpar-carrinho").addEventListener(
+        $("limpar-carrinho")?.addEventListener(
 
             "click",
 
             limparCarrinho
 
         );
+
+        $("continuar")?.addEventListener(
+
+            "click",
+
+            finalizarContratacao
+
+        );
+
     }
 
-    // ==================================================
-    // 19. FINALIZACAO DA CONTRATACAO
-    //
-    // Mantem o checkout existente.
-    //
-    // O login obrigatorio sera implementado
-    // nas proximas etapas.
-    //
-    // Nao cria cobrancas.
-    // Nao registra pagamentos.
-    // Nao altera o banco de dados.
-    // ==================================================
+    /* ======================================================
+       25. INTEGRACAO COM CHECKOUT
 
-    function finalizarContratacao() {
+       O cadastro, contrato e pagamento
+       serao processados nas etapas seguintes.
+       ====================================================== */
+
+    function finalizarContratacao(evento) {
+
+        evento?.preventDefault();
+
+        if (transferindo) return;
 
         if (!carrinho.size) {
 
-            informarStatus(
+            definirStatus(
 
                 "Selecione pelo menos um serviço."
 
             );
 
             return;
+
         }
 
-        if (!salvarCarrinho()) {
+        if (
 
-            alert(
+            CONFIG?.checkout?.registroHabilitado === false
 
-                "Não foi possível transferir o carrinho. " +
+        ) {
 
-                "Confira as configurações do navegador."
+            definirStatus(
+
+                "A contratação online está temporariamente indisponível."
 
             );
 
             return;
+
         }
 
-        $("continuar").disabled = true;
+        // Revalida todos os itens antes da transferencia.
 
-        window.location.href = "checkout.html";
+        const validados = new Map();
+
+        for (const item of carrinho.values()) {
+
+            const validado = normalizarItem(item);
+
+            if (!validado) {
+
+                definirStatus(
+
+                    "Existe um serviço inválido no carrinho. " +
+
+                    "Revise sua seleção."
+
+                );
+
+                return;
+
+            }
+
+            validados.set(
+
+                validado.codigo,
+
+                validado
+
+            );
+
+        }
+
+        carrinho.clear();
+
+        for (const [codigo, item] of validados) {
+
+            carrinho.set(codigo, item);
+
+        }
+
+        if (!salvarCarrinho()) {
+
+            return;
+
+        }
+
+        const destino = new URL(
+
+            "checkout.html",
+
+            window.location.href
+
+        );
+
+        if (
+
+            destino.origin !==
+
+            window.location.origin
+
+        ) {
+
+            definirStatus(
+
+                "Endereço de contratação inválido."
+
+            );
+
+            return;
+
+        }
+
+        transferindo = true;
+
+        atualizarControlesCarrinho();
+
+        definirStatus(
+
+            "Preparando sua contratação..."
+
+        );
+
+        try {
+
+            window.location.assign(
+
+                destino.href
+
+            );
+
+        } catch {
+
+            transferindo = false;
+
+            atualizarControlesCarrinho();
+
+            definirStatus(
+
+                "Não foi possível abrir o checkout. " +
+
+                "Tente novamente."
+
+            );
+
+        }
+
     }
 
-    // ==================================================
-    // 20. INICIALIZACAO DO SISTEMA
-    // ==================================================
+    /* ======================================================
+       26. SINCRONIZACAO ENTRE ABAS
+
+       Nao gravar novamente durante a leitura.
+       Evita ciclos de eventos entre abas.
+       ====================================================== */
+
+    function sincronizarCarrinhoExterno() {
+
+        if (iniciando || transferindo) {
+
+            return;
+
+        }
+
+        // Preserva alteracoes ainda nao salvas.
+
+        if (
+
+            !carrinhoPersistido &&
+
+            assinaturaPersistida !==
+
+                serializarCarrinho()
+
+        ) {
+
+            definirStatus(
+
+                "Existem alterações locais não salvas. " +
+
+                "Revise o carrinho antes de continuar."
+
+            );
+
+            return;
+
+        }
+
+        const descartados = restaurarCarrinho();
+
+        renderizarCatalogo();
+
+        renderizarCarrinho();
+
+        restaurarSimulador();
+
+        if (descartados) {
+
+            definirStatus(
+
+                "Alguns serviços antigos ou inválidos " +
+
+                "foram removidos. Revise sua seleção."
+
+            );
+
+        } else {
+
+            definirStatus(
+
+                "Carrinho atualizado."
+
+            );
+
+        }
+
+    }
+
+    function configurarSincronizacao() {
+
+        window.addEventListener(
+
+            "storage",
+
+            evento => {
+
+                if (
+
+                    evento.key === CHAVE ||
+
+                    evento.key === null
+
+                ) {
+
+                    sincronizarCarrinhoExterno();
+
+                }
+
+            }
+
+        );
+
+        window.addEventListener(
+
+            "pageshow",
+
+            evento => {
+
+                transferindo = false;
+
+                if (evento.persisted) {
+
+                    sincronizarCarrinhoExterno();
+
+                }
+
+                atualizarControlesCarrinho();
+
+            }
+
+        );
+
+    }
+
+    /* ======================================================
+       27. INICIALIZACAO
+       ====================================================== */
 
     function iniciar() {
 
-        if (iniciado) {
-
-            return;
-        }
-
-        const ids = [
+        const obrigatorios = [
 
             "catalogo",
 
@@ -1927,15 +3240,13 @@
 
             "ver-menos",
 
-            "quantidade-carrinho",
-
             "limpar-carrinho",
 
             "status-carrinho"
 
         ];
 
-        const ausentes = ids.filter(
+        const ausentes = obrigatorios.filter(
 
             id => !$(id)
 
@@ -1945,62 +3256,113 @@
 
             console.error(
 
-                "Elementos HTML ausentes:",
+                "Casa Contábil: elementos ausentes.",
 
                 ausentes
 
             );
 
-            informarStatus(
+            definirStatus(
 
-                "A central de serviços está temporariamente indisponível."
+                "Não foi possível iniciar o autoatendimento."
 
             );
+
+            if ($("continuar")) {
+
+                $("continuar").disabled = true;
+
+            }
 
             return;
+
         }
 
-        if (!tabelaMensal.length) {
+        try {
 
-            console.warn(
+            validarCatalogo();
 
-                "Tabela de honorários não carregada. " +
+            ocultarControlesAntigos();
 
-                "Verifique o arquivo precos.js."
+            const descartados = restaurarCarrinho();
+
+            inicializarSimulador();
+
+            configurarControles();
+
+            configurarSincronizacao();
+
+            renderizarCatalogo();
+
+            renderizarCarrinho();
+
+            iniciando = false;
+
+            if (descartados) {
+
+                definirStatus(
+
+                    "O carrinho foi revisado. " +
+
+                    "Confira os serviços antes de continuar."
+
+                );
+
+            } else if (carrinho.size) {
+
+                definirStatus(
+
+                    "Seu carrinho foi recuperado."
+
+                );
+
+            } else {
+
+                definirStatus(
+
+                    "Selecione os serviços desejados."
+
+                );
+
+            }
+
+            if (!tabelaMensal.length) {
+
+                $("mensal").disabled = true;
+
+                definirTexto(
+
+                    "estimativa",
+
+                    "Simulação indisponível. " +
+
+                    "Entre em contato para obter uma proposta."
+
+                );
+
+            }
+
+        } catch {
+
+            console.error(
+
+                "Casa Contábil: falha na inicialização."
 
             );
+
+            definirStatus(
+
+                "O autoatendimento está temporariamente indisponível."
+
+            );
+
+            $("continuar").disabled = true;
+
+            $("mensal").disabled = true;
+
         }
 
-        restaurarCarrinho();
-
-        inicializarSimulador();
-
-        configurarControlesComerciais();
-
-        $("continuar").addEventListener(
-
-            "click",
-
-            finalizarContratacao
-
-        );
-
-        iniciado = true;
-
-        renderizarCarrinho(false);
-
-        console.info(
-
-            "Casa Contábil — Atendimento " +
-
-            VERSAO
-
-        );
     }
-
-    // ==================================================
-    // 21. CARREGAMENTO DA PAGINA
-    // ==================================================
 
     if (document.readyState === "loading") {
 
@@ -2017,73 +3379,20 @@
     } else {
 
         iniciar();
+
     }
-
-    // ==================================================
-    // 22. RECUPERACAO AO VOLTAR PARA A PAGINA
-    // ==================================================
-
-    window.addEventListener(
-
-        "pageshow",
-
-        evento => {
-
-            if (
-
-                evento.persisted &&
-
-                iniciado
-
-            ) {
-
-                restaurarCarrinho();
-
-                restaurarSimulador();
-
-                renderizarCarrinho(false);
-            }
-        }
-
-    );
-
-    // ==================================================
-    // 23. SINCRONIZACAO ENTRE ABAS
-    // ==================================================
-
-    window.addEventListener(
-
-        "storage",
-
-        evento => {
-
-            if (!iniciado) {
-
-                return;
-            }
-
-            if (
-
-                evento.key === CHAVE ||
-
-                evento.key === null
-
-            ) {
-
-                restaurarCarrinho();
-
-                restaurarSimulador();
-
-                renderizarCarrinho(false);
-            }
-        }
-
-    );
 
 })();
 
-// ==================================================
-// FIM DO ARQUIVO
-// ATENDIMENTO.JS V3.0.0
-// CASA CONTABIL
-// ==================================================
+/* ==========================================================
+   FIM DO ARQUIVO atendimento.js
+   VERSAO 3.1.0
+
+   CATALOGO PRESERVADO
+   CARRINHO AUTOMATICO
+   HONORARIOS CENTRALIZADOS
+   DOCUMENTACAO FORA DO CHECKOUT
+   PREPARACAO PARA AREA DO CLIENTE
+
+   A AUTORIZACAO FINANCEIRA E EXCLUSIVA DO SERVIDOR.
+   ========================================================== */
