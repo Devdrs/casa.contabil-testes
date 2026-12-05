@@ -1943,21 +1943,47 @@
 
     }
 
-    function potencialPagamentoDireto(item) {
+   
+// ======================================================
+// CORRECAO OPERACIONAL 02.02
+// Elegibilidade comercial para pagamento direto.
+//
+// Removida a dependencia de bloqueios de homologacao.
+//
+// Esta funcao calcula elegibilidade estimada.
+// A autorizacao definitiva pertence ao servidor.
+// ======================================================
 
-        return (
+function potencialPagamentoDireto(item) {
 
-            item.ativo === true &&
+    if (!item || typeof item !== "object") {
 
-            item.consultaPrevia === false &&
-
-            item.pagamentoAntecipado === true &&
-
-            ["fixo", "sessao"].includes(item.tipo)
-
-        );
+        return false;
 
     }
+
+    return (
+
+        item.ativo === true &&
+
+        item.consultaPrevia === false &&
+
+        item.pagamentoAntecipado === true &&
+
+        ["fixo", "sessao"].includes(item.tipo) &&
+
+        Number.isSafeInteger(item.preco) &&
+
+        item.preco > 0 &&
+
+        item.preco <= 1000000000 &&
+
+        item.quantidade === 1
+
+    );
+
+}
+
 
     function situacaoServico(item) {
 
