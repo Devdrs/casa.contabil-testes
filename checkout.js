@@ -526,146 +526,139 @@
 
     }
 
-    /* ==================================================
-       04. REGRAS FINANCEIRAS
-       ================================================== */
 
-    function calcularTotais() {
+// ======================================================
+// CORRECAO OPERACIONAL 02.03
+// Calculo financeiro do carrinho.
+//
+// Antes:
+// O valor disponivel para pagamento era sempre zero.
+//
+// Agora:
+// O sistema calcula os valores comercialmente elegiveis.
+//
+// A estimativa nao constitui autorizacao de cobranca.
+// A autorizacao real sera retornada pelo servidor.
+// ======================================================
 
-        const total = {
+function calcularTotais() {
 
-            avulso: 0,
+    const t = {
 
-            diagnostico: 0,
+        direto: 0,
 
-            analise: 0,
+        analise: 0,
 
-            mensal: 0,
+        diagnostico: 0,
 
-            gratuitos: 0,
+        mensal: 0,
 
-            pagavel: 0
+        avulso: 0,
 
-        };
+        pagamentoEstimado: 0,
 
-        for (const item of itens) {
+        pagamentoLiberado: 0,
 
-            if (item.tipo === "gratuito") {
+        pagamentoAutorizado: false,
 
-                total.gratuitos++;
+        exigirAnalisePrevia: false,
 
-            } else if (item.tipo === "mensal") {
+        gratuitos: 0
 
-                total.mensal += item.preco;
+    };
 
-            } else if (item.tipo === "diagnostico") {
+    for (const item of carrinho.values()) {
 
-                total.diagnostico += item.preco;
+        if (!item || item.ativo !== true) {
 
-            } else if (
-
-                item.consultaPrevia ||
-
-                ["variavel", "orcamento"].includes(item.tipo)
-
-            ) {
-
-                total.analise += item.preco;
-
-            } else {
-
-                total.avulso += item.preco;
-
-            }
-
-        }
-
-        return total;
-
-    }
-
-    function descricaoPreco(item) {
-
-        switch (item.tipo) {
-
-            case "gratuito":
-
-                return "Gratuito";
-
-            case "mensal":
-
-                return moeda(item.preco) + "/mês";
-
-            case "sessao":
-
-                return moeda(item.preco) + "/sessão";
-
-            case "orcamento":
-
-                return item.preco > 0
-
-                    ? "A partir de " + moeda(item.preco)
-
-                    : "Sob orçamento";
-
-            case "variavel":
-
-            case "diagnostico":
-
-                return "A partir de " + moeda(item.preco);
-
-            default:
-
-                return moeda(item.preco);
-
-        }
-
-    }
-
-    function situacaoServico(item) {
-
-        if (item.tipo === "gratuito") {
-
-            return "Serviço gratuito";
-
-        }
-
-        if (item.tipo === "mensal") {
-
-            return "Honorários mensais estimados";
-
-        }
-
-        if (item.tipo === "diagnostico") {
-
-            return "Diagnóstico profissional";
-
-        }
-
-        if (item.tipo === "orcamento") {
-
-            return "Sujeito a orçamento";
+            continue;
 
         }
 
         if (
-            item.consultaPrevia ||
-            item.tipo === "variavel"
+
+            !Number.isSafeInteger(item.preco) ||
+
+            item.preco < 0 ||
+
+            item.preco > 1000000000
+
         ) {
 
-            return "Sujeito à análise prévia";
+            t.exigirAnalisePrevia = true;
+
+            continue;
 
         }
 
-        if (item.tipo === "sessao") {
+        if (item.tipo === "gratuito") {
 
-            return "Atendimento por sessão";
+            t.gratuitos++;
+
+        } else if (item.tipo === "mensal") {
+
+            t.mensal += item.preco;
+
+            t.exigirAnalisePrevia = true;
+
+        } else if (item.tipo === "diagnostico") {
+
+            t.diagnostico += item.preco;
+
+            t.exigirAnalisePrevia = true;
+
+        } else if (potencialPagamentoDireto(item)) {
+
+            t.direto += item.preco;
+
+        } else {
+
+            t.analise += item.preco;
+
+            t.exigirAnalisePrevia = true;
 
         }
-
-        return "Serviço avulso";
 
     }
+
+    // Total comercial dos servicos avulsos.
+
+    t.avulso =
+
+        t.direto +
+
+        t.analise +
+
+        t.diagnostico;
+
+    // ==================================================
+    // CORRECAO OPERACIONAL:
+    //
+    // Calcular o valor estimado para pagamento direto.
+    //
+    // Carrinhos mistos que exigem analise continuam
+    // sujeitos a avaliacao comercial.
+    // ==================================================
+
+    t.pagamentoEstimado =
+
+        t.exigirAnalisePrevia
+
+            ? 0
+
+            : t.direto;
+
+    // Preservar a separacao entre estimativa comercial
+    // e autorizacao financeira efetiva.
+
+    t.pagamentoLiberado = 0;
+
+    t.pagamentoAutorizado = false;
+
+    return t;
+
+}
+
 
     /* ==================================================
        05. RESUMO LATERAL
