@@ -827,9 +827,23 @@
 
                 IS_TESTE
 
-                    ? "cc_carrinho_v2"
+                  
+// ======================================================
+// CORRECAO OPERACIONAL 02.01
+// Integracao com a configuracao central.
+//
+// Antes: armazenamento fixo.
+// Agora: armazenamento conforme o ambiente operacional.
+// ======================================================
 
-                    : "cc_carrinho_producao_v2",
+const CONFIG = window.CC_CONFIG || null;
+
+const CHAVE =
+    CONFIG?.armazenamento?.carrinho ||
+    "cc_carrinho_v2";
+
+const SERVICOS_POR_PAGINA =
+    CONFIG?.comercial?.servicosPorPagina || 4;
 
             carrinhoMetadados:
 
