@@ -2,9 +2,13 @@
 /* ==========================================================
    CASA CONTABIL
    ARQUIVO: checkout.css
-   VERSAO: 3.2.0
+   VERSAO: 3.3.0
 
-   INTERFACE DE CONTRATACAO E PAGAMENTOS
+   ETAPA SECUNDARIA 05
+   DESBLOQUEIO OPERACIONAL
+
+   CORRECAO 05.01
+   Interface independente do ambiente operacional.
 
    DEPENDENCIAS:
    style.css
@@ -13,16 +17,8 @@
    checkout.js
    cookies.css
 
-   INTEGRACOES FUTURAS:
-   Supabase Auth
-   Mercado Pago
-   Precificacao e Controladoria
-   Contratos
-   Recibos
-   NFS-e
-   Area do cliente
-
-   Este arquivo nao autoriza operacoes financeiras.
+   O CSS nao autoriza operacoes financeiras.
+   A disponibilidade depende do servidor.
    ========================================================== */
 
 
@@ -61,20 +57,14 @@ body.cc-checkout {
     --co-radius: 12px;
     --co-radius-lg: 18px;
 
-    --co-shadow:
-        0 8px 28px rgba(10, 37, 64, 0.08);
-
-    --co-shadow-sm:
-        0 2px 8px rgba(10, 37, 64, 0.05);
+    --co-shadow: 0 8px 28px rgba(10, 37, 64, 0.08);
+    --co-shadow-sm: 0 2px 8px rgba(10, 37, 64, 0.05);
 
     --co-transition: 180ms ease;
     --co-max-width: 1320px;
 
-    --co-font-title:
-        "Montserrat", Arial, sans-serif;
-
-    --co-font-body:
-        "Inter", Arial, sans-serif;
+    --co-font-title: "Montserrat", Arial, sans-serif;
+    --co-font-body: "Inter", Arial, sans-serif;
 
     margin: 0;
     padding-top: var(--header-h, 80px);
@@ -87,6 +77,10 @@ body.cc-checkout {
 
 /* ==========================================================
    02. NORMALIZACAO LOCAL
+
+   CORRECAO 05.02
+   A visibilidade depende do atributo hidden.
+   Nenhum bloqueio financeiro por ambiente.
    ========================================================== */
 
 .cc-checkout .cc-checkout-main,
@@ -96,9 +90,7 @@ body.cc-checkout {
     box-sizing: border-box;
 }
 
-.cc-checkout .cc-checkout-main [hidden],
-.cc-checkout #aviso-ambiente[hidden],
-.cc-checkout .site-header [hidden] {
+body.cc-checkout [hidden] {
     display: none !important;
 }
 
@@ -149,8 +141,7 @@ body.cc-checkout {
 }
 
 .cc-checkout .cc-checkout-main section[id] {
-    scroll-margin-top:
-        calc(var(--header-h, 80px) + 24px);
+    scroll-margin-top: calc(var(--header-h, 80px) + 24px);
 }
 
 .cc-checkout .cc-checkout-main img,
@@ -177,15 +168,11 @@ body.cc-checkout {
     top: 12px;
     left: 12px;
     z-index: 10000;
-
     padding: 12px 20px;
-
     background: var(--co-primary);
     color: var(--co-white);
-
     border: 2px solid var(--co-gold);
     border-radius: var(--co-radius-sm);
-
     text-decoration: none;
     transform: translateY(-200%);
 }
@@ -210,21 +197,42 @@ body.cc-checkout {
 
 /* ==========================================================
    04. AMBIENTE OPERACIONAL
+
+   CORRECAO 05.02
+   Estilo neutro por padrao.
+   Avisos especificos dependem do JavaScript.
    ========================================================== */
 
 .cc-checkout .cc-environment {
     width: 100%;
     padding: 12px 24px;
-
-    background: var(--co-warning-light);
-    color: var(--co-warning);
-
-    border-bottom: 1px solid #E7D6AF;
-
+    background: var(--co-surface);
+    color: var(--co-primary);
+    border-bottom: 1px solid var(--co-border);
     font-size: 0.8rem;
     font-weight: 600;
     text-align: center;
     overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-environment[data-ambiente="teste"],
+.cc-checkout .cc-environment[data-ambiente="homologacao"],
+.cc-checkout .cc-environment[data-status="aviso"] {
+    background: var(--co-warning-light);
+    color: var(--co-warning);
+    border-bottom-color: #E7D6AF;
+}
+
+.cc-checkout .cc-environment[data-status="erro"] {
+    background: var(--co-danger-light);
+    color: var(--co-danger);
+    border-bottom-color: #E8C5C1;
+}
+
+.cc-checkout .cc-environment[data-status="sucesso"] {
+    background: var(--co-success-light);
+    color: var(--co-success);
+    border-bottom-color: #B6DDC5;
 }
 
 
@@ -235,38 +243,29 @@ body.cc-checkout {
 .cc-checkout .cc-checkout-intro,
 .cc-checkout .cc-page-heading {
     position: relative;
-
     margin-bottom: 30px;
     padding: 34px 32px;
-
     background: var(--co-surface);
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius-lg);
-
     overflow: hidden;
 }
 
 .cc-checkout .cc-checkout-intro::before,
 .cc-checkout .cc-page-heading::before {
     content: "";
-
     position: absolute;
     top: 0;
     left: 0;
-
     width: 100%;
     height: 4px;
-
     background: var(--co-gold);
 }
 
 .cc-checkout .cc-eyebrow {
     display: block;
-
     margin-bottom: 10px;
-
     color: var(--co-gold-text);
-
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -276,7 +275,6 @@ body.cc-checkout {
 .cc-checkout .cc-checkout-intro h1,
 .cc-checkout .cc-page-heading h1 {
     margin-bottom: 12px;
-
     font-size: clamp(1.8rem, 4vw, 2.65rem);
     font-weight: 800;
     letter-spacing: -0.035em;
@@ -291,7 +289,6 @@ body.cc-checkout {
 .cc-checkout .cc-back-link {
     display: inline-block;
     margin-top: 16px;
-
     color: var(--co-primary);
     font-size: 0.85rem;
     font-weight: 600;
@@ -306,18 +303,15 @@ body.cc-checkout {
 /* ==========================================================
    06. PROGRESSO DA CONTRATACAO
 
-   Compatibilidade:
-   checkout.js utiliza data-state:
-   atual
-   concluido
-   aguardando
+   CORRECAO 05.03
+   Compatibilidade com classes e atributos
+   utilizados pelo HTML e JavaScript.
    ========================================================== */
 
 .cc-checkout .cc-progress,
 .cc-checkout .cc-checkout-progress {
     margin-bottom: 30px;
     padding: 22px;
-
     background: var(--co-white);
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
@@ -326,30 +320,22 @@ body.cc-checkout {
 .cc-checkout .cc-progress-list,
 .cc-checkout .cc-checkout-progress ol {
     display: grid;
-    grid-template-columns:
-        repeat(4, minmax(0, 1fr));
-
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 12px;
-
     margin: 0;
     padding: 0;
-
     list-style: none;
 }
 
 .cc-checkout .cc-progress-step,
 .cc-checkout .cc-checkout-progress li {
     position: relative;
-
     display: flex;
     flex-direction: column;
     align-items: center;
-
     gap: 9px;
     min-width: 0;
-
     color: var(--co-muted);
-
     font-size: 0.8rem;
     font-weight: 600;
     text-align: center;
@@ -359,20 +345,15 @@ body.cc-checkout {
 .cc-checkout .cc-step-number {
     position: relative;
     z-index: 1;
-
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     width: 38px;
     height: 38px;
-
     background: var(--co-surface-dark);
     color: var(--co-muted);
-
     border: 2px solid var(--co-surface-dark);
     border-radius: 50%;
-
     font-size: 0.9rem;
     font-weight: 700;
 }
@@ -380,21 +361,21 @@ body.cc-checkout {
 .cc-checkout .cc-progress-step:not(:last-child)::after,
 .cc-checkout .cc-checkout-progress li:not(:last-child)::after {
     content: "";
-
     position: absolute;
     top: 18px;
     left: calc(50% + 24px);
-
     width: calc(100% - 36px);
     height: 2px;
-
     background: var(--co-border);
 }
 
-.cc-checkout [aria-current="step"] {
+.cc-checkout .cc-progress-step.is-active,
+.cc-checkout [aria-current="step"],
+.cc-checkout .cc-progress-step[data-state="atual"] {
     color: var(--co-primary);
 }
 
+.cc-checkout .cc-progress-step.is-active .cc-step-number,
 .cc-checkout [aria-current="step"] .cc-step-number,
 .cc-checkout [data-state="atual"] .cc-step-number {
     background: var(--co-primary);
@@ -402,14 +383,19 @@ body.cc-checkout {
     border-color: var(--co-primary);
 }
 
+.cc-checkout .cc-progress-step.is-complete .cc-step-number,
+.cc-checkout .cc-progress-step.is-completed .cc-step-number,
 .cc-checkout [data-state="concluido"] .cc-step-number {
     background: var(--co-gold);
     color: var(--co-primary-dark);
     border-color: var(--co-gold);
 }
 
-.cc-checkout [data-state="concluido"]::after {
-    background: var(--co-gold) !important;
+.cc-checkout .cc-progress-step.is-complete::after,
+.cc-checkout .cc-progress-step.is-completed::after,
+.cc-checkout .cc-progress-step[data-state="concluido"]::after,
+.cc-checkout .cc-checkout-progress li[data-state="concluido"]::after {
+    background: var(--co-gold);
 }
 
 .cc-checkout [data-state="aguardando"] .cc-step-number {
@@ -430,13 +416,10 @@ body.cc-checkout {
 .cc-checkout .cc-loading {
     margin-bottom: 24px;
     padding: 18px 20px;
-
     background: var(--co-surface);
     color: var(--co-primary);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius-sm);
-
     font-size: 0.88rem;
     overflow-wrap: anywhere;
 }
@@ -464,6 +447,13 @@ body.cc-checkout {
     color: var(--co-primary);
 }
 
+.cc-checkout .cc-alert[data-status="aviso"],
+.cc-checkout #checkout-status[data-status="aviso"] {
+    background: var(--co-warning-light);
+    color: var(--co-warning);
+    border-color: #E7D6AF;
+}
+
 .cc-checkout .cc-checkout-error p,
 .cc-checkout .cc-alert-error p {
     margin-top: 6px;
@@ -479,15 +469,12 @@ body.cc-checkout {
 
 .cc-checkout .cc-spinner {
     display: inline-block;
-
     width: 24px;
     height: 24px;
     flex: 0 0 24px;
-
     border: 3px solid var(--co-border);
     border-top-color: var(--co-primary);
     border-radius: 50%;
-
     animation: cc-checkout-spin 0.8s linear infinite;
 }
 
@@ -504,14 +491,9 @@ body.cc-checkout {
 
 .cc-checkout .cc-checkout-layout {
     display: grid;
-
-    grid-template-columns:
-        minmax(0, 1.65fr)
-        minmax(300px, 1fr);
-
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
     align-items: start;
     gap: 28px;
-
     min-width: 0;
 }
 
@@ -522,10 +504,8 @@ body.cc-checkout {
 .cc-checkout .cc-checkout-sidebar {
     position: sticky;
     top: calc(var(--header-h, 80px) + 24px);
-
     display: flex;
     flex-direction: column;
-
     gap: 20px;
     min-width: 0;
 }
@@ -538,13 +518,10 @@ body.cc-checkout {
 .cc-checkout .cc-checkout-panel,
 .cc-checkout .cc-checkout-content > .cc-card {
     min-width: 0;
-
     padding: 30px;
-
     background: var(--co-white);
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius-lg);
-
     box-shadow: var(--co-shadow-sm);
 }
 
@@ -556,7 +533,6 @@ body.cc-checkout {
 .cc-checkout .cc-panel-header h2,
 .cc-checkout .cc-section-heading h2 {
     margin-bottom: 10px;
-
     font-size: clamp(1.3rem, 2.5vw, 1.65rem);
     font-weight: 750;
 }
@@ -576,14 +552,13 @@ body.cc-checkout {
 
 
 /* ==========================================================
-   10. AUTENTICACAO FUTURA
+   10. AUTENTICACAO
    ========================================================== */
 
 .cc-checkout .cc-auth-panel,
 .cc-checkout .cc-authenticated-user {
     margin-bottom: 26px;
     padding: 22px;
-
     background: var(--co-surface);
     border: 1px solid var(--co-border);
     border-left: 4px solid var(--co-gold);
@@ -628,10 +603,7 @@ body.cc-checkout {
 
 .cc-checkout .cc-form-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
 }
 
@@ -643,7 +615,6 @@ body.cc-checkout {
 .cc-checkout .cc-form-group {
     display: flex;
     flex-direction: column;
-
     gap: 8px;
     min-width: 0;
 }
@@ -651,7 +622,6 @@ body.cc-checkout {
 .cc-checkout .cc-field label,
 .cc-checkout .cc-form-group label {
     color: var(--co-primary);
-
     font-size: 0.86rem;
     font-weight: 600;
 }
@@ -659,7 +629,6 @@ body.cc-checkout {
 .cc-checkout .cc-field small,
 .cc-checkout .cc-form-group small {
     color: var(--co-muted);
-
     font-size: 0.75rem;
     line-height: 1.6;
 }
@@ -674,22 +643,16 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 .cc-checkout .cc-checkout-main select,
 .cc-checkout .cc-checkout-main textarea {
     display: block;
-
     width: 100%;
     min-width: 0;
     min-height: 48px;
-
     padding: 12px 14px;
-
     background: var(--co-white);
     color: var(--co-text);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius-sm);
-
     font-size: 1rem;
     line-height: 1.5;
-
     transition:
         border-color var(--co-transition),
         box-shadow var(--co-transition);
@@ -715,9 +678,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-checkout-main select:focus,
 .cc-checkout .cc-checkout-main textarea:focus {
     border-color: var(--co-gold-text);
-
-    box-shadow:
-        0 0 0 3px rgba(184, 147, 91, 0.14);
+    box-shadow: 0 0 0 3px rgba(184, 147, 91, 0.14);
 }
 
 .cc-checkout .cc-checkout-main input[aria-invalid="true"],
@@ -740,9 +701,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     width: 18px;
     height: 18px;
     flex: 0 0 18px;
-
     margin: 3px 0 0;
-
     accent-color: var(--co-primary);
     cursor: pointer;
 }
@@ -762,7 +721,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     min-width: 0;
     margin: 0;
     padding: 22px;
-
     background: var(--co-surface);
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
@@ -772,9 +730,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout #dados-empresa legend {
     max-width: 100%;
     padding: 0 10px;
-
     color: var(--co-primary);
-
     font-family: var(--co-font-title);
     font-size: 0.9rem;
     font-weight: 700;
@@ -783,29 +739,29 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    14. BOTOES
+
+   CORRECAO 05.04
+   Botoes habilitados e desabilitados possuem
+   estados visuais independentes do ambiente.
    ========================================================== */
 
 .cc-checkout .cc-checkout-main .cc-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-
     gap: 8px;
     min-height: 46px;
+    max-width: 100%;
     padding: 12px 20px;
-
     border: 1px solid transparent;
     border-radius: var(--co-radius-sm);
-
     font-size: 0.88rem;
     font-weight: 650;
     line-height: 1.5;
-
     text-align: center;
     text-decoration: none;
     white-space: normal;
     overflow-wrap: anywhere;
-
     transition:
         background var(--co-transition),
         color var(--co-transition),
@@ -820,7 +776,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 }
 
 .cc-checkout .cc-checkout-main
-.cc-btn-primary:not(:disabled):hover {
+.cc-btn-primary:not(:disabled):not([aria-disabled="true"]):hover {
     background: var(--co-primary-light);
     border-color: var(--co-primary-light);
 }
@@ -832,7 +788,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 }
 
 .cc-checkout .cc-checkout-main
-.cc-btn-secondary:not(:disabled):hover {
+.cc-btn-secondary:not(:disabled):not([aria-disabled="true"]):hover {
     background: var(--co-surface);
     border-color: var(--co-primary);
 }
@@ -842,7 +798,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     background: var(--co-surface-dark);
     color: var(--co-muted);
     border-color: var(--co-border);
-
     box-shadow: none;
     transform: none;
     cursor: not-allowed;
@@ -852,12 +807,29 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     pointer-events: none;
 }
 
+/* Estado visual durante processamento.
+   O JavaScript controla a operacao efetiva. */
+
+.cc-checkout .cc-checkout-main .cc-btn[aria-busy="true"] {
+    cursor: progress;
+}
+
+.cc-checkout .cc-checkout-main .cc-btn[aria-busy="true"]::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: cc-checkout-spin 0.8s linear infinite;
+}
+
 .cc-checkout .cc-actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-
     gap: 12px;
     margin-top: 26px;
 }
@@ -874,9 +846,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-notice {
     margin-top: 20px;
     padding: 20px;
-
     background: var(--co-surface);
-
     border: 1px solid var(--co-border);
     border-left: 4px solid var(--co-gold);
     border-radius: var(--co-radius-sm);
@@ -903,7 +873,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-notice a {
     display: inline-block;
     margin-top: 10px;
-
     font-size: 0.83rem;
     font-weight: 600;
 }
@@ -919,6 +888,14 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     color: var(--co-warning);
 }
 
+.cc-checkout .cc-checkout-main .cc-price-note {
+    margin-top: 12px;
+    color: var(--co-muted);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
 
 /* ==========================================================
    16. REVISAO DOS DADOS E SERVICOS
@@ -926,10 +903,8 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-review-card {
     min-width: 0;
-
     margin-bottom: 18px;
     padding: 22px;
-
     background: var(--co-white);
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
@@ -937,7 +912,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-review-card h3 {
     margin-bottom: 18px;
-
     font-size: 1rem;
     font-weight: 700;
 }
@@ -949,9 +923,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-review-card dd {
     margin-bottom: 12px;
-
     color: var(--co-primary);
-
     font-size: 0.88rem;
     font-weight: 600;
     overflow-wrap: anywhere;
@@ -960,28 +932,20 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    17. ELEMENTOS DINAMICOS DO CHECKOUT.JS
-
-   Preservar os seletores abaixo.
    ========================================================== */
 
 .cc-checkout .cc-summary-grid {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
 }
 
 .cc-checkout .cc-summary-item {
     display: flex;
     flex-direction: column;
-
     gap: 6px;
     min-width: 0;
-
     padding: 14px;
-
     background: var(--co-surface);
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius-sm);
@@ -995,10 +959,8 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-summary-value {
     color: var(--co-primary);
-
     font-size: 0.88rem;
     font-weight: 600;
-
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
     white-space: pre-wrap;
@@ -1009,12 +971,9 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     flex-wrap: wrap;
     align-items: flex-start;
     justify-content: space-between;
-
     gap: 10px;
     min-width: 0;
-
     padding: 16px 0;
-
     border-bottom: 1px solid var(--co-border);
 }
 
@@ -1025,9 +984,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-order-item-name {
     display: block;
-
     color: var(--co-primary);
-
     font-size: 0.88rem;
     font-weight: 650;
     overflow-wrap: anywhere;
@@ -1035,11 +992,8 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-order-item-description {
     display: block;
-
     margin-top: 5px;
-
     color: var(--co-muted);
-
     font-size: 0.75rem;
     line-height: 1.6;
     overflow-wrap: anywhere;
@@ -1047,10 +1001,8 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-order-item-value {
     color: var(--co-primary);
-
     font-size: 0.88rem;
     font-weight: 700;
-
     text-align: right;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
@@ -1059,9 +1011,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    18. PRECIFICACAO E CONTROLADORIA
-
-   Elementos futuros.
-   A exibicao depende da API comercial.
    ========================================================== */
 
 .cc-checkout #revisao-tabela-precos {
@@ -1098,8 +1047,8 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 /* ==========================================================
    19. DOCUMENTACAO
 
-   O checklist permanece oculto para o cliente.
-   O controle documental sera administrativo.
+   Checklist interno mantido fora da interface.
+   Nao constitui bloqueio financeiro.
    ========================================================== */
 
 .cc-checkout #resumo-documentos {
@@ -1124,9 +1073,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-terms {
     margin-top: 24px;
     padding: 22px;
-
     background: var(--co-surface);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
 }
@@ -1144,15 +1091,11 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-checkbox {
     display: flex;
     align-items: flex-start;
-
     gap: 12px;
     min-width: 0;
-
     color: var(--co-text);
-
     font-size: 0.85rem;
     line-height: 1.7;
-
     cursor: pointer;
 }
 
@@ -1181,64 +1124,90 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    21. VALOR AUTORIZADO PARA PAGAMENTO
+
+   CORRECAO 05.06
+   Valores financeiros independentes do ambiente.
    ========================================================== */
 
 .cc-checkout .cc-payment-total {
     display: flex;
     flex-direction: column;
-
     gap: 12px;
-
+    min-width: 0;
     padding: 26px;
-
     background: var(--co-primary);
     color: var(--co-white);
-
     border-radius: var(--co-radius);
 }
 
 .cc-checkout .cc-payment-total > span {
     color: #D5DFE9;
-
     font-size: 0.8rem;
     font-weight: 600;
 }
 
 .cc-checkout #valor-pagamento {
     color: #E3C28F;
-
     font-family: var(--co-font-title);
     font-size: clamp(1.6rem, 4vw, 2.2rem);
     font-weight: 750;
-
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+}
+
+.cc-checkout #total-pagavel,
+.cc-checkout #confirmacao-valor,
+.cc-checkout #confirmacao-cobranca-id,
+.cc-checkout #confirmacao-data-pagamento {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout #mensagem-pagamento {
+    font-size: 0.88rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout #mensagem-pagamento[data-status="sucesso"] {
+    background: var(--co-success-light);
+    color: var(--co-success);
+    border-color: #B6DDC5;
+}
+
+.cc-checkout #mensagem-pagamento[data-status="aviso"] {
+    background: var(--co-warning-light);
+    color: var(--co-warning);
+    border-color: #E7D6AF;
+}
+
+.cc-checkout #mensagem-pagamento[data-status="erro"] {
+    background: var(--co-danger-light);
+    color: var(--co-danger);
+    border-color: #E8C5C1;
 }
 
 
 /* ==========================================================
    22. METODOS DE PAGAMENTO
 
-   Permanecem desabilitados ate autorizacao.
+   CORRECAO 05.05
+   Compatibilidade com Mercado Pago Checkout Pro.
+   O CSS nao determina quais metodos estao ativos.
    ========================================================== */
 
 .cc-checkout .cc-payment-methods {
     min-width: 0;
-
     margin: 24px 0 0;
     padding: 20px;
-
     background: var(--co-white);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
 }
 
 .cc-checkout .cc-payment-methods legend {
     padding: 0 10px;
-
     color: var(--co-primary);
-
     font-family: var(--co-font-title);
     font-size: 0.95rem;
     font-weight: 700;
@@ -1252,17 +1221,13 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-payment-option {
     display: flex;
     align-items: flex-start;
-
     gap: 14px;
     min-width: 0;
-
     margin-bottom: 12px;
     padding: 18px;
-
     background: var(--co-white);
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius-sm);
-
     cursor: pointer;
 }
 
@@ -1273,7 +1238,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-payment-option > span {
     display: flex;
     flex-direction: column;
-
     gap: 5px;
     min-width: 0;
 }
@@ -1293,9 +1257,27 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     border-color: var(--co-gold-text);
 }
 
-.cc-checkout .cc-payment-option:has(input:disabled) {
+.cc-checkout .cc-payment-option:has(input:disabled),
+.cc-checkout .cc-payment-methods:disabled .cc-payment-option {
     background: var(--co-surface);
     cursor: not-allowed;
+}
+
+/* Informacoes do provedor no novo checkout.html */
+
+.cc-checkout #informacao-provedor-pagamento {
+    margin-top: 20px;
+    border-left-color: var(--co-gold);
+}
+
+.cc-checkout #informacao-provedor-pagamento h3 {
+    color: var(--co-primary);
+    font-size: 0.95rem;
+}
+
+.cc-checkout #informacao-provedor-pagamento p {
+    font-size: 0.85rem;
+    line-height: 1.7;
 }
 
 
@@ -1325,9 +1307,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-security-card {
     margin-top: 20px;
     padding: 22px;
-
     background: var(--co-surface);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
 }
@@ -1352,20 +1332,16 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 /* ==========================================================
    25. CLOUDFLARE TURNSTILE
 
-   Nao modificar o iframe do provedor.
+   Nao modificar o iframe.
    Nao ocultar verificacoes obrigatorias.
-   Nao utilizar transform: scale.
    ========================================================== */
 
 .cc-checkout .cc-turnstile,
 .cc-checkout #area-turnstile {
     min-width: 0;
-
     margin-top: 24px;
     padding: 20px;
-
     background: var(--co-surface);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
 }
@@ -1381,18 +1357,14 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout #turnstile-widget {
     display: block;
-
     width: 100%;
     min-width: 0;
-
     margin: 16px 0;
 }
 
 .cc-checkout #turnstile-status {
     margin-top: 10px;
-
     color: var(--co-muted);
-
     font-size: 0.78rem;
     overflow-wrap: anywhere;
 }
@@ -1412,41 +1384,31 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    26. CONFIRMACAO DA SOLICITACAO
-
-   Registro de atendimento nao significa
-   pagamento confirmado.
    ========================================================== */
 
 .cc-checkout .cc-confirmation-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-
     width: 64px;
     height: 64px;
-
     margin: 0 auto 20px;
-
     background: var(--co-success-light);
     color: var(--co-success);
-
     border: 1px solid #B6DDC5;
     border-radius: 50%;
-
     font-size: 1.8rem;
     font-weight: 700;
 }
 
 .cc-checkout #confirmacao-titulo {
     margin-bottom: 14px;
-
     font-size: clamp(1.4rem, 3vw, 1.9rem);
     text-align: center;
 }
 
 .cc-checkout #confirmacao-mensagem {
     margin-bottom: 24px;
-
     font-size: 0.9rem;
     text-align: center;
 }
@@ -1454,17 +1416,12 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-protocol {
     display: flex;
     flex-direction: column;
-
     gap: 10px;
-
     margin-bottom: 24px;
     padding: 24px;
-
     background: var(--co-primary);
     color: var(--co-white);
-
     border-radius: var(--co-radius);
-
     text-align: center;
 }
 
@@ -1475,11 +1432,9 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout #confirmacao-protocolo {
     color: #E3C28F;
-
     font-family: var(--co-font-body);
     font-size: clamp(0.8rem, 2vw, 1rem);
     font-weight: 700;
-
     letter-spacing: 0.025em;
     overflow-wrap: anywhere;
     user-select: all;
@@ -1487,34 +1442,26 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-confirmation-details {
     display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
 }
 
 .cc-checkout .cc-confirmation-details > div {
     min-width: 0;
-
     padding: 18px;
-
     background: var(--co-surface);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius-sm);
 }
 
 .cc-checkout .cc-confirmation-details dt {
     margin-bottom: 8px;
-
     color: var(--co-muted);
     font-size: 0.78rem;
 }
 
 .cc-checkout .cc-confirmation-details dd {
     color: var(--co-primary);
-
     font-size: 0.9rem;
     font-weight: 650;
     overflow-wrap: anywhere;
@@ -1531,43 +1478,150 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 
 /* ==========================================================
-   27. BOTAO DE PAGAMENTO
+   27. BOTOES FINANCEIROS
 
-   O JavaScript e o servidor controlam
-   a disponibilidade efetiva.
+   CORRECAO 05.04 E 05.07
+
+   Nenhuma restricao por ambiente.
+   O botao recebe destaque quando estiver
+   visivel e efetivamente habilitado.
+
+   O CSS nao remove disabled ou hidden.
    ========================================================== */
 
-.cc-checkout #btn-ir-pagamento:not(:disabled) {
+.cc-checkout .cc-checkout-main
+#btn-ir-pagamento:not([hidden]):not(:disabled):not([aria-disabled="true"]) {
+    display: inline-flex;
     background: var(--co-gold);
     color: var(--co-primary-dark);
-
     border-color: var(--co-gold);
-
     font-weight: 750;
+    min-height: 48px;
 }
 
-.cc-checkout #btn-ir-pagamento:not(:disabled):hover {
+.cc-checkout .cc-checkout-main
+#btn-ir-pagamento:not([hidden]):not(:disabled):not([aria-disabled="true"]):hover {
     background: var(--co-gold-hover);
+    color: var(--co-primary-dark);
     border-color: var(--co-gold-hover);
+    box-shadow: 0 4px 12px rgba(184, 147, 91, 0.2);
 }
 
-.cc-checkout #btn-ir-pagamento:disabled {
+.cc-checkout .cc-checkout-main #btn-ir-pagamento:disabled,
+.cc-checkout .cc-checkout-main #btn-ir-pagamento[aria-disabled="true"] {
     background: var(--co-surface-dark);
     color: var(--co-muted);
     border-color: var(--co-border);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.cc-checkout .cc-checkout-main
+#btn-acompanhar-pagamento:not([hidden]):not([aria-disabled="true"]) {
+    display: inline-flex;
+    background: var(--co-white);
+    color: var(--co-primary);
+    border-color: var(--co-primary);
+}
+
+.cc-checkout .cc-checkout-main
+#btn-acompanhar-pagamento:not([hidden]):not([aria-disabled="true"]):hover {
+    background: var(--co-surface);
+}
+
+.cc-checkout #status-autorizacao-financeira {
+    margin-top: 14px;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout #status-autorizacao-financeira[data-status="sucesso"] {
+    color: var(--co-success);
+}
+
+.cc-checkout #status-autorizacao-financeira[data-status="erro"] {
+    color: var(--co-danger);
+}
+
+.cc-checkout #status-autorizacao-financeira[data-status="aviso"] {
+    color: var(--co-warning);
 }
 
 
 /* ==========================================================
-   28. FUTURA AREA DO CLIENTE
+   27.1. ESTADOS FINANCEIROS
+
+   CORRECAO 05.06
+
+   Estilos disponiveis para estados recebidos
+   do servidor. Nao alteram o status real.
+   ========================================================== */
+
+.cc-checkout .cc-financial-status {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    padding: 6px 12px;
+    border: 1px solid var(--co-border);
+    border-radius: var(--co-radius-sm);
+    background: var(--co-surface);
+    color: var(--co-primary);
+    font-size: 0.8rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.cc-checkout .cc-financial-status[data-financeiro="confirmado"],
+.cc-checkout #confirmacao-financeiro[data-financeiro="confirmado"] {
+    color: var(--co-success);
+}
+
+.cc-checkout .cc-financial-status[data-financeiro="confirmado"] {
+    background: var(--co-success-light);
+    border-color: #B6DDC5;
+}
+
+.cc-checkout .cc-financial-status[data-financeiro="pendente"],
+.cc-checkout .cc-financial-status[data-financeiro="revisao"],
+.cc-checkout #confirmacao-financeiro[data-financeiro="pendente"],
+.cc-checkout #confirmacao-financeiro[data-financeiro="revisao"] {
+    color: var(--co-warning);
+}
+
+.cc-checkout .cc-financial-status[data-financeiro="pendente"],
+.cc-checkout .cc-financial-status[data-financeiro="revisao"] {
+    background: var(--co-warning-light);
+    border-color: #E7D6AF;
+}
+
+.cc-checkout .cc-financial-status[data-financeiro="recusado"],
+.cc-checkout .cc-financial-status[data-financeiro="cancelado"],
+.cc-checkout #confirmacao-financeiro[data-financeiro="recusado"],
+.cc-checkout #confirmacao-financeiro[data-financeiro="cancelado"] {
+    color: var(--co-danger);
+}
+
+.cc-checkout .cc-financial-status[data-financeiro="recusado"],
+.cc-checkout .cc-financial-status[data-financeiro="cancelado"] {
+    background: var(--co-danger-light);
+    border-color: #E8C5C1;
+}
+
+.cc-checkout .cc-financial-status[data-financeiro="estornado"],
+.cc-checkout #confirmacao-financeiro[data-financeiro="estornado"] {
+    color: var(--co-muted);
+}
+
+
+/* ==========================================================
+   28. AREA DO CLIENTE
    ========================================================== */
 
 .cc-checkout .cc-client-access {
     margin-top: 24px;
     padding: 24px;
-
     background: var(--co-surface);
-
     border: 1px solid var(--co-border);
     border-left: 4px solid var(--co-gold);
     border-radius: var(--co-radius);
@@ -1590,10 +1644,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    29. DOCUMENTOS FINANCEIROS
-
-   Comprovante
-   Recibo
-   Nota fiscal de servico
    ========================================================== */
 
 .cc-checkout #confirmacao-documentos {
@@ -1605,16 +1655,13 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-
     gap: 10px;
     padding: 16px 0;
-
     border-bottom: 1px solid var(--co-border);
 }
 
 .cc-checkout .cc-document-row strong {
     color: var(--co-primary);
-
     font-size: 0.86rem;
     font-weight: 650;
 }
@@ -1637,15 +1684,11 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-order-summary {
     min-width: 0;
-
     padding: 26px;
-
     background: var(--co-primary);
     color: var(--co-white);
-
     border: 1px solid var(--co-primary);
     border-radius: var(--co-radius-lg);
-
     box-shadow: var(--co-shadow);
 }
 
@@ -1696,7 +1739,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-order-totals {
     display: flex;
     flex-direction: column;
-
     gap: 12px;
     min-width: 0;
 }
@@ -1705,22 +1747,16 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-
     gap: 14px;
     min-width: 0;
-
     padding-bottom: 12px;
-
-    border-bottom:
-        1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .cc-checkout .cc-total-row dt {
     flex: 1;
     min-width: 0;
-
     color: #D5DFE9;
-
     font-size: 0.8rem;
     line-height: 1.6;
     overflow-wrap: anywhere;
@@ -1728,13 +1764,10 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-total-row dd {
     max-width: 50%;
-
     color: var(--co-white);
-
     font-size: 0.88rem;
     font-weight: 650;
     text-align: right;
-
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
@@ -1742,14 +1775,10 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-total-final {
     display: flex;
     flex-direction: column;
-
     gap: 10px;
-
     margin-top: 8px;
     padding: 20px;
-
     background: rgba(255, 255, 255, 0.08);
-
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: var(--co-radius);
 }
@@ -1761,42 +1790,49 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-total-final dd {
     max-width: 100%;
-
     color: #E3C28F;
-
     font-family: var(--co-font-title);
     font-size: clamp(1.3rem, 3vw, 1.75rem);
     font-weight: 750;
-
     text-align: left;
 }
 
 .cc-checkout .cc-order-summary .cc-order-note {
     margin-top: 18px;
-
     color: #D5DFE9;
-
     font-size: 0.76rem;
     line-height: 1.7;
 }
 
-.cc-checkout .cc-order-summary .cc-btn-secondary {
+/* CORRECAO 05.07
+   Prioridade dos seletores do resumo lateral. */
+
+.cc-checkout .cc-checkout-main
+.cc-order-summary .cc-btn-secondary {
     width: 100%;
     margin-top: 20px;
-
     background: transparent;
     color: var(--co-white);
-
     border-color: rgba(255, 255, 255, 0.45);
 }
 
-.cc-checkout .cc-order-summary .cc-btn-secondary:hover {
+.cc-checkout .cc-checkout-main
+.cc-order-summary .cc-btn-secondary:not(:disabled):not([aria-disabled="true"]):hover {
     background: rgba(255, 255, 255, 0.1);
     color: var(--co-white);
     border-color: var(--co-white);
 }
 
-.cc-checkout .cc-order-summary :focus-visible {
+.cc-checkout .cc-checkout-main
+.cc-order-summary .cc-btn-secondary[aria-disabled="true"],
+.cc-checkout .cc-checkout-main
+.cc-order-summary .cc-btn-secondary:disabled {
+    background: var(--co-surface-dark);
+    color: var(--co-muted);
+    border-color: var(--co-border);
+}
+
+.cc-checkout .cc-checkout-main .cc-order-summary :focus-visible {
     outline-color: var(--co-white);
 }
 
@@ -1808,9 +1844,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-support-card {
     min-width: 0;
     padding: 22px;
-
     background: var(--co-white);
-
     border: 1px solid var(--co-border);
     border-radius: var(--co-radius);
 }
@@ -1832,7 +1866,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-support-card > a:not(.cc-btn) {
     display: block;
     margin-top: 14px;
-
     font-size: 0.83rem;
     text-align: center;
 }
@@ -1844,26 +1877,18 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    33. RODAPE
-
-   Restrito ao rodape do checkout.
    ========================================================== */
 
 .cc-checkout .cc-checkout-footer {
     padding: 36px 28px 20px;
-
     background: var(--co-primary);
     color: var(--co-white);
 }
 
 .cc-checkout .cc-checkout-footer .cc-footer-inner {
     display: grid;
-
-    grid-template-columns:
-        minmax(0, 1.3fr)
-        minmax(0, 1fr);
-
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: 30px;
-
     max-width: var(--co-max-width);
     margin: 0 auto;
 }
@@ -1873,7 +1898,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-
     gap: 10px;
     min-width: 0;
 }
@@ -1894,9 +1918,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 .cc-checkout .cc-checkout-footer p,
 .cc-checkout .cc-checkout-footer a {
     margin: 0;
-
     color: #D5DFE9;
-
     font-size: 0.82rem;
     line-height: 1.7;
     text-decoration: none;
@@ -1914,12 +1936,9 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 .cc-checkout .cc-footer-bottom {
     max-width: var(--co-max-width);
-
     margin: 28px auto 0;
     padding-top: 20px;
-
-    border-top:
-        1px solid rgba(255, 255, 255, 0.16);
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .cc-checkout .cc-footer-bottom p {
@@ -1938,10 +1957,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     }
 
     .cc-checkout .cc-checkout-layout {
-        grid-template-columns:
-            minmax(0, 1.5fr)
-            minmax(280px, 1fr);
-
+        grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
         gap: 20px;
     }
 
@@ -1988,6 +2004,9 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 /* ==========================================================
    36. RESPONSIVIDADE - CELULARES
+
+   CORRECAO 05.08
+   Controles financeiros adaptados a telas menores.
    ========================================================== */
 
 @media (max-width: 600px) {
@@ -2132,6 +2151,12 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
         align-items: flex-start;
     }
 
+    .cc-checkout #btn-ir-pagamento,
+    .cc-checkout #btn-acompanhar-pagamento {
+        width: 100%;
+        min-height: 48px;
+    }
+
     .cc-checkout .cc-checkout-footer {
         padding: 28px 20px 20px;
     }
@@ -2183,6 +2208,11 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
         padding: 8px;
     }
 
+    .cc-checkout .cc-payment-total,
+    .cc-checkout .cc-total-final {
+        padding: 16px;
+    }
+
 }
 
 
@@ -2206,11 +2236,8 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 /* ==========================================================
    39. IMPRESSAO
 
-   Permitir apenas o resumo da solicitacao
-   quando a etapa de confirmacao estiver visivel.
-
-   A impressao nao constitui recibo,
-   contrato ou documento fiscal.
+   Registro informativo da solicitacao.
+   Nao constitui recibo ou documento fiscal.
    ========================================================== */
 
 @media print {
@@ -2218,7 +2245,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     body.cc-checkout {
         margin: 0 !important;
         padding: 0 !important;
-
         background: #FFFFFF !important;
         color: #000000 !important;
     }
@@ -2243,7 +2269,8 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     .cc-checkout #etapa-pagamento,
     .cc-checkout #etapa-carrinho-vazio,
     .cc-checkout #confirmacao-documentos,
-    .cc-checkout #confirmacao-feedback {
+    .cc-checkout #confirmacao-feedback,
+    .cc-checkout #status-autorizacao-financeira {
         display: none !important;
     }
 
@@ -2259,35 +2286,24 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
     .cc-checkout #etapa-confirmacao:not([hidden]) {
         padding: 18px;
-
         border: 1px solid #BBBBBB;
         box-shadow: none;
     }
 
     .cc-checkout #etapa-confirmacao:not([hidden])::before {
-        content:
-            "CASA CONTABIL - REGISTRO DE SOLICITACAO";
-
+        content: "CASA CONTABIL - REGISTRO DE SOLICITACAO";
         display: block;
-
         margin-bottom: 24px;
-
         color: #000000;
-
         font-size: 16pt;
         font-weight: 700;
     }
 
     .cc-checkout #etapa-confirmacao:not([hidden])::after {
-        content:
-            "Documento informativo. Nao substitui contrato, recibo, comprovante de pagamento ou nota fiscal.";
-
+        content: "Documento informativo. Nao substitui contrato, recibo, comprovante de pagamento ou nota fiscal.";
         display: block;
-
         margin-top: 24px;
-
         color: #333333;
-
         font-size: 9pt;
     }
 
@@ -2295,7 +2311,6 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
     .cc-checkout .cc-confirmation-details > div {
         background: #FFFFFF !important;
         border: 1px solid #BBBBBB;
-
         break-inside: avoid;
     }
 
@@ -2308,7 +2323,7 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
 
 
 /* ==========================================================
-   40. REGRAS DE INTEGRACAO FUTURA
+   40. REGRAS DE INTEGRACAO
 
    PRECIFICACAO:
 
@@ -2344,6 +2359,32 @@ input:not([type="checkbox"]):not([type="radio"]):focus,
    - Elementos ocultos nao substituem
      controles de seguranca no servidor.
 
-   FIM DO ARQUIVO checkout.css
-   VERSAO: 3.2.0
+   ==========================================================
+   ETAPA SECUNDARIA 05
+   DESBLOQUEIO OPERACIONAL
+
+   CORRECOES REALIZADAS:
+
+   05.01 - Atualizacao da versao.
+   05.02 - Ambiente operacional dinamico.
+   05.03 - Compatibilidade do progresso.
+   05.04 - Estados dos botoes financeiros.
+   05.05 - Informacoes do provedor.
+   05.06 - Estados e valores financeiros.
+   05.07 - Prioridade dos seletores.
+   05.08 - Responsividade e acessibilidade.
+
+   REGRAS OPERACIONAIS:
+
+   - Nenhum bloqueio CSS por ambiente.
+   - Suporte visual a teste e producao.
+   - Visibilidade controlada pelo JavaScript.
+   - Autorizacao financeira pelo servidor.
+   - Identidade visual preservada.
+   - Turnstile preservado.
+   - Nenhuma credencial privada.
+
+   FIM DO ARQUIVO
+   checkout.css
+   VERSAO: 3.3.0
    ========================================================== */
