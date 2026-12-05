@@ -7,9 +7,16 @@
     <!-- ==================================================
          CASA CONTABIL
          ARQUIVO: checkout.html
-         VERSAO: 3.2.0
+         VERSAO: 3.3.0
 
-         CONTRATACAO E PAGAMENTOS
+         ETAPA SECUNDARIA 04
+         DESBLOQUEIO OPERACIONAL
+
+         CORRECAO OPERACIONAL 04.01
+
+         Interface compativel com teste e producao.
+         Ambiente definido pelo config.js.
+         Autorizacao financeira realizada pelo servidor.
 
          INTEGRACOES:
          config.js
@@ -17,7 +24,7 @@
          checkout.js
          cookies.js
 
-         INTEGRACOES FUTURAS:
+         INTEGRACOES PLANEJADAS:
          auth.js
          Supabase Auth
          Mercado Pago Checkout Pro
@@ -180,21 +187,29 @@
 
     </header>
 
-    <!-- 03. AMBIENTE OPERACIONAL
+    <!-- ==================================================
+         03. AMBIENTE OPERACIONAL
 
-         Manter o aviso enquanto o ambiente
-         financeiro estiver em homologacao.
+         CORRECAO OPERACIONAL 04.02
 
-         A futura API devera informar o estado
-         operacional autorizado pelo servidor.
-    -->
+         Removida a mensagem fixa que vinculava
+         toda a interface ao ambiente de homologacao.
+
+         O checkout.js deve atualizar o aviso conforme
+         o ambiente e a disponibilidade operacional.
+
+         Em homologacao, informar claramente que
+         nao se trata de uma cobranca real.
+         ================================================== -->
 
     <div id="aviso-ambiente"
          class="cc-environment"
-         role="status">
+         role="status"
+         aria-live="polite"
+         aria-atomic="true">
 
-        Ambiente de homologação.
-        Nenhuma cobrança real está habilitada.
+        A disponibilidade da contratação e dos pagamentos
+        será verificada pelo sistema.
 
     </div>
 
@@ -370,7 +385,11 @@
 
                     </p>
 
-                    <a href="atendimento.html#servicos"
+                    <!-- CORRECAO OPERACIONAL 04.07
+                         Link direcionado ao catalogo
+                         da pagina de autoatendimento. -->
+
+                    <a href="atendimento.html#catalogo"
                        class="cc-btn cc-btn-primary">
 
                         Consultar serviços
@@ -409,9 +428,12 @@
 
                     </header>
 
-                    <!-- INTEGRACAO FUTURA COM AUTH.JS
+                    <!-- INTEGRACAO COM AUTH.JS
 
-                         A sessao devera ser validada
+                         Exibir os controles somente quando
+                         a autenticacao estiver implementada.
+
+                         A sessao deve ser validada
                          pelo servidor.
 
                          Nao vincular solicitacoes apenas
@@ -463,7 +485,19 @@
 
                     </div>
 
+                    <!-- CORRECAO OPERACIONAL 04.08
+
+                         O metodo POST evita que uma
+                         submissao nativa utilize GET
+                         e exponha dados pessoais na URL.
+
+                         O checkout.js continua responsavel
+                         por interceptar a submissao
+                         e validar o formulario.
+                    -->
+
                     <form id="form-checkout"
+                          method="post"
                           autocomplete="on"
                           novalidate>
 
@@ -778,7 +812,7 @@
                     <!-- PRECIFICACAO E CONTROLADORIA
 
                          Exibir somente dados validados
-                         pela futura API comercial.
+                         pela API comercial quando disponivel.
 
                          Nunca enviar custos internos,
                          margens ou informacoes gerenciais
@@ -841,9 +875,9 @@
                          Identificador preservado para
                          o checkout.js existente.
 
-                         A proxima versao do JavaScript
-                         nao devera renderizar checklist
-                         para o cliente nesta etapa.
+                         O checklist interno nao deve
+                         ser apresentado ao cliente
+                         nesta etapa.
                     -->
 
                     <div id="resumo-documentos"
@@ -865,10 +899,10 @@
 
                     </div>
 
-                    <!-- CONTRATO FUTURO
+                    <!-- CONTRATO
 
-                         Exibir o contrato efetivamente
-                         gerado pelo servidor.
+                         Exibir somente o contrato
+                         efetivamente gerado pelo servidor.
 
                          Registrar versao, aceite,
                          identidade e data.
@@ -1014,15 +1048,30 @@
 
                     </header>
 
+                    <!-- ==================================================
+                         CORRECAO OPERACIONAL 04.03
+
+                         Removida a mensagem fixa de
+                         pagamento real desativado.
+
+                         O valor inicial nao constitui
+                         autorizacao de pagamento.
+
+                         O checkout.js deve apresentar
+                         o valor confirmado pelo servidor.
+                         ================================================== -->
+
                     <div class="cc-payment-total">
 
-                        <span>
+                        <span id="rotulo-valor-pagamento">
 
                             Valor autorizado para pagamento
 
                         </span>
 
-                        <strong id="valor-pagamento">
+                        <strong id="valor-pagamento"
+                                aria-live="polite"
+                                aria-atomic="true">
 
                             R$ 0,00
 
@@ -1033,28 +1082,35 @@
                     <div id="mensagem-pagamento"
                          class="cc-notice"
                          role="status"
-                         aria-live="polite">
+                         aria-live="polite"
+                         aria-atomic="true">
 
-                        Nenhuma cobrança real está
-                        autorizada neste ambiente.
+                        A disponibilidade do pagamento
+                        será confirmada após a validação
+                        da solicitação.
 
                     </div>
 
-                    <!-- AUTORIZACAO FINANCEIRA FUTURA
+                    <!-- ==================================================
+                         CORRECAO OPERACIONAL 04.04
 
-                         O HTML nao habilita pagamentos.
+                         FORMAS DE PAGAMENTO
 
-                         O servidor devera validar:
-                         - Identidade e titularidade.
-                         - Servicos e disponibilidade.
-                         - Precos vigentes.
-                         - Descontos.
-                         - Aceites.
-                         - Valor final.
-                         - Idempotencia.
-                         - Ambiente financeiro.
-                         - Autorizacao comercial.
-                    -->
+                         A escolha efetiva dos metodos
+                         acontece no Mercado Pago
+                         Checkout Pro.
+
+                         Os controles locais permanecem
+                         ocultos e desativados enquanto
+                         nao houver integracao especifica
+                         para selecionar metodos.
+
+                         Nao coletar dados de cartao
+                         ou dados bancarios neste site.
+
+                         Identificadores e valores
+                         preservados para compatibilidade.
+                         ================================================== -->
 
                     <fieldset id="metodos-pagamento"
                               class="cc-payment-methods"
@@ -1141,6 +1197,37 @@
 
                     </fieldset>
 
+                    <!-- INFORMACAO SOBRE O PROVEDOR
+
+                         Este aviso nao constitui
+                         garantia de disponibilidade
+                         de qualquer metodo especifico.
+                    -->
+
+                    <div id="informacao-provedor-pagamento"
+                         class="cc-notice">
+
+                        <h3>Formas de pagamento</h3>
+
+                        <p>
+
+                            Quando a cobrança estiver
+                            autorizada, as formas de pagamento
+                            disponíveis serão apresentadas
+                            pelo Mercado Pago.
+
+                        </p>
+
+                        <p>
+
+                            As opções poderão incluir Pix,
+                            cartão e boleto bancário,
+                            conforme as condições do provedor.
+
+                        </p>
+
+                    </div>
+
                     <!-- COBRANCAS RECORRENTES
 
                          Contratacao mensal nao equivale
@@ -1210,6 +1297,14 @@
                             A Casa Contábil não solicita
                             dados completos de cartão
                             neste formulário.
+
+                        </p>
+
+                        <p>
+
+                            A confirmação do pagamento
+                            dependerá da validação
+                            realizada pelo servidor.
 
                         </p>
 
@@ -1346,7 +1441,9 @@
 
                             <dt>Situação financeira</dt>
 
-                            <dd id="confirmacao-financeiro">
+                            <dd id="confirmacao-financeiro"
+                                aria-live="polite"
+                                aria-atomic="true">
 
                                 Nenhum pagamento confirmado
 
@@ -1356,7 +1453,7 @@
 
                     </dl>
 
-                    <!-- ESTADOS FINANCEIROS FUTUROS
+                    <!-- ESTADOS FINANCEIROS
 
                          Estes elementos somente serao
                          exibidos apos consulta autorizada
@@ -1412,7 +1509,38 @@
 
                         </p>
 
+                        <p>
+
+                            Caso exista uma cobrança autorizada,
+                            utilize o botão de pagamento
+                            disponibilizado nesta página.
+
+                        </p>
+
                     </div>
+
+                    <!-- ==================================================
+                         CORRECAO OPERACIONAL 04.05
+
+                         CONTROLES FINANCEIROS
+
+                         Os botoes nao possuem restricao
+                         fixa vinculada a homologacao.
+
+                         O estado inicial permanece oculto
+                         e desabilitado ate o checkout.js
+                         receber autorizacao valida.
+
+                         O JavaScript deve habilitar
+                         o pagamento somente apos validar
+                         a resposta do servidor.
+
+                         A consulta financeira exige
+                         sessao ou autorizacao de acesso.
+
+                         Nao utilizar apenas o protocolo
+                         como credencial de acesso.
+                         ================================================== -->
 
                     <div class="cc-actions">
 
@@ -1427,10 +1555,11 @@
                         <button type="button"
                                 id="btn-ir-pagamento"
                                 class="cc-btn cc-btn-primary"
+                                aria-describedby="status-autorizacao-financeira"
                                 disabled
                                 hidden>
 
-                            Ir para pagamento
+                            Realizar pagamento
 
                         </button>
 
@@ -1455,14 +1584,20 @@
 
                     </div>
 
+                    <p id="status-autorizacao-financeira"
+                       class="cc-price-note"
+                       role="status"
+                       aria-live="polite"
+                       hidden></p>
+
                     <p id="confirmacao-feedback"
                        role="status"
                        aria-live="polite"></p>
 
                     <!-- 14. AREA DO CLIENTE
 
-                         Manter oculto ate a conclusao
-                         da autenticacao e das permissoes.
+                         Exibir somente quando a autenticacao
+                         e as permissoes estiverem disponiveis.
                     -->
 
                     <article id="confirmacao-area-cliente"
@@ -1655,7 +1790,11 @@
 
                         </div>
 
-                        <!-- DESCONTOS FUTUROS -->
+                        <!-- DESCONTOS
+
+                             Exibir somente descontos
+                             efetivamente autorizados.
+                        -->
 
                         <div id="linha-desconto"
                              class="cc-total-row"
@@ -1671,15 +1810,33 @@
 
                         </div>
 
+                        <!-- ==================================================
+                             CORRECAO OPERACIONAL 04.06
+
+                             RESUMO FINANCEIRO
+
+                             O valor inicial nao representa
+                             uma cobranca efetiva.
+
+                             O servidor determina o valor
+                             autorizado para pagamento.
+
+                             Preservado o identificador
+                             total-pagavel utilizado
+                             pelo checkout.js.
+                             ================================================== -->
+
                         <div class="cc-total-row cc-total-final">
 
-                            <dt>
+                            <dt id="rotulo-total-pagavel">
 
-                                Pagamento autorizado
+                                Valor autorizado para pagamento
 
                             </dt>
 
-                            <dd id="total-pagavel">
+                            <dd id="total-pagavel"
+                                aria-live="polite"
+                                aria-atomic="true">
 
                                 R$ 0,00
 
@@ -1895,9 +2052,55 @@
          - Nao apresentar NFS-e como emitida
            antes da confirmacao fiscal.
 
+         ==================================================
+         ETAPA SECUNDARIA 04
+         DESBLOQUEIO OPERACIONAL
+
+         CORRECOES REALIZADAS:
+
+         04.01 - Atualizacao da versao.
+         04.02 - Aviso operacional multiambiente.
+         04.03 - Mensagens financeiras.
+         04.04 - Formas de pagamento pelo provedor.
+         04.05 - Controles de pagamento.
+         04.06 - Resumo financeiro.
+         04.07 - Link do catalogo.
+         04.08 - Metodo POST e documentacao.
+
+         DEPENDENCIAS:
+
+         config.js
+         checkout.js
+         checkout.css
+         header.js
+         header.css
+         cookies.js
+         cookies.css
+         style.css
+
+         REGRAS OPERACIONAIS:
+
+         - Suporte estrutural a teste e producao.
+         - Ambiente definido pelo config.js.
+         - Precos validados pelo servidor.
+         - Cobrancas autorizadas pelo servidor.
+         - Confirmacao financeira pelo provedor.
+         - Separacao entre teste e producao.
+
+         IMPORTANTE:
+
+         O HTML nao autoriza cobrancas.
+
+         A disponibilidade financeira depende
+         da implementacao do checkout.js,
+         das Edge Functions e do banco de dados.
+
+         Os controles de funcionalidades ainda
+         nao implementadas permanecem ocultos.
+
          FIM DO ARQUIVO
          checkout.html
-         VERSAO: 3.2.0
+         VERSAO: 3.3.0
          ================================================== -->
 
 </body>
