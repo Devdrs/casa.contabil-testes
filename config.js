@@ -2,44 +2,29 @@
 /* ==========================================================
    CASA CONTABIL
    ARQUIVO: config.js
-   VERSAO DA ARQUITETURA: 3.3.0
+   VERSAO COMPATIBILIDADE: 2.4.0
+   VERSAO ARQUITETURA: 3.4.0
 
-   ETAPA SECUNDARIA 01
-   DESBLOQUEIO OPERACIONAL
+   ETAPA 02 - ATUALIZACAO FINANCEIRA
 
    OBJETIVOS:
+   - Corrigir armazenamento.
+   - Preparar pagamento via Pix.
+   - Preparar cancelamento e estorno.
+   - Centralizar configuracoes financeiras.
+   - Preservar consultas financeiras.
+   - Preparar integracao com Supabase.
+   - Preservar seguranca e compatibilidade.
 
-   - Unificar o codigo de testes e producao.
-   - Centralizar as configuracoes operacionais.
-   - Eliminar bloqueios fixos de homologacao.
-   - Permitir integracao financeira.
-   - Preservar a seguranca do servidor.
-   - Preparar a gestao comercial e administrativa.
-
-   NUNCA INSERIR CREDENCIAIS PRIVADAS NESTE ARQUIVO.
+   NUNCA INSERIR CREDENCIAIS PRIVADAS.
    ========================================================== */
 
 (function () {
 
     "use strict";
 
-
     /* ======================================================
        01. CONFIGURACAO OPERACIONAL
-
-       CORRECAO OPERACIONAL 01.01
-
-       ANTES:
-       O ambiente era obrigatoriamente "teste".
-
-       AGORA:
-       O mesmo codigo aceita teste e producao.
-
-       Alterar este bloco conforme o ambiente publicado.
-
-       IMPORTANTE:
-       A configuracao do frontend nao concede autorizacao
-       financeira no servidor.
        ====================================================== */
 
     const OPERACAO = {
@@ -60,43 +45,70 @@
 
         registroHabilitado: true,
 
-        /*
-         * CORRECAO OPERACIONAL 01.02
-         *
-         * O suporte a pagamentos deixa de depender
-         * obrigatoriamente do ambiente de teste.
-         *
-         * Manter false enquanto as Edge Functions
-         * atuais exigirem pagamentos desabilitados.
-         *
-         * Apos a revisao do backend e dos consumidores
-         * desta configuracao, alterar para true.
-         */
+        /* ==================================================
+           CORRECAO 02.02
+           CONTROLE DE PAGAMENTOS
+
+           Alterar somente apos validar o backend.
+
+           O frontend nao concede autorizacao financeira.
+           ================================================== */
 
         pagamentoHabilitado: false,
 
-        /*
-         * Permite pagamentos reais somente quando
-         * o ambiente for producao.
-         *
-         * Nao substitui a autorizacao do servidor.
-         */
-
         pagamentoRealHabilitado: false,
-
-        /*
-         * Habilitar depois que o servidor implementar
-         * criacao automatizada de cobrancas.
-         */
 
         cobrancaAutomaticaHabilitada: false,
 
-        /*
-         * Funcionalidades futuras.
-         *
-         * Estes controles representam disponibilidade
-         * tecnica, nao permissoes de usuarios.
-         */
+        /* ==================================================
+           CORRECAO 02.03
+           MODALIDADES FINANCEIRAS
+
+           Pix sera a primeira modalidade comercial.
+
+           Cartao e boleto poderao ser habilitados
+           posteriormente.
+           ================================================== */
+
+        pixHabilitado: true,
+
+        cartaoHabilitado: false,
+
+        boletoHabilitado: false,
+
+        /* ==================================================
+           CORRECAO 02.04 A 02.07
+           CANCELAMENTO E ESTORNO
+
+           A politica de cancelamento permanece disponivel.
+
+           O processamento online depende da implantacao
+           das respectivas funcoes no Supabase.
+           ================================================== */
+
+        cancelamentoHabilitado: true,
+
+        solicitacaoEstornoOnlineHabilitada: false,
+
+        processamentoEstornoHabilitado: false,
+
+        estornoAutomaticoHabilitado: false,
+
+        prazoArrependimentoDias: 7,
+
+        /* ==================================================
+           CORRECAO 02.08
+           CONTROLE EMERGENCIAL
+
+           Suspender novas cobrancas sem impedir
+           consultas ou cancelamentos.
+           ================================================== */
+
+        suspenderNovasCobrancas: false,
+
+        /* ==================================================
+           FUNCIONALIDADES COMPLEMENTARES
+           ================================================== */
 
         cadastroClienteHabilitado: false,
 
@@ -116,32 +128,15 @@
 
 
     /* ======================================================
-       02. VALIDACAO DA CONFIGURACAO OPERACIONAL
-
-       CORRECAO OPERACIONAL 01.03
-
-       ANTES:
-       Qualquer ambiente diferente de teste era rejeitado.
-
-       AGORA:
-       Teste e producao sao ambientes validos.
-
-       Sao rejeitadas apenas configuracoes inconsistentes.
+       02. VALIDACAO DO AMBIENTE
        ====================================================== */
 
     const AMBIENTES_PERMITIDOS = [
-
         "teste",
-
         "producao"
-
     ];
 
-    if (
-        !AMBIENTES_PERMITIDOS.includes(
-            OPERACAO.ambiente
-        )
-    ) {
+    if (!AMBIENTES_PERMITIDOS.includes(OPERACAO.ambiente)) {
 
         throw new Error(
             "Casa Contábil: ambiente operacional inválido."
@@ -158,14 +153,6 @@
 
     /* ======================================================
        03. ENDERECOS CENTRALIZADOS
-
-       CORRECAO OPERACIONAL 01.04
-
-       ANTES:
-       Enderecos vinculados ao repositorio de testes.
-
-       AGORA:
-       Enderecos derivados da configuracao operacional.
        ====================================================== */
 
     function normalizarUrl(endereco, barraFinal = false) {
@@ -173,17 +160,11 @@
         const url = new URL(endereco);
 
         if (
-
             url.protocol !== "https:" ||
-
             url.username ||
-
             url.password ||
-
             url.search ||
-
             url.hash
-
         ) {
 
             throw new Error(
@@ -201,14 +182,11 @@
 
     }
 
-    const SITE_URL = normalizarUrl(
-        OPERACAO.siteUrl,
-        true
-    );
+    const SITE_URL =
+        normalizarUrl(OPERACAO.siteUrl, true);
 
-    const SUPABASE_URL = normalizarUrl(
-        OPERACAO.supabaseUrl
-    );
+    const SUPABASE_URL =
+        normalizarUrl(OPERACAO.supabaseUrl);
 
     const FUNCTIONS_URL =
         SUPABASE_URL + "/functions/v1";
@@ -224,23 +202,49 @@
 
 
     /* ======================================================
-       04. CONFIGURACAO CENTRAL
+       04. DISPONIBILIDADE FINANCEIRA
+
+       CORRECAO 02.08 E 02.09
+
+       Suspender novas cobrancas nao suspende consultas,
+       cancelamentos ou devolucoes existentes.
+       ====================================================== */
+
+    const NOVAS_COBRANCAS_HABILITADAS =
+
+        OPERACAO.pagamentoHabilitado &&
+
+        !OPERACAO.suspenderNovasCobrancas;
+
+
+    const PAGAMENTO_REAL_HABILITADO =
+
+        IS_PRODUCAO &&
+
+        NOVAS_COBRANCAS_HABILITADAS &&
+
+        OPERACAO.pagamentoRealHabilitado;
+
+
+    const COBRANCA_AUTOMATICA_HABILITADA =
+
+        NOVAS_COBRANCAS_HABILITADAS &&
+
+        OPERACAO.cobrancaAutomaticaHabilitada;
+
+
+    /* ======================================================
+       05. CONFIGURACAO CENTRAL
+
+       CORRECAO 02.12
+       Preservar a versao de compatibilidade.
        ====================================================== */
 
     const CONFIG = {
 
-        /*
-         * CORRECAO OPERACIONAL 01.05
-         *
-         * Preservar a versao de compatibilidade
-         * enquanto os arquivos antigos estiverem ativos.
-         *
-         * A arquitetura possui versao independente.
-         */
-
         versao: "2.4.0",
 
-        versaoArquitetura: "3.3.0",
+        versaoArquitetura: "3.4.0",
 
         ambiente: OPERACAO.ambiente,
 
@@ -263,7 +267,7 @@
 
 
         /* ==================================================
-           05. IDENTIDADE DO ESCRITORIO
+           06. IDENTIDADE DO ESCRITORIO
            ================================================== */
 
         empresa: {
@@ -284,8 +288,7 @@
 
             telefone: "(69) 99384-2735",
 
-            email:
-                "diogoreissilva11@gmail.com",
+            email: "diogoreissilva11@gmail.com",
 
             instagram: "@casa.contabil",
 
@@ -299,7 +302,7 @@
 
 
         /* ==================================================
-           06. IDENTIDADE VISUAL
+           07. IDENTIDADE VISUAL
            ================================================== */
 
         identidadeVisual: {
@@ -326,16 +329,13 @@
 
 
         /* ==================================================
-           07. ENDPOINTS
+           08. ENDPOINTS
 
-           CORRECAO OPERACIONAL 01.06
+           CORRECAO 02.06
 
-           Centralizacao dos endpoints existentes.
+           Novo endpoint proposto para cancelamentos.
 
-           Os endpoints nao concedem permissoes.
-
-           Nenhum segredo administrativo deve ser
-           utilizado pelo navegador.
+           A declaracao do endereco nao cria a funcao.
            ================================================== */
 
         endpoints: {
@@ -358,13 +358,17 @@
 
             administrador:
                 FUNCTIONS_URL +
-                "/bright-function"
+                "/bright-function",
+
+            solicitarEstorno:
+                FUNCTIONS_URL +
+                "/solicitar-estorno"
 
         },
 
 
         /* ==================================================
-           08. INTEGRACOES
+           09. INTEGRACOES
            ================================================== */
 
         integracoes: {
@@ -395,6 +399,51 @@
                 exigirAutenticacao: true,
 
                 somenteLeitura: true
+
+            },
+
+            pagamentos: {
+
+                provedor: "Mercado Pago",
+
+                modalidade: "checkout_pro",
+
+                disponivel:
+                    NOVAS_COBRANCAS_HABILITADAS,
+
+                producaoHabilitada:
+                    PAGAMENTO_REAL_HABILITADO,
+
+                endpointCriacao:
+                    FUNCTIONS_URL +
+                    "/quick-task",
+
+                endpointConsulta:
+                    FUNCTIONS_URL +
+                    "/smooth-api",
+
+                confirmarNoServidor: true,
+
+                exigirWebhookValidado: true
+
+            },
+
+            cancelamentos: {
+
+                disponivel:
+                    OPERACAO.cancelamentoHabilitado &&
+
+                    OPERACAO.solicitacaoEstornoOnlineHabilitada,
+
+                endpoint:
+                    FUNCTIONS_URL +
+                    "/solicitar-estorno",
+
+                versaoApi: "1.0.0",
+
+                exigirAutorizacao: true,
+
+                exigirIdempotencia: true
 
             },
 
@@ -444,15 +493,7 @@
 
 
         /* ==================================================
-           09. REGISTRO DE SOLICITACOES
-
-           CORRECAO OPERACIONAL 01.07
-
-           ANTES:
-           Checkout obrigatoriamente em teste.
-
-           AGORA:
-           Checkout utiliza o ambiente central.
+           10. REGISTRO DE SOLICITACOES
            ================================================== */
 
         checkout: {
@@ -480,18 +521,8 @@
 
             limparCarrinhoAposConfirmacao: true,
 
-            /*
-             * CORRECAO OPERACIONAL 01.08
-             *
-             * A cobranca automatizada deixa de ser
-             * permanentemente desabilitada no codigo.
-             *
-             * Sua disponibilidade depende da
-             * configuracao e do servidor.
-             */
-
             permitirCobrancaAutomatica:
-                OPERACAO.cobrancaAutomaticaHabilitada,
+                COBRANCA_AUTOMATICA_HABILITADA,
 
             persistirDadosPessoais: false,
 
@@ -508,20 +539,23 @@
 
             recuperarSolicitacaoInterrompida: true,
 
-            confirmarValoresNoServidor: true
+            confirmarValoresNoServidor: true,
+
+            /* CORRECAO 02.02 */
+
+            metodoPagamentoPreferencial: "pix",
+
+            exibirPoliticaCancelamento: true,
+
+            informarPrazoArrependimento: true,
+
+            exigirAutorizacaoAntesDaCobranca: true
 
         },
 
 
         /* ==================================================
-           10. CLOUDFLARE TURNSTILE
-
-           CORRECAO OPERACIONAL 01.09
-
-           O hostname acompanha a URL configurada.
-
-           O dominio correspondente deve estar
-           autorizado no painel do Cloudflare.
+           11. CLOUDFLARE TURNSTILE
            ================================================== */
 
         turnstile: {
@@ -562,20 +596,13 @@
 
 
         /* ==================================================
-           11. PAGAMENTOS
+           12. PAGAMENTOS
 
-           CORRECAO OPERACIONAL 01.10
+           CORRECAO 02.02 E 02.03
 
-           ANTES:
-           ambiente: "teste"
-           habilitado: false
-           producaoHabilitada: false
+           Pix como modalidade inicial.
 
-           AGORA:
-           As propriedades dependem da configuracao
-           operacional central.
-
-           A autorizacao final continua no servidor.
+           A disponibilidade real depende do servidor.
            ================================================== */
 
         pagamento: {
@@ -589,24 +616,23 @@
             ambiente: OPERACAO.ambiente,
 
             habilitado:
-                OPERACAO.pagamentoHabilitado,
+                NOVAS_COBRANCAS_HABILITADAS,
 
             producaoHabilitada:
-
-                IS_PRODUCAO &&
-
-                OPERACAO.pagamentoHabilitado &&
-
-                OPERACAO.pagamentoRealHabilitado,
+                PAGAMENTO_REAL_HABILITADO,
 
             consultaPublicaHabilitada: true,
 
-            /*
-             * Aprovacao automatizada pelo servidor.
-             *
-             * Nao significa aprovacao manual do
-             * administrador para cada venda.
-             */
+            novasCobrancasHabilitadas:
+                NOVAS_COBRANCAS_HABILITADAS,
+
+            cobrancaAutomaticaHabilitada:
+                COBRANCA_AUTOMATICA_HABILITADA,
+
+            suspensaoEmergencial:
+                OPERACAO.suspenderNovasCobrancas,
+
+            metodoPreferencial: "pix",
 
             exigirAprovacao: true,
 
@@ -629,7 +655,8 @@
 
             exigirWebhookValidado: true,
 
-            permitirEstorno: true,
+            permitirEstorno:
+                OPERACAO.cancelamentoHabilitado,
 
             permitirNovaTentativa: true,
 
@@ -659,9 +686,10 @@
 
                     id: "pix",
 
-                    nome: "PIX",
+                    nome: "Pix",
 
-                    ativo: true
+                    ativo:
+                        OPERACAO.pixHabilitado
 
                 },
 
@@ -671,7 +699,8 @@
 
                     nome: "Cartão",
 
-                    ativo: true
+                    ativo:
+                        OPERACAO.cartaoHabilitado
 
                 },
 
@@ -681,11 +710,65 @@
 
                     nome: "Boleto bancário",
 
-                    ativo: true
+                    ativo:
+                        OPERACAO.boletoHabilitado
 
                 }
 
             ],
+
+            /* ==============================================
+               CONFIGURACAO ESPECIFICA DO PIX
+
+               O Mercado Pago gera a cobranca.
+
+               O servidor define valor e vencimento.
+               ============================================== */
+
+            pix: {
+
+                habilitado:
+                    OPERACAO.pixHabilitado,
+
+                cobrancaDisponivel:
+
+                    OPERACAO.pixHabilitado &&
+
+                    NOVAS_COBRANCAS_HABILITADAS,
+
+                producaoHabilitada:
+
+                    OPERACAO.pixHabilitado &&
+
+                    PAGAMENTO_REAL_HABILITADO,
+
+                provedor: "Mercado Pago",
+
+                identificadorProvedor: "pix",
+
+                modalidade: "checkout_pro",
+
+                gerarCobrancaNoServidor: true,
+
+                definirVencimentoNoServidor: true,
+
+                permitirNovaCobrancaAposValidacao: true,
+
+                permitirChavePixManual: false,
+
+                aceitarComprovanteComoConfirmacao: false,
+
+                confirmarPorWebhookValidado: true,
+
+                consultarProvedorAntesDaConfirmacao: true,
+
+                exigirConciliacao: true,
+
+                permitirDevolucao: true,
+
+                devolverPeloProvedorOriginal: true
+
+            },
 
             statusPermitidos: [
 
@@ -721,7 +804,259 @@
 
 
         /* ==================================================
-           12. REGRAS COMERCIAIS
+           13. CANCELAMENTO E DIREITO DE ARREPENDIMENTO
+
+           CORRECAO 02.04 A 02.07
+
+           COMPATIBILIDADE:
+           pagamento.js V1.2.0
+
+           O prazo legal deve ser apurado no servidor.
+
+           A politica nao limita outros direitos legais.
+           ================================================== */
+
+        cancelamento: {
+
+            habilitado:
+                OPERACAO.cancelamentoHabilitado,
+
+            solicitacaoOnline:
+
+                OPERACAO.cancelamentoHabilitado &&
+
+                OPERACAO.solicitacaoEstornoOnlineHabilitada,
+
+            processamentoHabilitado:
+                OPERACAO.processamentoEstornoHabilitado,
+
+            processamentoAutomatico:
+                OPERACAO.estornoAutomaticoHabilitado,
+
+            ambiente: OPERACAO.ambiente,
+
+            versaoApi: "1.0.0",
+
+            endpoint:
+                FUNCTIONS_URL +
+                "/solicitar-estorno",
+
+            prazoArrependimentoDias:
+                OPERACAO.prazoArrependimentoDias,
+
+            aplicarDireitoArrependimentoQuandoCabivel: true,
+
+            calcularPrazoNoServidor: true,
+
+            definirTermoInicialNoServidor: true,
+
+            usarHorarioServidor: true,
+
+            motivoObrigatorio: false,
+
+            motivoMaximoCaracteres: 500,
+
+            exigirConfirmacaoCliente: true,
+
+            exigirAutorizacaoCliente: true,
+
+            exigirValidacaoTitularidade: true,
+
+            exigirIdempotencia: true,
+
+            gerarProtocoloNoServidor: true,
+
+            registrarDataSolicitacao: true,
+
+            confirmarRecebimentoSolicitacao: true,
+
+            preservarDataSolicitacaoOriginal: true,
+
+            permitirSolicitacaoAposPrazo: true,
+
+            permitirCancelamentoSemPagamento: true,
+
+            permitirCancelamentoPagamentoPendente: true,
+
+            bloquearAutomaticamenteAposInicioServico: false,
+
+            suspenderExecucaoParaAnalise: true,
+
+            permitirAtendimentoManual: true,
+
+            manterAtendimentoSemSessao: true,
+
+            manterAtendimentoComCobrancasSuspensas: true,
+
+            manterConsultaComCobrancasSuspensas: true,
+
+            notificarAdministrador: true,
+
+            notificarCliente: true,
+
+            exigirHistorico: true,
+
+            exigirAuditoria: true,
+
+            canalAtendimento:
+                "https://wa.me/5569993842735",
+
+            emailAtendimento:
+                "diogoreissilva11@gmail.com",
+
+            mensagemPolitica:
+
+                "Nas contratações em que se aplica o direito de arrependimento, o consumidor poderá desistir no prazo legal de sete dias, sem necessidade de justificativa, com devolução integral dos valores devidos.",
+
+            mensagemAposPrazo:
+
+                "Entre em contato com a Casa Contábil para solicitar o cancelamento e verificar os direitos e condições aplicáveis.",
+
+            mensagemSolicitacaoIndisponivel:
+
+                "Caso a solicitação online esteja indisponível, utilize nosso atendimento para registrar o cancelamento."
+
+        },
+
+
+        /* ==================================================
+           14. ESTORNOS E DEVOLUCOES
+
+           CORRECAO 02.05
+
+           A devolucao financeira deve ser executada
+           pelo servidor, junto ao provedor original.
+           ================================================== */
+
+        estorno: {
+
+            habilitado:
+                OPERACAO.processamentoEstornoHabilitado,
+
+            automatico:
+                OPERACAO.estornoAutomaticoHabilitado,
+
+            consultaHabilitada: true,
+
+            ambiente: OPERACAO.ambiente,
+
+            moeda: "BRL",
+
+            provedor: "Mercado Pago",
+
+            versaoApi: "1.0.0",
+
+            permitirEstornoPix: true,
+
+            permitirEstornoCartao: true,
+
+            permitirEstornoBoleto: true,
+
+            permitirEstornoIntegral: true,
+
+            permitirEstornoParcial: false,
+
+            devolverIntegralQuandoLegalmenteDevido: true,
+
+            descontarTaxaDoConsumidorNoArrependimento: false,
+
+            definirValorNoServidor: true,
+
+            validarPagamentoOriginal: true,
+
+            validarSaldoDisponivelParaDevolucao: true,
+
+            devolverPeloProvedorOriginal: true,
+
+            permitirValorInformadoPeloCliente: false,
+
+            permitirDevolucaoDiretaFrontend: false,
+
+            exigirAutorizacaoServidor: true,
+
+            exigirAutenticacaoAdministrador: true,
+
+            exigirPermissaoFinanceira: true,
+
+            exigirIdempotencia: true,
+
+            exigirControleTransacional: true,
+
+            impedirEstornoDuplicado: true,
+
+            preservarChaveIdempotencia: true,
+
+            exigirConfirmacaoProvedor: true,
+
+            confirmarSomentePeloServidor: true,
+
+            exigirConciliacao: true,
+
+            registrarHistorico: true,
+
+            registrarFalhas: true,
+
+            manterProcessamentoComCobrancasSuspensas: true,
+
+            manterConsultaComCobrancasSuspensas: true,
+
+            manterAtendimentoAposPrazo: true,
+
+            intervaloConsultaMs: 5000,
+
+            limiteConsultas: 24,
+
+            timeoutRequisicaoMs: 15000,
+
+            statusPermitidos: [
+
+                "solicitado",
+
+                "em_analise",
+
+                "aprovado",
+
+                "processando",
+
+                "concluido",
+
+                "recusado",
+
+                "falha",
+
+                "revisao"
+
+            ],
+
+            statusEmAndamento: [
+
+                "solicitado",
+
+                "em_analise",
+
+                "aprovado",
+
+                "processando",
+
+                "falha",
+
+                "revisao"
+
+            ],
+
+            statusFinais: [
+
+                "concluido",
+
+                "recusado"
+
+            ]
+
+        },
+
+
+        /* ==================================================
+           15. REGRAS COMERCIAIS
            ================================================== */
 
         comercial: {
@@ -756,18 +1091,18 @@
                 OPERACAO.descontosHabilitados,
 
             permitirCupons:
-                OPERACAO.descontosHabilitados
+                OPERACAO.descontosHabilitados,
+
+            permitirPagamentoPix:
+                OPERACAO.pixHabilitado,
+
+            informarPoliticaCancelamento: true
 
         },
 
 
         /* ==================================================
-           13. PRECIFICACAO E CONTROLADORIA
-
-           Preparacao para o modulo administrativo.
-
-           As configuracoes abaixo nao implementam
-           o cadastro ou a alteracao de precos.
+           16. PRECIFICACAO E CONTROLADORIA
            ================================================== */
 
         precificacao: {
@@ -808,17 +1143,15 @@
 
 
         /* ==================================================
-           14. ARMAZENAMENTO
+           17. ARMAZENAMENTO
 
-           CORRECAO OPERACIONAL 01.11
+           CORRECAO 02.01
 
-           Preservar as chaves atuais em homologacao.
+           Removido o trecho incorreto de atendimento.js.
 
-           Separar as chaves de producao para evitar
-           compartilhamento indevido entre ambientes.
+           Restaurada a expressao condicional do carrinho.
 
-           GitHub Pages pode utilizar a mesma origem
-           para repositorios diferentes.
+           Preservadas as chaves anteriores.
            ================================================== */
 
         armazenamento: {
@@ -827,23 +1160,9 @@
 
                 IS_TESTE
 
-                  
-// ======================================================
-// CORRECAO OPERACIONAL 02.01
-// Integracao com a configuracao central.
-//
-// Antes: armazenamento fixo.
-// Agora: armazenamento conforme o ambiente operacional.
-// ======================================================
+                    ? "cc_carrinho_v2"
 
-const CONFIG = window.CC_CONFIG || null;
-
-const CHAVE =
-    CONFIG?.armazenamento?.carrinho ||
-    "cc_carrinho_v2";
-
-const SERVICOS_POR_PAGINA =
-    CONFIG?.comercial?.servicosPorPagina || 4;
+                    : "cc_carrinho_producao_v2",
 
             carrinhoMetadados:
 
@@ -877,26 +1196,28 @@ const SERVICOS_POR_PAGINA =
 
                     : "cc_cliente_sessao_producao_v1",
 
+            prefixoIdempotenciaEstorno:
+                "cc_estorno_v1:" +
+                OPERACAO.ambiente +
+                ":",
+
             persistirCarrinho: true,
 
             persistirDadosPessoais: false,
 
             usarSessionStoragePagamento: true,
 
-            usarLocalStorageToken: false
+            usarSessionStorageEstorno: true,
+
+            usarLocalStorageToken: false,
+
+            armazenarCredenciaisFinanceiras: false
 
         },
 
 
         /* ==================================================
-           15. PAGINAS
-
-           CORRECAO OPERACIONAL 01.12
-
-           Todas as paginas utilizam a URL central.
-
-           Nao utilizar caminhos absolutos fixos
-           nos demais arquivos.
+           18. PAGINAS
            ================================================== */
 
         paginas: {
@@ -941,7 +1262,7 @@ const SERVICOS_POR_PAGINA =
 
 
         /* ==================================================
-           16. AUTENTICACAO
+           19. AUTENTICACAO
            ================================================== */
 
         autenticacao: {
@@ -968,13 +1289,17 @@ const SERVICOS_POR_PAGINA =
 
             exigirPermissoesServidor: true,
 
-            permitirVinculoEmpresaSemValidacao: false
+            permitirVinculoEmpresaSemValidacao: false,
+
+            exigirAutorizacaoParaEstorno: true,
+
+            exigirPermissaoFinanceiraAdministrador: true
 
         },
 
 
         /* ==================================================
-           17. CONTRATACAO
+           20. CONTRATACAO
            ================================================== */
 
         contrato: {
@@ -993,16 +1318,25 @@ const SERVICOS_POR_PAGINA =
 
             exigirRegistroAceite: true,
 
-            exigirIdentificacaoCliente: true
+            exigirIdentificacaoCliente: true,
+
+            informarDireitoArrependimento: true,
+
+            preservarDireitosLegaisConsumidor: true,
+
+            registrarCancelamento: true,
+
+            preservarHistoricoContratual: true
 
         },
 
 
         /* ==================================================
-           18. GESTAO FINANCEIRA
+           21. GESTAO FINANCEIRA
 
-           Configuracao de funcionalidades planejadas.
-           Nao cria registros financeiros.
+           CORRECAO 02.07 E 02.09
+
+           Preparacao dos controles administrativos.
            ================================================== */
 
         financeiro: {
@@ -1023,6 +1357,28 @@ const SERVICOS_POR_PAGINA =
 
             registrarContestacoes: true,
 
+            registrarRecebimentosPix: true,
+
+            registrarEstornosSolicitados: true,
+
+            registrarEstornosPendentes: true,
+
+            registrarEstornosConcluidos: true,
+
+            registrarFalhasDevolucao: true,
+
+            registrarTaxasDevolucao: true,
+
+            controlarSaldoDisponivel: true,
+
+            controlarReservaDevolucoes: true,
+
+            separarReceitasTesteProducao: true,
+
+            impedirDuplicidadeRecebimento: true,
+
+            impedirDuplicidadeEstorno: true,
+
             recorrenciaHabilitada:
                 OPERACAO.recorrenciaHabilitada,
 
@@ -1032,13 +1388,17 @@ const SERVICOS_POR_PAGINA =
 
             permitirCobrancaCarrinhoAbandonado: false,
 
-            permitirBloqueioAutomaticoCliente: false
+            permitirBloqueioAutomaticoCliente: false,
+
+            preservarConsultaFinanceira: true,
+
+            preservarDevolucoesDuranteSuspensao: true
 
         },
 
 
         /* ==================================================
-           19. DOCUMENTOS E EMISSAO FISCAL
+           22. DOCUMENTOS E EMISSAO FISCAL
            ================================================== */
 
         documentos: {
@@ -1084,15 +1444,17 @@ const SERVICOS_POR_PAGINA =
 
             emitirReciboFicticio: false,
 
-            confirmarNotaSemEmissao: false
+            confirmarNotaSemEmissao: false,
+
+            revisarDocumentoFiscalAposEstorno: true,
+
+            cancelarNotaAutomaticamente: false
 
         },
 
 
         /* ==================================================
-           20. CARRINHOS ABANDONADOS
-
-           Preparacao para futura integracao comercial.
+           23. CARRINHOS ABANDONADOS
            ================================================== */
 
         recuperacaoCarrinho: {
@@ -1126,34 +1488,18 @@ const SERVICOS_POR_PAGINA =
 
 
         /* ==================================================
-           21. SEGURANCA
+           24. SEGURANCA
 
-           CORRECAO OPERACIONAL 01.13
+           CORRECAO 02.11
 
-           ANTES:
-           Pagamentos reais permanentemente proibidos.
-
-           AGORA:
-           Pagamentos reais podem ser configurados
-           no ambiente de producao.
-
-           A autorizacao individual de homologacao
-           sera substituida no fluxo real por uma
-           autorizacao comercial automatizada.
-
-           Enquanto o backend atual estiver ativo,
-           preservar a exigencia existente em testes.
+           Nenhuma configuracao do navegador substitui
+           as permissoes e validacoes do servidor.
            ================================================== */
 
         seguranca: {
 
             permitirPagamentoReal:
-
-                IS_PRODUCAO &&
-
-                OPERACAO.pagamentoHabilitado &&
-
-                OPERACAO.pagamentoRealHabilitado,
+                PAGAMENTO_REAL_HABILITADO,
 
             confiarEmStatusDaUrl: false,
 
@@ -1187,13 +1533,33 @@ const SERVICOS_POR_PAGINA =
 
             permitirChavePrivadaFrontend: false,
 
-            permitirSegredoWebhookFrontend: false
+            permitirSegredoWebhookFrontend: false,
+
+            exigirValidacaoWebhook: true,
+
+            exigirValidacaoAmbienteFinanceiro: true,
+
+            exigirAutorizacaoEstornoServidor: true,
+
+            exigirValidacaoPrazoServidor: true,
+
+            exigirValidacaoValorEstornoServidor: true,
+
+            exigirIdempotenciaEstorno: true,
+
+            permitirEstornoDiretoFrontend: false,
+
+            permitirConfirmacaoEstornoPeloCliente: false,
+
+            permitirAlteracaoValorPeloCliente: false,
+
+            permitirCompartilhamentoSessaoEntreAmbientes: false
 
         },
 
 
         /* ==================================================
-           22. ATENDIMENTO
+           25. ATENDIMENTO
            ================================================== */
 
         atendimento: {
@@ -1206,9 +1572,23 @@ const SERVICOS_POR_PAGINA =
 
             analiseDocumental: true,
 
+            atendimentoCancelamento: true,
+
+            atendimentoEstorno: true,
+
+            atendimentoFinanceiro: true,
+
             mensagemInicial:
 
-                "Olá! Gostaria de informações sobre os serviços da Casa Contábil."
+                "Olá! Gostaria de informações sobre os serviços da Casa Contábil.",
+
+            mensagemCancelamento:
+
+                "Olá! Gostaria de solicitar o cancelamento da minha contratação.",
+
+            mensagemEstorno:
+
+                "Olá! Gostaria de consultar a situação da devolução do meu pagamento."
 
         }
 
@@ -1216,7 +1596,7 @@ const SERVICOS_POR_PAGINA =
 
 
     /* ======================================================
-       23. VALIDAR TIPOS DAS CONFIGURACOES
+       26. VALIDAR TIPOS DAS CONFIGURACOES
        ====================================================== */
 
     const controlesBooleanos = [
@@ -1228,6 +1608,22 @@ const SERVICOS_POR_PAGINA =
         "pagamentoRealHabilitado",
 
         "cobrancaAutomaticaHabilitada",
+
+        "pixHabilitado",
+
+        "cartaoHabilitado",
+
+        "boletoHabilitado",
+
+        "cancelamentoHabilitado",
+
+        "solicitacaoEstornoOnlineHabilitada",
+
+        "processamentoEstornoHabilitado",
+
+        "estornoAutomaticoHabilitado",
+
+        "suspenderNovasCobrancas",
 
         "cadastroClienteHabilitado",
 
@@ -1247,9 +1643,7 @@ const SERVICOS_POR_PAGINA =
 
     for (const controle of controlesBooleanos) {
 
-        if (
-            typeof OPERACAO[controle] !== "boolean"
-        ) {
+        if (typeof OPERACAO[controle] !== "boolean") {
 
             throw new Error(
                 "Casa Contábil: configuração operacional inválida."
@@ -1261,7 +1655,7 @@ const SERVICOS_POR_PAGINA =
 
 
     /* ======================================================
-       24. VALIDAR HTTPS
+       27. VALIDAR ENDERECOS HTTPS
        ====================================================== */
 
     const urls = [
@@ -1276,6 +1670,8 @@ const SERVICOS_POR_PAGINA =
 
         CONFIG.turnstile.scriptUrl,
 
+        CONFIG.cancelamento.canalAtendimento,
+
         ...Object.values(CONFIG.endpoints),
 
         ...Object.values(CONFIG.paginas),
@@ -1289,13 +1685,9 @@ const SERVICOS_POR_PAGINA =
         const url = new URL(endereco);
 
         if (
-
             url.protocol !== "https:" ||
-
             url.username ||
-
             url.password
-
         ) {
 
             throw new Error(
@@ -1308,22 +1700,7 @@ const SERVICOS_POR_PAGINA =
 
 
     /* ======================================================
-       25. VALIDAR AMBIENTE FINANCEIRO
-
-       CORRECAO OPERACIONAL 01.14
-
-       PRINCIPAL CORRECAO DESTE ARQUIVO.
-
-       ANTES:
-       A validacao exigia ambiente de teste e todas
-       as funcionalidades financeiras desabilitadas.
-
-       AGORA:
-       A validacao aceita os dois ambientes.
-
-       Pagamentos podem ser habilitados.
-
-       Apenas combinacoes inconsistentes sao rejeitadas.
+       28. VALIDAR AMBIENTE FINANCEIRO
        ====================================================== */
 
     if (
@@ -1331,6 +1708,10 @@ const SERVICOS_POR_PAGINA =
         CONFIG.checkout.ambiente !== CONFIG.ambiente ||
 
         CONFIG.pagamento.ambiente !== CONFIG.ambiente ||
+
+        CONFIG.cancelamento.ambiente !== CONFIG.ambiente ||
+
+        CONFIG.estorno.ambiente !== CONFIG.ambiente ||
 
         CONFIG.homologacao === CONFIG.producao
 
@@ -1342,16 +1723,10 @@ const SERVICOS_POR_PAGINA =
 
     }
 
-    /*
-     * Impedir pagamentos reais no ambiente de teste.
-     */
 
     if (
-
         IS_TESTE &&
-
         OPERACAO.pagamentoRealHabilitado
-
     ) {
 
         throw new Error(
@@ -1360,10 +1735,6 @@ const SERVICOS_POR_PAGINA =
 
     }
 
-    /*
-     * Em producao, a habilitacao financeira
-     * precisa ser explicitamente configurada.
-     */
 
     if (
 
@@ -1381,10 +1752,6 @@ const SERVICOS_POR_PAGINA =
 
     }
 
-    /*
-     * Nao habilitar pagamento real quando
-     * o modulo financeiro estiver desabilitado.
-     */
 
     if (
 
@@ -1400,10 +1767,6 @@ const SERVICOS_POR_PAGINA =
 
     }
 
-    /*
-     * A cobranca automatizada depende
-     * da disponibilidade do modulo financeiro.
-     */
 
     if (
 
@@ -1419,10 +1782,152 @@ const SERVICOS_POR_PAGINA =
 
     }
 
-    /*
-     * O servidor continua sendo responsavel
-     * pela autorizacao e confirmacao financeira.
-     */
+
+    /* ======================================================
+       29. VALIDAR MODALIDADES DE PAGAMENTO
+       ====================================================== */
+
+    const metodosAtivos =
+        CONFIG.pagamento.metodos.filter(
+            metodo => metodo.ativo === true
+        );
+
+    if (
+
+        NOVAS_COBRANCAS_HABILITADAS &&
+
+        metodosAtivos.length === 0
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: nenhuma modalidade financeira habilitada."
+        );
+
+    }
+
+
+    if (
+
+        NOVAS_COBRANCAS_HABILITADAS &&
+
+        !metodosAtivos.some(
+
+            metodo =>
+                metodo.id ===
+                CONFIG.pagamento.metodoPreferencial
+
+        )
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: modalidade preferencial indisponível."
+        );
+
+    }
+
+
+    /* ======================================================
+       30. VALIDAR CANCELAMENTO E ESTORNO
+
+       CORRECAO 02.10
+
+       Compatibilidade com pagamento.js V1.2.0.
+       ====================================================== */
+
+    if (
+
+        !Number.isInteger(
+            CONFIG.cancelamento.prazoArrependimentoDias
+        ) ||
+
+        CONFIG.cancelamento.prazoArrependimentoDias < 7
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: prazo de arrependimento inválido."
+        );
+
+    }
+
+
+    if (
+
+        OPERACAO.solicitacaoEstornoOnlineHabilitada &&
+
+        !OPERACAO.cancelamentoHabilitado
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: configuração de cancelamento inconsistente."
+        );
+
+    }
+
+
+    if (
+
+        OPERACAO.estornoAutomaticoHabilitado &&
+
+        !OPERACAO.processamentoEstornoHabilitado
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: processamento de estorno indisponível."
+        );
+
+    }
+
+
+    if (
+
+        CONFIG.cancelamento.versaoApi !== "1.0.0" ||
+
+        CONFIG.pagamento.versaoApiConsulta !== "1.2.0" ||
+
+        CONFIG.cancelamento.endpoint !==
+            CONFIG.endpoints.solicitarEstorno
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: integração de estorno incompatível."
+        );
+
+    }
+
+
+    const endpointEstorno =
+        new URL(CONFIG.endpoints.solicitarEstorno);
+
+    if (
+
+        endpointEstorno.origin !==
+            new URL(CONFIG.supabaseUrl).origin ||
+
+        endpointEstorno.pathname !==
+            "/functions/v1/solicitar-estorno" ||
+
+        endpointEstorno.search ||
+
+        endpointEstorno.hash
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: endpoint de estorno inválido."
+        );
+
+    }
+
+
+    /* ======================================================
+       31. VALIDAR SEGURANCA FINANCEIRA
+       ====================================================== */
 
     if (
 
@@ -1436,6 +1941,24 @@ const SERVICOS_POR_PAGINA =
             !== true ||
 
         CONFIG.seguranca.confiarEmStatusDaUrl
+            !== false ||
+
+        CONFIG.estorno.definirValorNoServidor
+            !== true ||
+
+        CONFIG.estorno.exigirIdempotencia
+            !== true ||
+
+        CONFIG.estorno.confirmarSomentePeloServidor
+            !== true ||
+
+        CONFIG.estorno.permitirDevolucaoDiretaFrontend
+            !== false ||
+
+        CONFIG.cancelamento.calcularPrazoNoServidor
+            !== true ||
+
+        CONFIG.cancelamento.motivoObrigatorio
             !== false
 
     ) {
@@ -1448,14 +1971,101 @@ const SERVICOS_POR_PAGINA =
 
 
     /* ======================================================
-       26. VALIDAR TURNSTILE
+       32. VALIDAR PARAMETROS DE CONSULTA
+       ====================================================== */
 
-       CORRECAO OPERACIONAL 01.15
+    if (
 
-       O hostname e validado conforme o ambiente.
+        CONFIG.pagamento.consultaPublicaHabilitada
+            !== true ||
 
-       A protecao contra registros automatizados
-       permanece obrigatoria.
+        !Number.isInteger(
+            CONFIG.pagamento.intervaloConsultaMs
+        ) ||
+
+        CONFIG.pagamento.intervaloConsultaMs < 5000 ||
+
+        CONFIG.pagamento.intervaloConsultaMs > 60000 ||
+
+        !Number.isInteger(
+            CONFIG.pagamento.limiteConsultas
+        ) ||
+
+        CONFIG.pagamento.limiteConsultas < 1 ||
+
+        CONFIG.pagamento.limiteConsultas > 24 ||
+
+        !Number.isInteger(
+            CONFIG.pagamento.timeoutRequisicaoMs
+        ) ||
+
+        CONFIG.pagamento.timeoutRequisicaoMs < 1000 ||
+
+        CONFIG.pagamento.timeoutRequisicaoMs > 30000 ||
+
+        CONFIG.pagamento.tamanhoToken !== 64
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: parâmetros de consulta inválidos."
+        );
+
+    }
+
+
+    /* ======================================================
+       33. VALIDAR ARMAZENAMENTO
+       ====================================================== */
+
+    const chavesArmazenamento = [
+
+        CONFIG.armazenamento.carrinho,
+
+        CONFIG.armazenamento.carrinhoMetadados,
+
+        CONFIG.armazenamento.sessaoPagamento,
+
+        CONFIG.armazenamento.sessaoAdministrador,
+
+        CONFIG.armazenamento.sessaoCliente
+
+    ];
+
+    for (const chave of chavesArmazenamento) {
+
+        if (
+
+            typeof chave !== "string" ||
+
+            chave.trim().length === 0
+
+        ) {
+
+            throw new Error(
+                "Casa Contábil: chave de armazenamento inválida."
+            );
+
+        }
+
+    }
+
+    if (
+
+        new Set(chavesArmazenamento).size !==
+        chavesArmazenamento.length
+
+    ) {
+
+        throw new Error(
+            "Casa Contábil: chaves de armazenamento duplicadas."
+        );
+
+    }
+
+
+    /* ======================================================
+       34. VALIDAR TURNSTILE
        ====================================================== */
 
     if (
@@ -1497,14 +2107,12 @@ const SERVICOS_POR_PAGINA =
 
 
     /* ======================================================
-       27. CONGELAR CONFIGURACOES
+       35. CONGELAR CONFIGURACOES
 
-       Evita alteracoes acidentais durante a execucao.
+       Protecao contra alteracoes acidentais.
 
        Object.freeze nao constitui uma barreira
-       de seguranca contra adulteracao do navegador.
-
-       O servidor deve validar todas as operacoes.
+       de seguranca financeira.
        ====================================================== */
 
     function congelar(objeto) {
@@ -1531,10 +2139,7 @@ const SERVICOS_POR_PAGINA =
 
 
     /* ======================================================
-       28. DISPONIBILIZAR CONFIGURACAO
-
-       Preservar o identificador utilizado pelos
-       arquivos existentes.
+       36. DISPONIBILIZAR CONFIGURACAO
        ====================================================== */
 
     window.CC_CONFIG = congelar(CONFIG);
@@ -1547,25 +2152,33 @@ const SERVICOS_POR_PAGINA =
    FIM DO ARQUIVO CONFIG.JS
 
    VERSAO COMPATIBILIDADE: 2.4.0
-   VERSAO ARQUITETURA: 3.3.0
+   VERSAO ARQUITETURA: 3.4.0
 
-   CORRECOES OPERACIONAIS:
+   CORRECOES:
 
-   01.01 - Ambiente configuravel.
-   01.02 - Modulo financeiro configuravel.
-   01.03 - Validacao dos ambientes.
-   01.04 - Enderecos centralizados.
-   01.05 - Compatibilidade de versoes.
-   01.06 - Endpoints centralizados.
-   01.07 - Checkout multiambiente.
-   01.08 - Cobranca automatizada configuravel.
-   01.09 - Turnstile por ambiente.
-   01.10 - Pagamentos multiambiente.
-   01.11 - Armazenamento separado.
-   01.12 - Paginas centralizadas.
-   01.13 - Autorizacao financeira.
-   01.14 - Remocao da restricao fixa de homologacao.
-   01.15 - Validacao Turnstile.
+   02.01 - Armazenamento corrigido.
+   02.02 - Pix como modalidade preferencial.
+   02.03 - Cartao e boleto configuraveis.
+   02.04 - Direito de arrependimento.
+   02.05 - Configuracao de estorno.
+   02.06 - Endpoint solicitar-estorno.
+   02.07 - Cancelamento independente de novas cobrancas.
+   02.08 - Suspensao emergencial.
+   02.09 - Preservacao de consultas financeiras.
+   02.10 - Integracao pagamento.js V1.2.0.
+   02.11 - Validacoes de seguranca.
+   02.12 - Arquitetura V3.4.0.
+
+   PENDENCIAS BACKEND:
+
+   - Criacao de cobranca Pix.
+   - Autorizacao de pagamentos reais.
+   - Registro de cancelamentos.
+   - Processamento de devolucoes.
+   - Confirmacao de estornos.
+   - Conciliacao financeira.
+   - Controle administrativo.
+   - Isolamento efetivo dos ambientes.
 
    NUNCA INSERIR:
 
